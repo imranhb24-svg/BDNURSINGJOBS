@@ -6,7 +6,7 @@ import SocialIcons from "./SocialIcons";
 import { GlobalSearch } from "./SearchUI";
 import Ico from "./xicons";
 import { css } from "./siteCss";
-import { LOGO_WHITE, LOGO_W, LOGO_H, FAVICON } from "./logoData";
+import { LOGO_WHITE, LOGO_W, LOGO_H } from "./logoData";
 import { getSettings } from "../lib/settings";
 
 export { AdSlot };
@@ -19,7 +19,6 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
   const arrow = <Ico name="arrow" size={14} />;
   return (
     <div className="site" lang="bn">
-      <link rel="icon" href={FAVICON} />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
