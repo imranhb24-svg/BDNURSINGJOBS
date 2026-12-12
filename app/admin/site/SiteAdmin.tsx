@@ -44,7 +44,7 @@ async function api(path: string, token: string, init: RequestInit = {}) {
 
 const CSS = `
 .sa *{box-sizing:border-box}
-.sa{font-family:'Noto Sans Bengali',sans-serif;background:#F6F1F5;min-height:100vh;color:#2A1E27;padding-bottom:60px}
+.sa{font-family:'Inter','Hind Siliguri',sans-serif;background:#F6F1F5;min-height:100vh;color:#2A1E27;padding-bottom:60px}
 .sa a{color:inherit;text-decoration:none}
 .sa .top{background:#4A0029;color:#fff;position:sticky;top:0;z-index:10}
 .sa .top .in{max-width:900px;margin:0 auto;padding:0 20px;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -124,7 +124,7 @@ export default function SiteAdmin() {
     } catch { say("বদলানো যায়নি। SQL চালানো হয়েছে কি না দেখুন।", true); }
   }
 
-  const head = (<><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" /><style>{CSS}</style></>);
+  const head = (<><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" /><style>{CSS}</style></>);
   const Toast = toast ? <div className={toast.e ? "toast err" : "toast"}>{toast.m}</div> : null;
 
   if (!token) return (

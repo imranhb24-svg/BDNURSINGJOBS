@@ -2,8 +2,9 @@ import { Fragment } from "react";
 import Link from "next/link";
 import SiteShell, { AdSlot } from "./SiteShell";
 import PageHead from "./PageHead";
+import CopyLink from "./CopyLink";
 
-export type Item = { title: string; date: string; tag?: string; href?: string };
+export type Item = { title: string; date: string; tag?: string; href?: string; share?: string };
 
 export default function ListPage({ title, crumb, intro, items }: { title: string; crumb: string; intro?: string; items: Item[] }) {
   return (
@@ -14,10 +15,13 @@ export default function ListPage({ title, crumb, intro, items }: { title: string
           {items.length === 0 && <p style={{ margin: 0, textAlign: "center", color: "#6B5863" }}>এখনো কিছু যোগ করা হয়নি।</p>}
           {items.map((it, i) => (
             <Fragment key={i}>
-              <Link href={it.href ?? "#"} className="rw">
-                <span>{it.tag && <span className="tg" style={{ marginRight: 10 }}>{it.tag}</span>}{it.title}</span>
-                <span className="mu">{it.date}</span>
-              </Link>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, borderBottom: "1px solid #F1E6ED" }}>
+                <Link href={it.href ?? "#"} className="rw" style={{ flex: 1, minWidth: 0, borderBottom: 0 }}>
+                  <span>{it.tag && <span className="tg" style={{ marginRight: 10 }}>{it.tag}</span>}{it.title}</span>
+                  <span className="mu">{it.date}</span>
+                </Link>
+                {it.share && <CopyLink path={it.share} icon />}
+              </div>
               {i === 3 && <div style={{ margin: "16px 0" }}><AdSlot /></div>}
             </Fragment>
           ))}

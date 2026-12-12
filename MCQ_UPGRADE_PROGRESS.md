@@ -15,3 +15,6 @@
 - Noto Sans Bengali scoped to .mq-root (exam/result pages) and MCQ admin; Hind Siliguri removed from MCQ files.
 - Exam page: all questions in one compact vertical list; palette/prev/next removed; mark/clear/save/timer/submit kept.
 - Result page: compact hero (78px ring), compact stat grid, tighter review. No SQL changes.
+- part1/jobs/news/admin/sql done; remaining: ExamClient (result card, deep link, back, compact opts)
+
+## Round 3 — 8-item update: DONE (code). Needs: run supabase/site_updates.sql, then build locally.

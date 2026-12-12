@@ -103,7 +103,7 @@ function analyze(rows: string[][], existing: Set<string>): { items: PRow[]; fata
 
 const CSS = `
 .ma *{box-sizing:border-box}
-.ma{font-family:'Noto Sans Bengali',sans-serif;background:#F6F1F5;min-height:100vh;color:#2A1E27;padding-bottom:60px}
+.ma{font-family:'Inter','Hind Siliguri',sans-serif;background:#F6F1F5;min-height:100vh;color:#2A1E27;padding-bottom:60px}
 .ma a{color:inherit;text-decoration:none}
 .ma .top{background:#4A0029;color:#fff;position:sticky;top:0;z-index:10}
 .ma .top .in{max-width:1000px;margin:0 auto;padding:0 20px;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -373,7 +373,7 @@ export default function McqAdmin() {
     try { const X = await loadXLSX(); const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(rowsOut()), "Results"); download("results.xlsx", new Blob([X.write(wb, { bookType: "xlsx", type: "array" })], { type: "application/octet-stream" })); } catch { say("Excel বানানো যায়নি। CSV নিন।", true); }
   }
 
-  const head = (<><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" /><style>{CSS}</style></>);
+  const head = (<><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" /><style>{CSS}</style></>);
   const Toast = toast ? <div className={toast.e ? "toast err" : "toast"}>{toast.m}</div> : null;
 
   if (!token) return (

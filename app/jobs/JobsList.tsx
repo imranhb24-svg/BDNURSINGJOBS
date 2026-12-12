@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import AdSlot from "../components/AdSlot";
+import CopyLink from "../components/CopyLink";
 import type { Job } from "./data";
 
 const types = ["সব", "সরকারি", "বেসরকারি", "এনজিও", "বিদেশে"];
@@ -46,7 +47,8 @@ export default function JobsList({ jobs, initialQ = "", initialType = "সব" }
 
       {list.map((j, i) => (
         <div key={j.id}>
-          <Link href={`/jobs/${j.id}`} className="job">
+          <div style={{ display: "flex", gap: 8, alignItems: "stretch", marginBottom: 12 }}>
+          <Link href={`/jobs?id=${j.id}`} className="job" style={{ flex: 1, minWidth: 0, marginBottom: 0 }}>
             <span className="lg">{j.title[0]}</span>
             <span className="jm">
               <span className="jt">{j.title}</span>
@@ -57,6 +59,8 @@ export default function JobsList({ jobs, initialQ = "", initialType = "সব" }
               <span className="dl">শেষ: {fmt(j.deadline)}</span>
             </span>
           </Link>
+          <CopyLink path={`/jobs?id=${j.id}`} icon />
+          </div>
           {i === 2 && <div style={{ margin: "20px 0" }}><AdSlot /></div>}
         </div>
       ))}

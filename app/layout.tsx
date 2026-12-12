@@ -1,13 +1,19 @@
-
 import type { Metadata } from "next";
-import { Noto_Sans_Bengali } from "next/font/google";
+import { Hind_Siliguri, Inter } from "next/font/google";
 import "./globals.css";
 
-const notoSansBengali = Noto_Sans_Bengali({
-  subsets: ["bengali"],
+// বাংলার জন্য Hind Siliguri, ইংরেজির জন্য Inter
+const hindSiliguri = Hind_Siliguri({
+  subsets: ["bengali", "latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
-  variable: "--font-noto-sans-bengali",
+  variable: "--font-hind-siliguri",
+});
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-inter",
 });
 
 export const metadata: Metadata = {
@@ -21,7 +27,12 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="bn">
-      <body className={notoSansBengali.className}>{children}</body>
+      <body
+        className={`${inter.variable} ${hindSiliguri.variable}`}
+        style={{ fontFamily: "var(--font-inter), var(--font-hind-siliguri), sans-serif", lineHeight: 1.65 }}
+      >
+        {children}
+      </body>
     </html>
   );
 }

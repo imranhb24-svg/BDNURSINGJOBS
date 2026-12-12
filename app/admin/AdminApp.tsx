@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { sbUrl, sbKey } from "../lib/supabase";
 
-type Field = { k: string; l: string; t?: "date" | "area" | "select"; req?: boolean; opts?: string[]; hint?: string };
+type Field = { k: string; l: string; t?: "date" | "area" | "select" | "image"; req?: boolean; opts?: string[]; hint?: string };
 const TABLES: Record<string, { label: string; one: string; fields: Field[] }> = {
   jobs: {
     label: "চাকরি", one: "চাকরি",
@@ -13,7 +13,10 @@ const TABLES: Record<string, { label: string; one: string; fields: Field[] }> = 
       { k: "district", l: "জেলা" },
       { k: "salary", l: "বেতন", hint: "যেমন: আলোচনা সাপেক্ষে" },
       { k: "deadline", l: "আবেদনের শেষ তারিখ", t: "date" },
-      { k: "description", l: "বিবরণ (যোগ্যতা, শর্ত, আবেদনের নিয়ম)", t: "area" },
+      { k: "vacancies", l: "পদসংখ্যা", hint: "যেমন: ১০ জন" },
+      { k: "qualification", l: "শিক্ষাগত যোগ্যতা ও অভিজ্ঞতা", t: "area" },
+      { k: "description", l: "বিবরণ (অন্যান্য শর্ত)", t: "area" },
+      { k: "how_to_apply", l: "আবেদন প্রক্রিয়া", t: "area" },
       { k: "apply_url", l: "আবেদনের লিংক", hint: "https:// দিয়ে শুরু" },
     ],
   },
@@ -32,7 +35,7 @@ const TABLES: Record<string, { label: string; one: string; fields: Field[] }> = 
       { k: "title", l: "শিরোনাম", req: true },
       { k: "summary", l: "সংক্ষেপ", t: "area" },
       { k: "body", l: "পুরো লেখা", t: "area" },
-      { k: "image_url", l: "ছবির লিংক (ঐচ্ছিক)", hint: "ছবির সরাসরি লিংক, https:// দিয়ে শুরু" },
+      { k: "image_url", l: "ফিচার্ড ছবি (ঐচ্ছিক)", t: "image", hint: "ছবির লিংক দিন অথবা ফোন/কম্পিউটার থেকে আপলোড করুন" },
       { k: "source_url", l: "সূত্রের লিংক", hint: "https:// দিয়ে শুরু" },
     ],
   },
@@ -68,7 +71,7 @@ const fd = (d?: string | null) => {
 const CSS = `
 *{box-sizing:border-box}
 body{margin:0}
-.ad{font-family:'Noto Sans Bengali',sans-serif;background:#F6F1F5;color:#2A1E27;min-height:100vh}
+.ad{font-family:'Inter','Hind Siliguri',sans-serif;background:#F6F1F5;color:#2A1E27;min-height:100vh}
 .ad a{color:inherit;text-decoration:none}
 .top{background:#4A0029;color:#fff;position:sticky;top:0;z-index:10}
 .top .in{max-width:1000px;margin:0 auto;padding:0 20px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -107,7 +110,7 @@ textarea.inp{padding:12px;min-height:120px;resize:vertical}
 .toast.err{background:#B3261E}
 .login{max-width:420px;margin:0 auto;padding:60px 20px}
 `;
-const fontLink = "https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap";
+const fontLink = "https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap";
 
 export default function AdminApp() {
   const [token, setToken] = useState("");
@@ -183,13 +186,42 @@ export default function AdminApp() {
     const body: Record<string, string | null> = {};
     for (const f of cfg.fields) body[f.k] = (form[f.k] || "").trim() || null;
     setBusy(true);
+    const write = (b: Record<string, string | null>) => editId
+      ? api(`${tab}?id=eq.${editId}`, token, { method: "PATCH", body: JSON.stringify(b), headers: { Prefer: "return=minimal" } })
+      : api(tab, token, { method: "POST", body: JSON.stringify(b), headers: { Prefer: "return=minimal" } });
     try {
-      if (editId) await api(`${tab}?id=eq.${editId}`, token, { method: "PATCH", body: JSON.stringify(body), headers: { Prefer: "return=minimal" } });
-      else await api(tab, token, { method: "POST", body: JSON.stringify(body), headers: { Prefer: "return=minimal" } });
+      try { await write(body); }
+      catch (e: any) {
+        // নতুন কলাম (পদসংখ্যা ইত্যাদি) এখনো ডেটাবেসে না থাকলে বাকি তথ্য সংরক্ষণ হবে
+        if (tab !== "jobs" || !/PGRST204|column|vacancies|qualification|how_to_apply/.test(String(e?.message))) throw e;
+        const b2 = { ...body }; delete b2.vacancies; delete b2.qualification; delete b2.how_to_apply;
+        await write(b2);
+        say("সংরক্ষণ হয়েছে, কিন্তু পদসংখ্যা/যোগ্যতা/আবেদন প্রক্রিয়া সংরক্ষণ হয়নি। Supabase-এ site_updates.sql চালান।", true);
+        setOpen(false); setEditId(null); setForm({}); await load(); loadCounts(); setBusy(false); return;
+      }
       say(editId ? "সংরক্ষণ হয়েছে।" : "যোগ হয়েছে।");
       setOpen(false); setEditId(null); setForm({});
       await load(); loadCounts();
     } catch { say("সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।", true); }
+    setBusy(false);
+  }
+  async function uploadImg(file: File | undefined, key: string) {
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) return say("শুধু JPG, PNG বা WebP ছবি দিন।", true);
+    if (file.size > 5 * 1024 * 1024) return say("ছবি ৫ MB-এর কম হতে হবে।", true);
+    setBusy(true);
+    try {
+      const ext = file.type.split("/")[1].replace("jpeg", "jpg");
+      const name = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const r = await fetch(`${sbUrl}/storage/v1/object/news-images/${name}`, {
+        method: "POST",
+        headers: { apikey: sbKey, Authorization: `Bearer ${token}`, "Content-Type": file.type },
+        body: file,
+      });
+      if (!r.ok) throw new Error(await r.text());
+      setForm((o) => ({ ...o, [key]: `${sbUrl}/storage/v1/object/public/news-images/${name}` }));
+      say("ছবি আপলোড হয়েছে।");
+    } catch { say("আপলোড হয়নি। Supabase-এ site_updates.sql চালানো হয়েছে কি? অথবা ছবির লিংক দিন।", true); }
     setBusy(false);
   }
   async function toggle(r: R) {
@@ -278,6 +310,12 @@ export default function AdminApp() {
                       <option value="">বেছে নিন</option>
                       {f.opts!.map((o) => <option key={o}>{o}</option>)}
                     </select>
+                  ) : f.t === "image" ? (
+                    <>
+                      <input className="inp" type="text" placeholder="https://..." value={form[f.k] || ""} onChange={(e) => setForm({ ...form, [f.k]: e.target.value })} />
+                      <input className="inp" style={{ paddingTop: 9 }} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => { uploadImg(e.target.files?.[0], f.k); e.target.value = ""; }} />
+                      {form[f.k] && <img src={form[f.k]} alt="প্রিভিউ" style={{ width: "100%", maxWidth: 360, aspectRatio: "16 / 9", objectFit: "cover", borderRadius: 12, border: "1px solid #E0CCD8" }} />}
+                    </>
                   ) : (
                     <input className="inp" type={f.t === "date" ? "date" : "text"} value={form[f.k] || ""} onChange={(e) => setForm({ ...form, [f.k]: e.target.value })} />
                   )}

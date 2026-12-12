@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { rpc, errText, bn, fmtDT, fmtDur, TYPE_LABEL } from "../lib/mcq";
+import CopyLink from "../components/CopyLink";
+import { LOGO } from "../components/logoData";
 
 type ExamInfo = { id: number; title: string; subject: string | null; topic: string | null; exam_type: string; description: string | null; duration_minutes: number; negative_marking: number; pass_marks: number | null; starts_at: string | null; ends_at: string | null; question_count: number; total_marks: number };
 type Q = { id: number; question: string; a: string; b: string; c: string; d: string; marks: number; subject: string | null; topic: string | null };
@@ -11,9 +13,9 @@ type Result = { status: "submitted"; attempt_id: string; candidate_name: string;
 type Local = { id: string; token: string };
 type Hist = { attempt_id: string; exam_title: string; exam_type: string; status: string; started_at: string; submitted_at: string | null; obtained_marks: number | null; total_marks: number | null; percentage: number | null; passed: boolean | null };
 
-const FONT = "https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap";
+const FONT = "https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap";
 const CSS = `
-.mq-root,.mq-root *{font-family:'Noto Sans Bengali',sans-serif;box-sizing:border-box}
+.mq-root,.mq-root *{font-family:'Inter','Hind Siliguri',sans-serif;box-sizing:border-box}
 .mq-root{max-width:100%;overflow-x:clip;word-break:break-word;overflow-wrap:anywhere}
 .mq-root .panel{padding:16px;border-radius:16px}
 .mq-in{width:100%;min-height:48px;border:1px solid #E0CCD8;border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:#fff;color:#2A1E27}
@@ -31,12 +33,12 @@ const CSS = `
 .mq-qh{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
 .mq-qn{flex:0 0 auto;min-width:28px;height:28px;padding:0 6px;border-radius:8px;background:#FBE4F1;color:#8A0053;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
 .mq-qt{flex:1;margin:0;font-size:17px;line-height:1.55;font-weight:600;white-space:pre-wrap}
-.mq-opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:9px 12px;border:1.5px solid #E0CCD8;border-radius:12px;background:#fff;font:inherit;font-size:16px;line-height:1.45;cursor:pointer;margin-bottom:6px;min-height:46px;color:#2A1E27;transition:border-color .12s,background .12s}
+.mq-opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:7px 12px;border:1.5px solid #E0CCD8;border-radius:11px;background:#fff;font:inherit;font-size:15.5px;line-height:1.45;cursor:pointer;margin-bottom:6px;min-height:42px;color:#2A1E27;transition:border-color .12s,background .12s}
 .mq-opt:hover{border-color:#B0006D}
 .mq-opt.on{border-color:#B0006D;background:#FDE7F2}
 .mq-opt.ok{border-color:#1B7F3B;background:#E3F5E9;cursor:default}
 .mq-opt.no{border-color:#B3261E;background:#FCE8E6;cursor:default}
-.mq-key{flex:0 0 26px;height:26px;border-radius:50%;border:1.5px solid #B0006D;color:#B0006D;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;background:#fff;margin-top:1px}
+.mq-key{flex:0 0 26px;height:26px;border-radius:50%;border:1.5px solid #B0006D;color:#B0006D;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;background:#fff}
 .mq-opt.on .mq-key{background:#B0006D;color:#fff}
 .mq-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
 .mq-btn{min-height:46px;padding:0 20px;border-radius:12px;border:0;background:#B0006D;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
@@ -68,10 +70,57 @@ const CSS = `
 .mq-sv{font-size:12px;color:#6B5863}
 .mq-sv.bad{color:#B3261E;font-weight:600}
 @media(max-width:560px){.mq-bar{top:64px}.mq-btn{padding:0 16px}.mq-qt{font-size:16.5px}}
+
+.mq-cardwrap{max-width:620px;margin:0 auto}
+.mq-card{position:relative;background:#fff;border:1.5px solid #E7D3F3;border-radius:22px;overflow:hidden;padding:12px 12px 8px;box-shadow:0 6px 24px rgba(72,0,120,.12)}
+.mq-ch{display:flex;justify-content:space-between;align-items:flex-start;min-height:62px}
+.mq-ch img{display:block;height:34px;width:auto}
+.mq-tl{font-style:italic;font-weight:600;font-size:12px;color:#480078;margin-top:1px;line-height:1.2}
+.mq-wave{position:absolute;top:0;right:0;width:46%;height:70px;pointer-events:none}
+.mq-banner{display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(90deg,#480078,#B00070);color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:19px;line-height:1.3;position:relative}
+.mq-mid{display:flex;align-items:center;gap:10px;margin:12px 0 10px}
+.mq-ringbox{position:relative;flex:0 0 36%;max-width:150px;aspect-ratio:1}
+.mq-ringbox svg{display:block;width:100%;height:100%}
+.mq-ringbox .tx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#B00070;font-weight:700;line-height:1}
+.mq-ringbox .in{display:flex;align-items:baseline;white-space:nowrap}
+.mq-ringbox .big{font-size:clamp(26px,9vw,40px)}
+.mq-ringbox .sm{font-size:clamp(15px,5vw,22px);color:#480078}
+.mq-vd{align-self:stretch;width:2px;background:#480078;opacity:.8;border-radius:2px}
+.mq-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.mq-pill{display:flex;align-items:center;gap:6px;background:#FBD9EC;color:#B00070;border-radius:999px;padding:3px 10px;font-weight:700;font-size:14px;line-height:1.35}
+.mq-row{display:flex;gap:7px;align-items:flex-start;font-size:14px;line-height:1.4;color:#2A1E27;font-weight:600}
+.mq-row svg{flex:0 0 18px;margin-top:1px}
+.mq-cand{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(90deg,#FDE3F1,#EBDDFB);border:1.5px solid #B00070;color:#480078;border-radius:10px;padding:2px 10px;font-weight:700;font-size:16px;line-height:1.4;max-width:100%;overflow-wrap:anywhere}
+.mq-st4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mq-st4>div{background:#FCE4F1;border-radius:12px;padding:7px 2px 6px;text-align:center;font-size:11.5px;line-height:1.25;color:#2A1E27;font-weight:600}
+.mq-st4 b{display:block;font-size:19px;color:#480078;line-height:1.3;margin-top:2px}
+.mq-ic{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;color:#fff;font-weight:700;font-size:15px;line-height:1}
+.mq-strip{display:flex;align-items:center;background:#FCE4F1;border-radius:14px;margin-top:6px;padding:7px 6px;font-size:13.5px;font-weight:600;color:#2A1E27}
+.mq-strip>div{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;line-height:1.3}
+.mq-strip b{color:#480078;font-size:16px}
+.mq-strip>i{width:1.5px;align-self:stretch;background:#B00070;opacity:.55}
+.mq-wm{text-align:center;font-size:12px;font-weight:700;color:#B00070;margin-top:6px;letter-spacing:.2px}
+.mq-cardbtns{display:flex;gap:8px;margin-top:12px}
+.mq-cardbtns .mq-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;padding:0 10px;min-height:48px;border-radius:14px}
+.mq-btn.grad{background:linear-gradient(90deg,#B00070,#480078)}
+.mq-btn.bo{background:#fff;color:#B00070;border:1.5px solid #B00070}
+@media(max-width:380px){.mq-banner{font-size:16px}.mq-row{font-size:13px}.mq-cand{font-size:15px}.mq-st4>div{font-size:10.5px}.mq-st4 b{font-size:17px}.mq-cardbtns .mq-btn{font-size:14px}}
 @media print{.mq-btn,.mq-chips{display:none!important}}
 `;
 
 const KEYS = ["A", "B", "C", "D"] as const;
+const TYPE_RESULT: Record<string, string> = { subject: "বিষয়ভিত্তিক ফলাফল", topic: "টপিকভিত্তিক ফলাফল", model: "মডেল টেস্ট ফলাফল" };
+const H2C = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+async function loadH2C(): Promise<any> {
+  const w = window as any;
+  if (w.html2canvas) return w.html2canvas;
+  await new Promise<void>((res, rej) => {
+    const s = document.createElement("script");
+    s.src = H2C; s.onload = () => res(); s.onerror = () => rej(new Error("h2c"));
+    document.head.appendChild(s);
+  });
+  return w.html2canvas;
+}
 const lsGet = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k: string, v: string | null) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
 const mmss = (ms: number) => {
@@ -81,19 +130,6 @@ const mmss = (ms: number) => {
   return h > 0 ? `${p(h)}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}` : `${p(Math.floor(s / 60))}:${p(s % 60)}`;
 };
 const readLocal = (): Local[] => { try { const v = JSON.parse(lsGet("bnj_mcq_history") || "[]"); return Array.isArray(v) ? v.filter((x) => x && x.id && x.token) : []; } catch { return []; } };
-
-function Ring({ pct }: { pct: number }) {
-  const r = 32, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct || 0));
-  return (
-    <div className="mq-ring">
-      <svg width="78" height="78" viewBox="0 0 78 78" aria-hidden="true">
-        <circle cx="39" cy="39" r={r} fill="none" stroke="#F1E6ED" strokeWidth="8" />
-        <circle cx="39" cy="39" r={r} fill="none" stroke="#B0006D" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(c * p) / 100} ${c}`} transform="rotate(-90 39 39)" />
-      </svg>
-      <b>{bn(p)}%<small>শতকরা</small></b>
-    </div>
-  );
-}
 
 export default function ExamClient() {
   const [view, setView] = useState<"loading" | "list" | "register" | "exam" | "result">("loading");
@@ -113,6 +149,12 @@ export default function ExamClient() {
   const [rvFilter, setRvFilter] = useState<"all" | "wrong" | "none" | "ok">("all");
   const [hist, setHist] = useState<Hist[]>([]);
   const offset = useRef(0);
+  const viewRef = useRef<string>("loading");
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const deepId = useRef<string | null>(null);
+  const popRef = useRef<() => void>(() => {});
+  const [imgBusy, setImgBusy] = useState(false);
+  viewRef.current = view;
   const deadlineMs = useRef(0);
   const submitting = useRef(false);
   const lastTry = useRef(0);
@@ -130,10 +172,60 @@ export default function ExamClient() {
   async function loadList() {
     setErr(""); setView("loading");
     try {
-      setExams((await rpc<ExamInfo[]>("list_published_exams", {})) || []);
+      const list = (await rpc<ExamInfo[]>("list_published_exams", {})) || [];
+      setExams(list);
+      // সরাসরি লিংক: /mcq?id=পরীক্ষার-id
+      const want = deepId.current; deepId.current = null;
+      if (want) {
+        const ex = list.find((x) => String(x.id) === want);
+        if (ex) { setSel(ex); setView("register"); return; }
+        setErr("এই লিংকের পরীক্ষাটি এখন চালু নেই। নিচের তালিকা থেকে অন্য পরীক্ষা বেছে নিন।");
+        try { window.history.replaceState(null, "", "/mcq"); } catch {}
+      }
     } catch (e) { setErr(errText(e)); }
     setView("list");
   }
+
+  function openExam(e: ExamInfo) {
+    setSel(e); setErr("");
+    try { window.history.pushState({ mcq: "reg" }, "", `/mcq?id=${e.id}`); } catch {}
+    setView("register");
+  }
+
+  function showList() {
+    try { window.history.replaceState(null, "", "/mcq"); } catch {}
+    setSel(null); loadList();
+  }
+
+  function backToList() {
+    if (typeof window !== "undefined" && window.history.state && window.history.state.mcq) window.history.back();
+    else showList();
+  }
+
+  function forget(id: string) {
+    lsSet("bnj_mcq_history", JSON.stringify(readLocal().filter((x) => x.id !== id)));
+  }
+
+  // ব্যাক বাটনে পরীক্ষা থেকে বের হলে চলমান উত্তর বাতিল; পরেরবার নতুন করে শুরু হবে।
+  function discardExam() {
+    const s = sesRef.current;
+    submitting.current = true;
+    clearTimeout(saveTimer.current);
+    if (s) {
+      rpc("abandon_mcq_attempt", { p_attempt: s.attempt_id, p_token: s.token })
+        .catch(() => rpc("save_mcq_answers", { p_attempt: s.attempt_id, p_token: s.token, p_answers: {}, p_marked: [] }).catch(() => {}));
+      forget(s.attempt_id);
+    }
+    sesRef.current = null; ansRef.current = {}; markRef.current = [];
+    setSes(null); setAnswers({}); setMarked([]); setConfirm(false); setErr("");
+    lsSet("bnj_mcq_active", null);
+    showList();
+  }
+  popRef.current = () => {
+    const v = viewRef.current;
+    if (v === "exam") discardExam();
+    else if (v === "register" || v === "result") { setResult(null); showList(); }
+  };
 
   function begin(d: Session) {
     offset.current = new Date(d.server_now).getTime() - Date.now();
@@ -146,7 +238,10 @@ export default function ExamClient() {
     setLeft(Math.max(0, deadlineMs.current - (Date.now() + offset.current)));
     lsSet("bnj_mcq_active", JSON.stringify({ id: d.attempt_id, token: d.token }));
     setView("exam");
-    if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+    if (typeof window !== "undefined") {
+      try { window.history.pushState({ mcq: "exam" }, "", window.location.pathname + window.location.search); } catch {}
+      window.scrollTo({ top: 0 });
+    }
   }
 
   function remember(id: string, token: string) {
@@ -163,6 +258,13 @@ export default function ExamClient() {
   }
 
   useEffect(() => {
+    const onPop = () => popRef.current();
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  useEffect(() => {
+    try { deepId.current = new URLSearchParams(window.location.search).get("id"); } catch {}
     try { const f = JSON.parse(lsGet("bnj_mcq_profile") || "null"); if (f) setForm((o) => ({ ...o, name: f.name || "", mobile: f.mobile || "", email: f.email || "" })); } catch {}
     const a = lsGet("bnj_mcq_active");
     if (a) {
@@ -256,6 +358,26 @@ export default function ExamClient() {
     // eslint-disable-next-line
   }, [view]);
 
+  // শুধু ফলাফল কার্ডটি PNG ছবি হিসেবে নামানো (বোতাম/হেডার/ফুটার বাদ)
+  async function saveImage() {
+    const el = cardRef.current;
+    if (!el || imgBusy) return;
+    setImgBusy(true); setErr("");
+    try {
+      const h2c = await loadH2C();
+      try { await (document as any).fonts?.ready; } catch {}
+      const canvas: HTMLCanvasElement = await h2c(el, { scale: Math.max(3, Math.min(4, window.devicePixelRatio || 1)), backgroundColor: "#ffffff", useCORS: true, logging: false });
+      const blob: Blob | null = await new Promise((res) => canvas.toBlob(res, "image/png"));
+      if (!blob) throw new Error("blob");
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `bdnursingjobs-mcq-result-${Date.now()}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch { setErr("ছবি সেভ করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।"); }
+    setImgBusy(false);
+  }
+
   async function openHist(h: Hist) {
     const it = readLocal().find((x) => x.id === h.attempt_id);
     if (!it) return;
@@ -301,7 +423,10 @@ export default function ExamClient() {
                 <p style={{ fontSize: 15 }}>{bn(e.question_count)}টি প্রশ্ন · {bn(e.total_marks)} নম্বর · {bn(e.duration_minutes)} মিনিট{e.negative_marking > 0 ? ` · ভুল উত্তরে ${bn(e.negative_marking)} অংশ নম্বর কাটা` : ""}</p>
                 {e.ends_at && <p style={{ fontSize: 14, color: "#8A4B00" }}>শেষ সময়: {fmtDT(e.ends_at)}</p>}
                 {upcoming ? <span className="soon">শুরু হবে {fmtDT(e.starts_at)}</span> :
-                  <button className="mq-btn" style={{ marginTop: "auto" }} onClick={() => { setSel(e); setErr(""); setView("register"); }}>পরীক্ষা দিন</button>}
+                  <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: "auto", flexWrap: "wrap" }}>
+                    <button className="mq-btn" style={{ flex: 1 }} onClick={() => openExam(e)}>পরীক্ষা দিন</button>
+                    <CopyLink path={`/mcq?id=${e.id}`} icon />
+                  </div>}
               </div>
             );
           })}
@@ -339,7 +464,7 @@ export default function ExamClient() {
         {err && <div className="mq-err">{err}</div>}
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <button className="mq-btn" disabled={busy} onClick={start}>{busy ? "অপেক্ষা করুন..." : "পরীক্ষা শুরু করুন"}</button>
-          <button className="mq-btn o" disabled={busy} onClick={() => setView("list")}>ফিরে যান</button>
+          <button className="mq-btn o" disabled={busy} onClick={backToList}>ফিরে যান</button>
         </div>
       </div>
     );
@@ -409,32 +534,93 @@ export default function ExamClient() {
     const rv = (r.review || []).filter((x) => rvFilter === "all" || (rvFilter === "ok" && x.selected === x.correct) || (rvFilter === "wrong" && x.selected && x.selected !== x.correct) || (rvFilter === "none" && !x.selected));
     return wrap(
       <>
-        <div className="panel">
-          <div className="mq-hero">
-            <Ring pct={r.percentage} />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <span className="mq-tag">{TYPE_LABEL[r.exam_type] || "পরীক্ষা"}</span>
-              <h2 style={{ margin: "4px 0 0", fontSize: 18, lineHeight: 1.35 }}>{r.exam_title}</h2>
-              <p style={{ margin: "2px 0 0", color: "#6B5863", fontSize: 13, lineHeight: 1.4 }}>{r.candidate_name} · জমা: {fmtDT(r.submitted_at)}</p>
+        <div className="mq-cardwrap">
+          <div ref={cardRef} className="mq-card" id="mq-result-card">
+            <svg className="mq-wave" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="mqw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#E0309A" /><stop offset="1" stopColor="#480078" /></linearGradient>
+                <linearGradient id="mqw2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#B00070" /><stop offset="1" stopColor="#7A1BA8" /></linearGradient>
+              </defs>
+              <path d="M300 0 L300 56 C 250 40 200 52 150 26 C 190 30 235 10 262 0 Z" fill="url(#mqw1)" />
+              <path d="M300 0 L300 34 C 262 40 238 22 214 10 C 240 8 270 4 286 0 Z" fill="url(#mqw2)" opacity=".85" />
+            </svg>
+            <div className="mq-ch">
+              <div style={{ position: "relative" }}>
+                <img src={LOGO} alt="BDNURSINGJOBS" />
+                <div className="mq-tl">Built for Your Career.</div>
+              </div>
             </div>
+            <div className="mq-banner">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4h6v3H9zM8.5 12.5l1.8 1.8 3.4-3.6M8.5 17.5h7" /></svg>
+              <span>MCQ পরীক্ষার ফলাফল</span>
+            </div>
+            <div className="mq-mid">
+              <div className="mq-ringbox">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="#F1D5E8" strokeWidth="11" />
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="#B00070" strokeWidth="11" strokeLinecap="round" strokeDasharray={`${(2 * Math.PI * 50) * Math.max(0, Math.min(1, r.total_marks > 0 ? r.obtained_marks / r.total_marks : 0))} ${2 * Math.PI * 50}`} transform="rotate(-90 60 60)" />
+                </svg>
+                <div className="tx"><span className="in"><span className="big">{bn(r.obtained_marks)}</span><span className="sm">/{bn(r.total_marks)}</span></span></div>
+              </div>
+              <div className="mq-vd" />
+              <div className="mq-info">
+                <div className="mq-pill">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B00070" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4M9 20h6M10 17h4" /></svg>
+                  <span>{TYPE_RESULT[r.exam_type] || "পরীক্ষার ফলাফল"}</span>
+                </div>
+                <div className="mq-row">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#480078" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.2" /></svg>
+                  <span>{r.exam_title}</span>
+                </div>
+                <div className="mq-row">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B00070" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" /></svg>
+                  <span className="mq-cand">{r.candidate_name}</span>
+                </div>
+                <div className="mq-row" style={{ fontWeight: 500, fontSize: 13 }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B00070" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+                  <span>তারিখ: {fmtDT(r.submitted_at)}</span>
+                </div>
+              </div>
+            </div>
+            <div className="mq-st4">
+              <div><span className="mq-ic" style={{ background: "#16A34A" }}>✓</span><b>{bn(r.correct)}</b>সঠিক উত্তর</div>
+              <div><span className="mq-ic" style={{ background: "#DC2626" }}>✕</span><b>{bn(r.wrong)}</b>ভুল উত্তর</div>
+              <div><span className="mq-ic" style={{ background: "#6D28D9" }}>?</span><b>{bn(r.unanswered)}</b>উত্তর দেননি</div>
+              <div>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B00070" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9" /></svg>
+                <b>{bn(r.total_questions)}</b>মোট প্রশ্ন
+              </div>
+            </div>
+            <div className="mq-strip">
+              <div>
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#B00070" /><path d="M7 12h10" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" /></svg>
+                <span><b>{bn(r.negative_deducted ?? 0)}</b> নেগেটিভ কাটা</span>
+              </div>
+              <i />
+              <div>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B00070" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                <span><b>{fmtDur(r.time_taken_seconds)}</b> সময়</span>
+              </div>
+            </div>
+            <div className="mq-wm">bdnursingjobs.com</div>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", margin: "10px 0" }}>
-            <span style={{ fontSize: 24, fontWeight: 700, color: "#8A0053", lineHeight: 1.1 }}>{bn(r.obtained_marks)} <span style={{ fontSize: 14, color: "#6B5863", fontWeight: 500 }}>/ {bn(r.total_marks)} নম্বর</span></span>
-            {r.passed !== null && <span style={{ padding: "3px 12px", borderRadius: 999, fontWeight: 700, fontSize: 14, background: r.passed ? "#E3F5E9" : "#FCE8E6", color: r.passed ? "#1B7F3B" : "#8C1D18" }}>{r.passed ? "উত্তীর্ণ" : "অনুত্তীর্ণ"}{r.pass_marks !== null ? ` (পাস ${bn(r.pass_marks)})` : ""}</span>}
+          <div className="mq-cardbtns">
+            <button className="mq-btn grad" onClick={() => { setResult(null); showList(); }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3M4 12A8 8 0 0 1 18 6.7M18 3v4h-4M6 21v-4h4" /></svg>
+              আবার পরীক্ষা দিন
+            </button>
+            <button className="mq-btn bo" disabled={imgBusy} onClick={saveImage}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B00070" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M3 15l5-5 4 4 3-3 6 6M12 20v-3m0 3l-2-2m2 2l2-2" /></svg>
+              {imgBusy ? "অপেক্ষা করুন..." : "ছবি সেভ করুন"}
+            </button>
           </div>
-          <div className="mq-grid">
-            <div className="mq-stat"><b style={{ color: "#1B7F3B" }}>{bn(r.correct)}</b>সঠিক</div>
-            <div className="mq-stat"><b style={{ color: "#B3261E" }}>{bn(r.wrong)}</b>ভুল</div>
-            <div className="mq-stat"><b>{bn(r.unanswered)}</b>উত্তর দেননি</div>
-            <div className="mq-stat"><b>{bn(r.total_questions)}</b>মোট প্রশ্ন</div>
-            {r.negative_marking > 0 && <div className="mq-stat"><b>{bn(r.negative_deducted ?? 0)}</b>নেগেটিভে কাটা</div>}
-            <div className="mq-stat"><b style={{ fontSize: 14, paddingTop: 3 }}>{fmtDur(r.time_taken_seconds)}</b>সময়</div>
-            {r.rank && r.participants ? <div className="mq-stat"><b>{bn(r.rank)}/{bn(r.participants)}</b>অবস্থান</div> : null}
-          </div>
-          <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
-            <button className="mq-btn sm" onClick={() => { setResult(null); loadList(); }}>আরও পরীক্ষা দিন</button>
-            <button className="mq-btn sm o" onClick={() => window.print()}>প্রিন্ট / PDF</button>
-          </div>
+          {(r.passed !== null || (r.rank && r.participants)) && (
+            <p style={{ textAlign: "center", margin: "10px 0 0", fontSize: 14, color: "#4B3A45" }}>
+              {r.passed !== null && <b style={{ color: r.passed ? "#1B7F3B" : "#B3261E" }}>{r.passed ? "উত্তীর্ণ" : "অনুত্তীর্ণ"}{r.pass_marks !== null ? ` (পাস ${bn(r.pass_marks)})` : ""}</b>}
+              {r.passed !== null && r.rank && r.participants ? " · " : ""}
+              {r.rank && r.participants ? <>অবস্থান: <b>{bn(r.rank)}/{bn(r.participants)}</b></> : null}
+            </p>
+          )}
         </div>
         {err && <div className="mq-err">{err}</div>}
 

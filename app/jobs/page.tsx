@@ -4,16 +4,24 @@ import SiteShell from "../components/SiteShell";
 import JobsList from "./JobsList";
 import { sbGet } from "../lib/supabase";
 import type { Job } from "./data";
+import JobDetailView from "./JobDetailView";
+import { itemMeta } from "../lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const baseMeta: Metadata = {
   title: "নার্সিং চাকরির নিয়োগ বিজ্ঞপ্তি | Bdnursingjobs",
   description: "বাংলাদেশের সরকারি ও বেসরকারি নার্সিং চাকরির সর্বশেষ নিয়োগ বিজ্ঞপ্তি।",
 };
 
-export default async function JobsPage({ searchParams }: { searchParams?: Promise<{ q?: string; type?: string }> }) {
+export async function generateMetadata({ searchParams }: { searchParams?: Promise<{ id?: string }> }): Promise<Metadata> {
   const sp = searchParams ? await searchParams : undefined;
+  return itemMeta("jobs", sp?.id, "/jobs", baseMeta);
+}
+
+export default async function JobsPage({ searchParams }: { searchParams?: Promise<{ q?: string; type?: string; id?: string }> }) {
+  const sp = searchParams ? await searchParams : undefined;
+  if (sp?.id) return <JobDetailView id={sp.id} />;
   const jobs = await sbGet<Job>("jobs", "order=created_at.desc");
   return (
     <SiteShell>
