@@ -28,7 +28,7 @@ export default async function JobsPage({ searchParams }: { searchParams?: Promis
       <section className="pagehead">
         <div className="wrap">
           <div className="crumb"><Link href="/">হোম</Link> / চাকরি</div>
-          <h1 style={{ margin: 0, fontSize: 38, lineHeight: 1.3 }}>নার্সিং চাকরির নিয়োগ বিজ্ঞপ্তি</h1>
+          <h1 className="font-bold" style={{ margin: 0, fontSize: 38, lineHeight: 1.25 }}>নার্সিং চাকরির নিয়োগ বিজ্ঞপ্তি</h1>
         </div>
       </section>
       <JobsList jobs={jobs} initialQ={sp?.q ?? ""} initialType={sp?.type ?? "সব"} />

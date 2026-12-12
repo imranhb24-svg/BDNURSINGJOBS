@@ -18,3 +18,7 @@
 - part1/jobs/news/admin/sql done; remaining: ExamClient (result card, deep link, back, compact opts)
 
 ## Round 3 — 8-item update: DONE (code). Needs: run supabase/site_updates.sql, then build locally.
+
+## Round 4 — 6-item update: DONE (code)
+Noto Sans Bengali global; unified search (/api/search, /search, navbar modal, hero dropdown); OrgLogo job cards; compact job details + NewsImage fallback; ShareBar replaces CopyLink; compact footer.
+Needs: run supabase/site_updates.sql (adds jobs.logo_url), then `npm run build` locally.

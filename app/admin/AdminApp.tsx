@@ -18,6 +18,7 @@ const TABLES: Record<string, { label: string; one: string; fields: Field[] }> = 
       { k: "description", l: "বিবরণ (অন্যান্য শর্ত)", t: "area" },
       { k: "how_to_apply", l: "আবেদন প্রক্রিয়া", t: "area" },
       { k: "apply_url", l: "আবেদনের লিংক", hint: "https:// দিয়ে শুরু" },
+      { k: "logo_url", l: "প্রতিষ্ঠানের লোগোর লিংক", hint: "https:// দিয়ে শুরু (ঐচ্ছিক)" },
     ],
   },
   results: {
@@ -71,7 +72,7 @@ const fd = (d?: string | null) => {
 const CSS = `
 *{box-sizing:border-box}
 body{margin:0}
-.ad{font-family:'Inter','Hind Siliguri',sans-serif;background:#F6F1F5;color:#2A1E27;min-height:100vh}
+.ad{font-family:'Noto Sans Bengali','Inter',sans-serif;background:#F6F1F5;color:#2A1E27;min-height:100vh}
 .ad a{color:inherit;text-decoration:none}
 .top{background:#4A0029;color:#fff;position:sticky;top:0;z-index:10}
 .top .in{max-width:1000px;margin:0 auto;padding:0 20px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -110,7 +111,7 @@ textarea.inp{padding:12px;min-height:120px;resize:vertical}
 .toast.err{background:#B3261E}
 .login{max-width:420px;margin:0 auto;padding:60px 20px}
 `;
-const fontLink = "https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap";
+const fontLink = "https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap";
 
 export default function AdminApp() {
   const [token, setToken] = useState("");
@@ -193,8 +194,8 @@ export default function AdminApp() {
       try { await write(body); }
       catch (e: any) {
         // নতুন কলাম (পদসংখ্যা ইত্যাদি) এখনো ডেটাবেসে না থাকলে বাকি তথ্য সংরক্ষণ হবে
-        if (tab !== "jobs" || !/PGRST204|column|vacancies|qualification|how_to_apply/.test(String(e?.message))) throw e;
-        const b2 = { ...body }; delete b2.vacancies; delete b2.qualification; delete b2.how_to_apply;
+        if (tab !== "jobs" || !/PGRST204|column|vacancies|qualification|how_to_apply|logo_url/.test(String(e?.message))) throw e;
+        const b2 = { ...body }; delete b2.vacancies; delete b2.qualification; delete b2.how_to_apply; delete b2.logo_url;
         await write(b2);
         say("সংরক্ষণ হয়েছে, কিন্তু পদসংখ্যা/যোগ্যতা/আবেদন প্রক্রিয়া সংরক্ষণ হয়নি। Supabase-এ site_updates.sql চালান।", true);
         setOpen(false); setEditId(null); setForm({}); await load(); loadCounts(); setBusy(false); return;

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { rpc, errText, bn, fmtDT, fmtDur, TYPE_LABEL } from "../lib/mcq";
-import CopyLink from "../components/CopyLink";
+import ShareBar from "../components/ShareBar";
 import { LOGO } from "../components/logoData";
 
 type ExamInfo = { id: number; title: string; subject: string | null; topic: string | null; exam_type: string; description: string | null; duration_minutes: number; negative_marking: number; pass_marks: number | null; starts_at: string | null; ends_at: string | null; question_count: number; total_marks: number };
@@ -13,9 +13,9 @@ type Result = { status: "submitted"; attempt_id: string; candidate_name: string;
 type Local = { id: string; token: string };
 type Hist = { attempt_id: string; exam_title: string; exam_type: string; status: string; started_at: string; submitted_at: string | null; obtained_marks: number | null; total_marks: number | null; percentage: number | null; passed: boolean | null };
 
-const FONT = "https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap";
+const FONT = "https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap";
 const CSS = `
-.mq-root,.mq-root *{font-family:'Inter','Hind Siliguri',sans-serif;box-sizing:border-box}
+.mq-root,.mq-root *{font-family:'Noto Sans Bengali','Inter',sans-serif;box-sizing:border-box}
 .mq-root{max-width:100%;overflow-x:clip;word-break:break-word;overflow-wrap:anywhere}
 .mq-root .panel{padding:16px;border-radius:16px}
 .mq-in{width:100%;min-height:48px;border:1px solid #E0CCD8;border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:#fff;color:#2A1E27}
@@ -425,7 +425,7 @@ export default function ExamClient() {
                 {upcoming ? <span className="soon">শুরু হবে {fmtDT(e.starts_at)}</span> :
                   <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: "auto", flexWrap: "wrap" }}>
                     <button className="mq-btn" style={{ flex: 1 }} onClick={() => openExam(e)}>পরীক্ষা দিন</button>
-                    <CopyLink path={`/mcq?id=${e.id}`} icon />
+                    <ShareBar path={`/mcq?id=${e.id}`} title={e.title} variant="compact" />
                   </div>}
               </div>
             );

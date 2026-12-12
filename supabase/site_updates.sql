@@ -43,3 +43,6 @@ begin
 end $$;
 revoke all on function public.abandon_mcq_attempt(uuid, uuid) from public;
 grant execute on function public.abandon_mcq_attempt(uuid, uuid) to anon, authenticated;
+
+-- ৪. চাকরির কার্ডে প্রতিষ্ঠানের লোগো (ঐচ্ছিক; খালি থাকলে আইকন দেখায়)
+alter table public.jobs add column if not exists logo_url text;

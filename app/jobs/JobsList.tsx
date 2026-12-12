@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import AdSlot from "../components/AdSlot";
-import CopyLink from "../components/CopyLink";
+import ShareBar from "../components/ShareBar";
+import OrgLogo from "../components/OrgLogo";
 import type { Job } from "./data";
 
 const types = ["সব", "সরকারি", "বেসরকারি", "এনজিও", "বিদেশে"];
@@ -23,7 +24,7 @@ export default function JobsList({ jobs, initialQ = "", initialType = "সব" }
     (j) =>
       (type === "সব" || j.type === type) &&
       (district === "সব জেলা" || j.district === district) &&
-      (q.trim() === "" || (j.title + j.org).includes(q.trim()))
+      (q.trim() === "" || (j.title + " " + j.org + " " + (j.district ?? "")).toLowerCase().includes(q.trim().toLowerCase()))
   );
 
   return (
@@ -49,17 +50,17 @@ export default function JobsList({ jobs, initialQ = "", initialType = "সব" }
         <div key={j.id}>
           <div style={{ display: "flex", gap: 8, alignItems: "stretch", marginBottom: 12 }}>
           <Link href={`/jobs?id=${j.id}`} className="job" style={{ flex: 1, minWidth: 0, marginBottom: 0 }}>
-            <span className="lg">{j.title[0]}</span>
+            <OrgLogo src={j.logo_url} org={j.org} />
             <span className="jm">
-              <span className="jt">{j.title}</span>
-              <span className="jo">{j.org}{j.district ? ` · ${j.district}` : ""}</span>
+              <span className="jt font-bold">{j.title}</span>
+              <span className="jo font-bold">{j.org}{j.district ? <span className="jd"> · {j.district}</span> : null}</span>
             </span>
             <span className="jr">
               <span className="tg">{j.type}</span>
               <span className="dl">শেষ: {fmt(j.deadline)}</span>
             </span>
           </Link>
-          <CopyLink path={`/jobs?id=${j.id}`} icon />
+          <ShareBar path={`/jobs?id=${j.id}`} title={j.title} variant="compact" />
           </div>
           {i === 2 && <div style={{ margin: "20px 0" }}><AdSlot /></div>}
         </div>

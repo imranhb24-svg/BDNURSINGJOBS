@@ -1,7 +1,8 @@
 import Link from "next/link";
 import SiteShell, { AdSlot } from "../components/SiteShell";
 import PageHead from "../components/PageHead";
-import CopyLink from "../components/CopyLink";
+import ShareBar from "../components/ShareBar";
+import OrgLogo from "../components/OrgLogo";
 import { sbGet, fmtDate } from "../lib/supabase";
 import { waLink } from "../site";
 import type { Job } from "./data";
@@ -50,7 +51,11 @@ export default async function JobDetailView({ id }: { id: string }) {
     <SiteShell>
       <PageHead title={job.title} crumb="চাকরি" />
       <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
-        <div className="panel">
+        <div className="panel jpanel">
+          <div className="shrow" style={{ marginBottom: 10 }}>
+            <span className="jhead"><OrgLogo src={job.logo_url} org={job.org} size={40} /><b className="font-bold">{job.org}</b></span>
+            <ShareBar path={`/jobs?id=${job.id}`} title={job.title} />
+          </div>
           <div className="jg">
             <Box ic="org" label="প্রতিষ্ঠান" value={job.org} />
             <Box ic="type" label="ধরন" value={job.type} />
@@ -72,7 +77,6 @@ export default async function JobDetailView({ id }: { id: string }) {
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
               {job.apply_url && <a className="btnp" href={job.apply_url} target="_blank" rel="noopener noreferrer">আবেদন করুন</a>}
               <a className="btno" href={waLink(`আমি এই চাকরিতে আবেদন করতে চাই: ${job.title} (${job.org})`)} target="_blank" rel="noopener noreferrer">আমাদের মাধ্যমে আবেদন করুন</a>
-              <CopyLink path={`/jobs?id=${job.id}`} />
             </div>
           </div>
         </div>

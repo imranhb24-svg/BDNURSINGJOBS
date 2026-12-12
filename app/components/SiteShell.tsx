@@ -3,6 +3,7 @@ import SiteHeader from "./SiteHeader";
 import AdSlot from "./AdSlot";
 import Announcement from "./Announcement";
 import SocialIcons from "./SocialIcons";
+import { GlobalSearch } from "./SearchUI";
 import Ico from "./xicons";
 import { css } from "./siteCss";
 import { LOGO_WHITE, LOGO_W, LOGO_H, FAVICON } from "./logoData";
@@ -21,7 +22,7 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
       <link rel="icon" href={FAVICON} />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+      <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       <style>{css}</style>
       <div className="xtop">
         <div className="wrap xtopin">
@@ -33,6 +34,7 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
         </div>
       </div>
       <SiteHeader />
+      <GlobalSearch />
       {ad && (
         <div className="wrap" style={{ padding: "16px 24px" }}>
           <AdSlot />
@@ -42,8 +44,8 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
       <footer className="xfoot">
         <div className="wrap xfgrid">
           <div>
-            <img src={LOGO_WHITE} width={LOGO_W} height={LOGO_H} alt="BDNursingJobs" style={{ height: 46, width: "auto", maxWidth: "100%" }} />
-            <p style={{ margin: "14px 0 0", color: "#F3D9E8", lineHeight: 1.75, fontSize: 17 }}>{st.footer.about}</p>
+            <img src={LOGO_WHITE} width={LOGO_W} height={LOGO_H} alt="BDNursingJobs" style={{ height: 40, width: "auto", maxWidth: "100%" }} />
+            <p style={{ margin: "8px 0 0", color: "#F3D9E8", lineHeight: 1.6, fontSize: 15.5 }}>{st.footer.about}</p>
           </div>
           <div className="fl">
             <div className="fh">গুরুত্বপূর্ণ লিংক</div>

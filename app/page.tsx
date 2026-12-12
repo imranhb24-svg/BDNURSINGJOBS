@@ -4,8 +4,10 @@ import SiteShell from "./components/SiteShell";
 import AdSlot from "./components/AdSlot";
 import Icon from "./components/icons";
 import Ico from "./components/xicons";
+import OrgLogo from "./components/OrgLogo";
+import NewsImage from "./components/NewsImage";
+import { HeroSearch } from "./components/SearchUI";
 import { HERO_ART, HERO_W, HERO_H, HERO_ART_M } from "./components/heroArt";
-import { MARK_WHITE } from "./components/logoData";
 import { getSettings } from "./lib/settings";
 import { sbGet, sbCount, fmtDate, type Row } from "./lib/supabase";
 import type { Job } from "./jobs/data";
@@ -78,12 +80,7 @@ export default async function HomePage() {
             <span className="xpill">{h.pill}</span>
             <h1>{h.headline} <span className="gold">{h.highlight}</span></h1>
             <p className="xsub">{h.subline}</p>
-            <form action="/jobs" method="get" className="xhs">
-              <Ico name="search" size={20} />
-              <label htmlFor="hq" style={{ position: "absolute", left: -9999 }}>খুঁজুন</label>
-              <input id="hq" name="q" placeholder={h.placeholder} />
-              <button type="submit">খুঁজুন</button>
-            </form>
+            <HeroSearch placeholder={h.placeholder} />
           </div>
           <div />
         </div>
@@ -111,8 +108,8 @@ export default async function HomePage() {
             <div className="xpb">
               {jobs.map((j) => (
                 <Link key={j.id} href={`/jobs?id=${j.id}`} className="job">
-                  <span className="lg" style={{ borderRadius: "50%" }}>{j.title[0]}</span>
-                  <span className="jm"><span className="jt">{j.title}</span><span className="jo">{j.org}{j.district ? ` · ${j.district}` : ""}</span></span>
+                  <OrgLogo src={j.logo_url} org={j.org} />
+                  <span className="jm"><span className="jt font-bold">{j.title}</span><span className="jo font-bold">{j.org}{j.district ? <span className="jd"> · {j.district}</span> : null}</span></span>
                   <span className="jr"><span className="xdl">আবেদনের শেষ তারিখ:<br /><b>{fmtDate(j.deadline)}</b></span></span>
                 </Link>
               ))}
@@ -125,7 +122,7 @@ export default async function HomePage() {
             <div className="xcard" style={{ background: "#FDF4F9" }}>
               <h3><span style={{ display: "flex", gap: 8, alignItems: "center" }}><Ico name="mega" size={22} />নতুন আপডেট</span><Link href="/news" style={{ color: "#B0006D" }}>সকল দেখুন →</Link></h3>
               {news.slice(0, 5).map((n) => (
-                <Link key={n.id} href={`/news?id=${n.id}`} className="xli"><i /><span>{n.title}</span></Link>
+                <Link key={n.id} href={`/news?id=${n.id}`} className="xli"><i /><span className="hl font-bold">{n.title}</span></Link>
               ))}
               {news.length === 0 && <p style={{ margin: 0, color: "#6B5863" }}>শীঘ্রই নতুন আপডেট আসছে।</p>}
             </div>
@@ -164,15 +161,15 @@ export default async function HomePage() {
               {top ? (
                 <>
                   <Link href={`/news?id=${top.id}`} className="xnews">
-                    {top.image_url ? <img className="ph" src={top.image_url} alt="" /> : <span className="ph"><img src={MARK_WHITE} alt="" style={{ width: 70 }} /></span>}
+                    <NewsImage className="ph" src={top.image_url} alt={top.title} markWidth={70} />
                     <span style={{ flex: 1, minWidth: 0 }}>
-                      <span style={{ display: "block", fontSize: 21, fontWeight: 700, lineHeight: 1.45 }}>{top.title}</span>
+                      <span className="hl font-bold" style={{ display: "block", fontSize: 21 }}>{top.title}</span>
                       <span className="mu" style={{ display: "block", margin: "6px 0" }}>{fmtDate(top.created_at)}</span>
                       {top.summary && <span style={{ display: "block", color: "#4B3A45", lineHeight: 1.7 }}>{top.summary}</span>}
                     </span>
                   </Link>
                   {news.slice(1, 4).map((n) => (
-                    <Link key={n.id} href={`/news?id=${n.id}`} className="rw"><span>{n.title}</span><span className="mu">{fmtDate(n.created_at)}</span></Link>
+                    <Link key={n.id} href={`/news?id=${n.id}`} className="rw"><span className="hl font-bold">{n.title}</span><span className="mu">{fmtDate(n.created_at)}</span></Link>
                   ))}
                 </>
               ) : <p style={{ textAlign: "center", color: "#6B5863" }}>শীঘ্রই নিউজ যোগ হবে।</p>}

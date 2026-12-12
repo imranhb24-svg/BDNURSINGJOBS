@@ -8,6 +8,7 @@ export type Job = {
   deadline: string | null;
   description: string | null;
   apply_url: string | null;
+  logo_url?: string | null;
   vacancies?: string | null;
   qualification?: string | null;
   how_to_apply?: string | null;

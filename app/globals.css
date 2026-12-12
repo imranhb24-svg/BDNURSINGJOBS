@@ -1,16 +1,30 @@
-
 @import "tailwindcss";
+
+/* Tailwind: font-sans = Noto Sans Bengali */
+@theme inline {
+  --font-sans: var(--font-noto-bengali), "Noto Sans Bengali", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
 
 :root {
   color-scheme: light;
   background: #f8fafc;
   color: #111827;
-  font-family: "Inter", "Hind Siliguri", sans-serif;
+  font-family: var(--font-noto-bengali), "Noto Sans Bengali", var(--font-inter), "Inter", sans-serif;
 }
 
 body {
   margin: 0;
   font-family: inherit;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+/* নিউজ-পোর্টাল স্টাইল হেডলাইন: বোল্ড + টাইট লাইন-হাইট */
+h1, h2, h3, h4 {
+  font-weight: 700;
+  line-height: 1.25;
 }
 
 a {
