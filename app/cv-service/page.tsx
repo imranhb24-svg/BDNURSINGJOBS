@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { pageMeta } from "../lib/seo";
 import SiteShell from "../components/SiteShell";
 import PageHead from "../components/PageHead";
-import { waLink } from "../site";
+import CvServices from "./CvServices";
 
 const base: Metadata = {
   title: "CV ও ক্যারিয়ার সার্ভিস | Bdnursingjobs",
@@ -17,21 +17,25 @@ const services = [
     t: "CV তৈরি",
     d: "আপনার তথ্য থেকে নার্সিং পেশার উপযোগী পরিপাটি ও প্রফেশনাল CV তৈরি।",
     name: "CV তৈরি",
+    cat: "cv_creation" as const,
   },
   {
     t: "CV রিভিউ ও উন্নয়ন",
     d: "আপনার বর্তমান CV দেখে ভুল সংশোধন ও আরও প্রফেশনাল করে দেওয়া।",
     name: "CV রিভিউ",
+    cat: "cv_review" as const,
   },
   {
     t: "কভার লেটার",
     d: "চাকরির পদ ও প্রতিষ্ঠান অনুযায়ী প্রফেশনাল কভার লেটার তৈরি।",
     name: "কভার লেটার",
+    cat: "cover_letter" as const,
   },
   {
     t: "চাকরিতে আবেদন",
     d: "শতভাগ নির্ভুলভাবে সরকারি ও বেসরকারি চাকরিতে আমাদের মাধ্যমে আবেদন করুন।",
     name: "চাকরিতে আবেদন",
+    cat: "job_application" as const,
   },
 ];
 
@@ -55,25 +59,7 @@ export default function Page() {
         className="wrap"
         style={{ marginTop: -28, position: "relative" }}
       >
-        <div className="cgrid">
-          {services.map((s) => (
-            <div key={s.t} className="scard">
-              <h3>{s.t}</h3>
-              <p>{s.d}</p>
-              <a
-                className="btnp"
-                style={{ marginTop: "auto" }}
-                href={waLink(
-                  `আমি "${s.name}" সার্ভিস অর্ডার করতে চাই।`
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                অর্ডার করুন
-              </a>
-            </div>
-          ))}
-        </div>
+        <CvServices services={services} />
       </section>
 
       <section className="wrap" style={{ paddingTop: 56 }}>
