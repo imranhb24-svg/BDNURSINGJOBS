@@ -203,6 +203,20 @@ export default function McqAdmin() {
     setEf(x ? { title: x.title, exam_type: x.exam_type || "model", topic: x.topic || "", subject: x.subject || "", course_name: (x as any).course_name || "", description: x.description || "", duration_minutes: String(x.duration_minutes), negative_marking: String(x.negative_marking), pass_marks: x.pass_marks === null ? "" : String(x.pass_marks), starts_at: toLocal(x.starts_at), ends_at: toLocal(x.ends_at), show_answers: x.show_answers, max_attempts: x.max_attempts === null ? "" : String(x.max_attempts), access: x.access, price: String(x.price), seo_title: (x as any).seo_title || "", seo_description: (x as any).seo_description || "", share_image_url: (x as any).share_image_url || "" } : emptyExam);
     setEOpen(true); window.scrollTo({ top: 0, behavior: "smooth" });
   }
+  async function uploadShare(file: File | undefined) {
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return say("শুধু JPG, PNG বা WebP ছবি দিন।", true);
+    if (file.size > 5 * 1024 * 1024) return say("ছবি ৫ MB-এর কম হতে হবে।", true);
+    setBusy(true);
+    try {
+      const name = `exam-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${file.type.split("/")[1].replace("jpeg", "jpg")}`;
+      const r = await fetch(`${sbUrl}/storage/v1/object/news-images/${name}`, { method: "POST", headers: { apikey: sbKey, Authorization: `Bearer ${token}`, "Content-Type": file.type }, body: file });
+      if (!r.ok) throw new Error(await r.text());
+      setEf((o: any) => ({ ...o, share_image_url: `${sbUrl}/storage/v1/object/public/news-images/${name}` }));
+      say("ছবি আপলোড হয়েছে। এবার পরীক্ষা সংরক্ষণ করুন।");
+    } catch { say("আপলোড হয়নি। Supabase-এ site_updates.sql চালানো হয়েছে কি? অথবা ছবির লিংক দিন।", true); }
+    setBusy(false);
+  }
   async function saveExam() {
     if (ef.title.trim().length < 3) return say("পরীক্ষার নাম লিখুন (কমপক্ষে ৩ অক্ষর)।", true);
     const dur = Number(ef.duration_minutes); if (!(dur >= 1 && dur <= 600)) return say("সময় ১ থেকে ৬০০ মিনিটের মধ্যে দিন।", true);
@@ -421,7 +435,7 @@ export default function McqAdmin() {
           {eOpen && <div className="card"><h2>{eid ? "পরীক্ষা সম্পাদনা" : "নতুন পরীক্ষা"}</h2>
             <div className="fg">
               {F("title", "পরীক্ষার নাম *", { full: true })}<label className="f"><span>পরীক্ষার ধরন *</span><select className="inp" value={ef.exam_type} onChange={(e) => setEf({ ...ef, exam_type: e.target.value })}><option value="subject">বিষয়ভিত্তিক পরীক্ষা</option><option value="topic">টপিকভিত্তিক প্র্যাকটিস</option><option value="model">ফুল মডেল টেস্ট</option></select></label>{F("course_name", "কোর্সের নাম", { hint: "শেয়ার প্রিভিউতে দেখাবে; যেমন: Staff Nurse Recruitment Preparation" })}{F("subject", "বিষয়", { hint: ef.exam_type === "model" ? "মডেল টেস্টে একাধিক বিষয়ের প্রশ্ন থাকতে পারে; ফাঁকা রাখতে পারেন" : "" })}{ef.exam_type === "topic" && F("topic", "টপিক")}{F("duration_minutes", "সময় (মিনিট) *", { t: "number" })}
-              {F("description", "সংক্ষিপ্ত বিবরণ", { area: true })}{F("seo_title", "SEO টাইটেল (ঐচ্ছিক)", { full: true })}{F("seo_description", "SEO ডিসক্রিপশন (ঐচ্ছিক)", { area: true })}{F("share_image_url", "শেয়ার ছবির লিংক (ঐচ্ছিক)", { full: true, hint: "https:// দিয়ে শুরু; ১২০০×৬৩০ ভালো" })}
+              {F("description", "সংক্ষিপ্ত বিবরণ", { area: true })}{F("seo_title", "SEO টাইটেল (ঐচ্ছিক)", { full: true })}{F("seo_description", "SEO ডিসক্রিপশন (ঐচ্ছিক)", { area: true })}{F("share_image_url", "শেয়ার ছবির লিংক (ঐচ্ছিক)", { full: true, hint: "ফাঁকা রাখলে স্বয়ংক্রিয় ছবি তৈরি হবে। নিচে থেকে নিজের ছবি আপলোড করতে পারেন (১২০০×৬৩০ ভালো)" })}<label className="f full"><span>শেয়ার ছবি আপলোড (JPG/PNG/WebP)</span><input className="inp" style={{ paddingTop: 9 }} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => { uploadShare(e.target.files?.[0]); e.target.value = ""; }} />{(ef as any).share_image_url && <img src={(ef as any).share_image_url} alt="" style={{ marginTop: 8, maxWidth: "100%", maxHeight: 160, borderRadius: 10, objectFit: "contain" }} />}</label>
               {F("negative_marking", "নেগেটিভ মার্কিং", { t: "number", hint: "প্রতি ভুল উত্তরে প্রশ্নের নম্বরের কত অংশ কাটা যাবে। ০ = কাটা নেই, ০.২৫ = এক-চতুর্থাংশ" })}
               {F("pass_marks", "পাস নম্বর (ঐচ্ছিক)", { t: "number" })}
               {F("starts_at", "শুরুর সময় (ঐচ্ছিক)", { t: "datetime-local" })}{F("ends_at", "শেষ সময় (ঐচ্ছিক)", { t: "datetime-local", hint: "এই সময়ের পর কেউ শুরু বা চালিয়ে যেতে পারবে না" })}

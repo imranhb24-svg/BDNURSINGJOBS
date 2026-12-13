@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getExamShare } from "../../../lib/seo";
+import { REG_B64, BOLD_B64 } from "../../../lib/ogFonts";
 
 // প্রতিটি পরীক্ষার জন্য আলাদা শেয়ার ছবি (PNG, ১২০০×৬৩০)।
 // Facebook / WhatsApp / Messenger ক্রলার সরাসরি এই ছবি নামিয়ে নেয়; তথ্য সরাসরি Supabase থেকে আসে।
@@ -9,17 +10,10 @@ const BN = "০১২৩৪৫৬৭৮৯";
 const toBn = (n: number | string) => String(n).replace(/\d/g, (d) => BN[Number(d)]);
 const one = (t: unknown) => String(t ?? "").replace(/\s+/g, " ").trim();
 
-let fontCache: Promise<[ArrayBuffer, ArrayBuffer]> | null = null;
-function loadFonts(origin: string) {
-  if (!fontCache) {
-    const get = async (f: string) => {
-      const r = await fetch(`${origin}/fonts/${f}`);
-      if (!r.ok) throw new Error("font");
-      return r.arrayBuffer();
-    };
-    fontCache = Promise.all([get("SolaimanLipi-Regular.ttf"), get("SolaimanLipi-Bold.ttf")]);
-    fontCache.catch(() => { fontCache = null; });
-  }
+const toBuf = (b64: string) => { const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer as ArrayBuffer; };
+let fontCache: [ArrayBuffer, ArrayBuffer] | null = null;
+function loadFonts(): [ArrayBuffer, ArrayBuffer] {
+  if (!fontCache) fontCache = [toBuf(REG_B64), toBuf(BOLD_B64)];
   return fontCache;
 }
 
@@ -31,7 +25,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const ex = await getExamShare(id);
   if (!ex) return fallback();
   let fonts: [ArrayBuffer, ArrayBuffer];
-  try { fonts = await loadFonts(origin); } catch { return fallback(); }
+  try { fonts = loadFonts(); } catch { return fallback(); }
 
   const rows: [string, string][] = [];
   const subject = one(ex.subject) || one(ex.topic);
