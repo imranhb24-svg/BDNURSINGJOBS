@@ -106,6 +106,23 @@ const CSS = `
 .mq-btn.bo{background:#fff;color:#B00070;border:1.5px solid #B00070}
 @media(max-width:380px){.mq-banner{font-size:16px}.mq-row{font-size:13px}.mq-cand{font-size:15px}.mq-st4>div{font-size:10.5px}.mq-st4 b{font-size:17px}.mq-cardbtns .mq-btn{font-size:14px}}
 @media print{.mq-btn,.mq-chips{display:none!important}}
+.mq-exam .mq-exinfo{background:#fff;border:1px solid #EBDDE6;border-radius:14px;padding:8px 12px;margin-bottom:6px}
+.mq-exam .mq-exser{font-size:15px;font-weight:700;line-height:1.3;color:#2A1E27}
+.mq-exam .mq-exsub{font-size:clamp(19px,4.6vw,24px);font-weight:800;line-height:1.2;color:#B00070;margin-top:1px}
+.mq-exam .mq-exmeta{font-size:12.5px;color:#4B3A45;margin-top:2px}
+.mq-exam .mq-bar{top:76px;padding:4px 10px;border-radius:12px;gap:8px;flex-wrap:nowrap;margin-bottom:6px}
+.mq-exam .mq-bt{font-size:13px;font-weight:600;color:#4B3A45}
+.mq-exam .mq-timer{font-size:19px;padding:0 8px;margin-left:auto}
+.mq-exam .mq-prog{position:absolute;left:10px;right:10px;bottom:2px;flex-basis:auto;margin:0;height:3px}
+.mq-exam .mq-bar{position:sticky;padding-bottom:9px}
+.mq-exam .mq-qc{padding:8px 10px;margin-top:6px;border-radius:12px;scroll-margin-top:150px}
+.mq-exam .mq-qh{margin-bottom:5px;gap:7px}
+.mq-exam .mq-qn{min-width:24px;height:24px;font-size:13px;border-radius:7px}
+.mq-exam .mq-qt{font-size:16px;line-height:1.45}
+.mq-exam .mq-opt{padding:3px 10px;min-height:36px;margin-bottom:4px;font-size:15px;line-height:1.35;border-radius:10px;gap:8px}
+.mq-exam .mq-key{flex:0 0 22px;height:22px;font-size:11.5px}
+.mq-exam .mq-acts{gap:6px;margin-top:0}
+.mq-exam .mq-acts .mq-btn.sm{min-height:30px;padding:0 10px;font-size:13px;border-radius:9px}
 `;
 
 const KEYS = ["A", "B", "C", "D"] as const;
@@ -416,9 +433,9 @@ export default function ExamClient() {
             const upcoming = e.starts_at && new Date(e.starts_at).getTime() > Date.now();
             return (
               <div key={e.id} className="scard">
-                <h3 className="mqx-sub">{e.subject || e.title}</h3>
-                {e.subject && <p className="mqx-title">{e.title}</p>}
-                <span className="mqx-series">{[TYPE_LABEL[e.exam_type] || "পরীক্ষা", e.topic].filter(Boolean).join(" · ")}</span>
+                <p className="mqx-title">{e.title}</p>
+                {e.subject && <h3 className="mqx-sub">{e.subject}</h3>}
+                <span className="mqx-series"><span className="mq-tag">{TYPE_LABEL[e.exam_type] || "পরীক্ষা"}</span>{e.topic ? ` ${e.topic}` : ""}</span>
                 {e.description && <p>{e.description}</p>}
                 <p style={{ fontSize: 15 }}>{bn(e.question_count)}টি প্রশ্ন · {bn(e.total_marks)} নম্বর · {bn(e.duration_minutes)} মিনিট{e.negative_marking > 0 ? ` · ভুল উত্তরে ${bn(e.negative_marking)} অংশ নম্বর কাটা` : ""}</p>
                 {e.ends_at && <p style={{ fontSize: 14, color: "#8A4B00" }}>শেষ সময়: {fmtDT(e.ends_at)}</p>}
@@ -431,20 +448,6 @@ export default function ExamClient() {
             );
           })}
         </div>
-        {hist.length > 0 && (
-          <div className="panel" style={{ marginTop: 20 }}>
-            <h2 style={{ margin: "0 0 6px", fontSize: 21 }}>আমার আগের পরীক্ষা</h2>
-            <p style={{ margin: "0 0 8px", color: "#6B5863", fontSize: 14 }}>এই ডিভাইসে দেওয়া পরীক্ষাগুলোর ফলাফল। অন্য ডিভাইসে দেখা যাবে না।</p>
-            {hist.map((h) => (
-              <button key={h.attempt_id} disabled={busy} className="rw" style={{ width: "100%", background: "none", border: 0, borderBottom: "1px solid #F1E6ED", font: "inherit", textAlign: "left", cursor: "pointer", alignItems: "center" }} onClick={() => openHist(h)}>
-                <span><b>{h.exam_title}</b><br /><span className="mu" style={{ fontSize: 13 }}>{fmtDT(h.submitted_at || h.started_at)}</span></span>
-                <span style={{ textAlign: "right" }}>
-                  {h.status === "submitted" ? <><b style={{ color: "#8A0053" }}>{bn(h.obtained_marks)}/{bn(h.total_marks)}</b><br /><span className="mu" style={{ fontSize: 13 }}>{bn(h.percentage)}%{h.passed === null ? "" : h.passed ? " · উত্তীর্ণ" : " · অনুত্তীর্ণ"}</span></> : <span className="mq-tag">চলছে — চালিয়ে যান</span>}
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
       </>
     );
   }
@@ -474,10 +477,16 @@ export default function ExamClient() {
     const total = ses.questions.length;
     const done = ses.questions.filter((x) => answers[String(x.id)]).length;
     const mkN = ses.questions.filter((x) => marked.includes(x.id)).length;
+    const subj = (sel && sel.subject) || Array.from(new Set(ses.questions.map((x) => x.subject).filter(Boolean))).slice(0, 2).join(", ");
     return wrap(
-      <>
+      <div className="mq-exam">
+        <div className="mq-exinfo">
+          <div className="mq-exser">{ses.exam.title}</div>
+          {subj && <div className="mq-exsub">{subj}</div>}
+          <div className="mq-exmeta">উত্তর {bn(done)}/{bn(total)}{mkN > 0 ? ` · চিহ্নিত ${bn(mkN)}` : ""} · <span className={saveSt === "error" ? "mq-sv bad" : "mq-sv"}>{saveSt === "saving" ? "সংরক্ষণ হচ্ছে..." : saveSt === "error" ? "সংরক্ষণ হয়নি, আবার চেষ্টা করছি" : "✓ সংরক্ষিত"}</span></div>
+        </div>
         <div className="mq-bar">
-          <div className="ti"><b>{ses.exam.title}</b><br />উত্তর {bn(done)}/{bn(total)}{mkN > 0 ? ` · চিহ্নিত ${bn(mkN)}` : ""} · <span className={saveSt === "error" ? "mq-sv bad" : "mq-sv"}>{saveSt === "saving" ? "সংরক্ষণ হচ্ছে..." : saveSt === "error" ? "সংরক্ষণ হয়নি, আবার চেষ্টা করছি" : "✓ সংরক্ষিত"}</span></div>
+          <span className="mq-bt">বাকি সময়</span>
           <div className={left < 60000 ? "mq-timer low" : "mq-timer"} role="timer" aria-label="বাকি সময়">{mmss(left)}</div>
           <div className="mq-prog"><i style={{ width: `${(done / total) * 100}%` }} /></div>
         </div>
@@ -525,7 +534,7 @@ export default function ExamClient() {
             </div>
           </div>
         )}
-      </>
+      </div>
     );
   }
 

@@ -1,14 +1,16 @@
 
 import type { Metadata } from "next";
+import { pageMeta } from "../lib/seo";
 import SiteShell from "../components/SiteShell";
 import PageHead from "../components/PageHead";
 import { waLink } from "../site";
 
-export const metadata: Metadata = {
+const base: Metadata = {
   title: "CV ও ক্যারিয়ার সার্ভিস | Bdnursingjobs",
   description:
     "নার্সদের জন্য CV তৈরি, রিভিউ, কভার লেটার ও সরকারি-বেসরকারি চাকরিতে আবেদন সহযোগিতা।",
 };
+export async function generateMetadata(): Promise<Metadata> { return pageMeta("/cv-service", base); }
 
 const services = [
   {

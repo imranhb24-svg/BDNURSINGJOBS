@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { sbUrl, sbKey } from "../../lib/supabase";
 import { bn, fmtDT, rpc, errText, TYPE_LABEL } from "../../lib/mcq";
 
-type Exam = { id: number; title: string; exam_type: string; topic: string | null; subject: string | null; description: string | null; duration_minutes: number; negative_marking: number; pass_marks: number | null; starts_at: string | null; ends_at: string | null; show_answers: string; max_attempts: number | null; access: string; price: number; is_published: boolean };
+type Exam = { id: number; title: string; exam_type: string; topic: string | null; subject: string | null; description: string | null; duration_minutes: number; negative_marking: number; pass_marks: number | null; starts_at: string | null; ends_at: string | null; show_answers: string; max_attempts: number | null; access: string; price: number; is_published: boolean; seo_title?: string | null; seo_description?: string | null; share_image_url?: string | null };
 type Ques = { id: number; exam_id: number; position: number; question: string; option_a: string; option_b: string; option_c: string; option_d: string; correct: string; explanation: string | null; subject: string | null; topic: string | null; difficulty: string; marks: number };
 type Bank = Omit<Ques, "exam_id" | "position"> & { created_at?: string };
 type Att = { id: string; candidate_name: string; mobile: string; email: string | null; started_at: string; submitted_at: string | null; status: string; total_questions: number | null; correct_count: number | null; wrong_count: number | null; unanswered_count: number | null; total_marks: number | null; obtained_marks: number | null; percentage: number | null; passed: boolean | null };
@@ -133,7 +133,7 @@ const CSS = `
 .ma .it:last-child{border-bottom:0}
 `;
 
-const emptyExam = { title: "", exam_type: "model", topic: "", subject: "", description: "", duration_minutes: "30", negative_marking: "0", pass_marks: "", starts_at: "", ends_at: "", show_answers: "after_submit", max_attempts: "1", access: "free", price: "0" };
+const emptyExam = { title: "", exam_type: "model", topic: "", subject: "", description: "", duration_minutes: "30", negative_marking: "0", pass_marks: "", starts_at: "", ends_at: "", show_answers: "after_submit", max_attempts: "1", access: "free", price: "0", seo_title: "", seo_description: "", share_image_url: "" };
 const toLocal = (d: string | null) => { if (!d) return ""; const x = new Date(d); const p = (n: number) => String(n).padStart(2, "0"); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}T${p(x.getHours())}:${p(x.getMinutes())}`; };
 
 export default function McqAdmin() {
@@ -200,18 +200,22 @@ export default function McqAdmin() {
   // ---------- exams ----------
   function editExam(x: Exam | null) {
     setEid(x ? x.id : null);
-    setEf(x ? { title: x.title, exam_type: x.exam_type || "model", topic: x.topic || "", subject: x.subject || "", description: x.description || "", duration_minutes: String(x.duration_minutes), negative_marking: String(x.negative_marking), pass_marks: x.pass_marks === null ? "" : String(x.pass_marks), starts_at: toLocal(x.starts_at), ends_at: toLocal(x.ends_at), show_answers: x.show_answers, max_attempts: x.max_attempts === null ? "" : String(x.max_attempts), access: x.access, price: String(x.price) } : emptyExam);
+    setEf(x ? { title: x.title, exam_type: x.exam_type || "model", topic: x.topic || "", subject: x.subject || "", description: x.description || "", duration_minutes: String(x.duration_minutes), negative_marking: String(x.negative_marking), pass_marks: x.pass_marks === null ? "" : String(x.pass_marks), starts_at: toLocal(x.starts_at), ends_at: toLocal(x.ends_at), show_answers: x.show_answers, max_attempts: x.max_attempts === null ? "" : String(x.max_attempts), access: x.access, price: String(x.price), seo_title: (x as any).seo_title || "", seo_description: (x as any).seo_description || "", share_image_url: (x as any).share_image_url || "" } : emptyExam);
     setEOpen(true); window.scrollTo({ top: 0, behavior: "smooth" });
   }
   async function saveExam() {
     if (ef.title.trim().length < 3) return say("পরীক্ষার নাম লিখুন (কমপক্ষে ৩ অক্ষর)।", true);
     const dur = Number(ef.duration_minutes); if (!(dur >= 1 && dur <= 600)) return say("সময় ১ থেকে ৬০০ মিনিটের মধ্যে দিন।", true);
     const neg = Number(ef.negative_marking || 0); if (!(neg >= 0 && neg <= 1)) return say("নেগেটিভ মার্কিং ০ থেকে ১ এর মধ্যে দিন।", true);
-    const body = { title: ef.title.trim(), exam_type: ef.exam_type || "model", topic: ef.topic.trim() || null, subject: ef.subject.trim() || null, description: ef.description.trim() || null, duration_minutes: dur, negative_marking: neg, pass_marks: ef.pass_marks === "" ? null : Number(ef.pass_marks), starts_at: ef.starts_at ? new Date(ef.starts_at).toISOString() : null, ends_at: ef.ends_at ? new Date(ef.ends_at).toISOString() : null, show_answers: ef.show_answers, max_attempts: ef.max_attempts === "" ? null : Number(ef.max_attempts), access: ef.access, price: Number(ef.price || 0) };
+    const body = { title: ef.title.trim(), exam_type: ef.exam_type || "model", topic: ef.topic.trim() || null, subject: ef.subject.trim() || null, description: ef.description.trim() || null, duration_minutes: dur, negative_marking: neg, pass_marks: ef.pass_marks === "" ? null : Number(ef.pass_marks), starts_at: ef.starts_at ? new Date(ef.starts_at).toISOString() : null, ends_at: ef.ends_at ? new Date(ef.ends_at).toISOString() : null, show_answers: ef.show_answers, max_attempts: ef.max_attempts === "" ? null : Number(ef.max_attempts), access: ef.access, price: Number(ef.price || 0), seo_title: (ef as any).seo_title?.trim() || null, seo_description: (ef as any).seo_description?.trim() || null, share_image_url: (ef as any).share_image_url?.trim() || null };
     setBusy(true);
     try {
-      if (eid) await api(`exams?id=eq.${eid}`, token, { method: "PATCH", body: JSON.stringify(body), headers: { Prefer: "return=minimal" } });
-      else await api("exams", token, { method: "POST", body: JSON.stringify(body), headers: { Prefer: "return=minimal" } });
+      const wr = (b: any) => eid ? api(`exams?id=eq.${eid}`, token, { method: "PATCH", body: JSON.stringify(b), headers: { Prefer: "return=minimal" } }) : api("exams", token, { method: "POST", body: JSON.stringify(b), headers: { Prefer: "return=minimal" } });
+      try { await wr(body); } catch (e: any) {
+        if (!/PGRST204|column|seo_title|seo_description|share_image_url/.test(String(e?.message))) throw e;
+        const { seo_title, seo_description, share_image_url, ...b2 } = body as any; await wr(b2);
+        say("সংরক্ষণ হয়েছে, কিন্তু SEO তথ্য সংরক্ষণ হয়নি। Supabase-এ seo_update.sql চালান।", true); setEOpen(false); setEid(null); await loadExams(); setBusy(false); return;
+      }
       say("সংরক্ষণ হয়েছে।"); setEOpen(false); setEid(null); await loadExams();
     } catch { say("সংরক্ষণ করা যায়নি। তারিখ ও সংখ্যাগুলো দেখুন।", true); }
     setBusy(false);
@@ -417,7 +421,7 @@ export default function McqAdmin() {
           {eOpen && <div className="card"><h2>{eid ? "পরীক্ষা সম্পাদনা" : "নতুন পরীক্ষা"}</h2>
             <div className="fg">
               {F("title", "পরীক্ষার নাম *", { full: true })}<label className="f"><span>পরীক্ষার ধরন *</span><select className="inp" value={ef.exam_type} onChange={(e) => setEf({ ...ef, exam_type: e.target.value })}><option value="subject">বিষয়ভিত্তিক পরীক্ষা</option><option value="topic">টপিকভিত্তিক প্র্যাকটিস</option><option value="model">ফুল মডেল টেস্ট</option></select></label>{F("subject", "বিষয়", { hint: ef.exam_type === "model" ? "মডেল টেস্টে একাধিক বিষয়ের প্রশ্ন থাকতে পারে; ফাঁকা রাখতে পারেন" : "" })}{ef.exam_type === "topic" && F("topic", "টপিক")}{F("duration_minutes", "সময় (মিনিট) *", { t: "number" })}
-              {F("description", "সংক্ষিপ্ত বিবরণ", { area: true })}
+              {F("description", "সংক্ষিপ্ত বিবরণ", { area: true })}{F("seo_title", "SEO টাইটেল (ঐচ্ছিক)", { full: true })}{F("seo_description", "SEO ডিসক্রিপশন (ঐচ্ছিক)", { area: true })}{F("share_image_url", "শেয়ার ছবির লিংক (ঐচ্ছিক)", { full: true, hint: "https:// দিয়ে শুরু; ১২০০×৬৩০ ভালো" })}
               {F("negative_marking", "নেগেটিভ মার্কিং", { t: "number", hint: "প্রতি ভুল উত্তরে প্রশ্নের নম্বরের কত অংশ কাটা যাবে। ০ = কাটা নেই, ০.২৫ = এক-চতুর্থাংশ" })}
               {F("pass_marks", "পাস নম্বর (ঐচ্ছিক)", { t: "number" })}
               {F("starts_at", "শুরুর সময় (ঐচ্ছিক)", { t: "datetime-local" })}{F("ends_at", "শেষ সময় (ঐচ্ছিক)", { t: "datetime-local", hint: "এই সময়ের পর কেউ শুরু বা চালিয়ে যেতে পারবে না" })}

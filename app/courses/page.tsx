@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { pageMeta } from "../lib/seo";
 import SiteShell from "../components/SiteShell";
 import PageHead from "../components/PageHead";
 
-export const metadata: Metadata = { title: "অনলাইন কোর্স | Bdnursingjobs", description: "নার্সদের দক্ষতা বাড়ানোর অনলাইন কোর্স।" };
+const base: Metadata = { title: "অনলাইন কোর্স | Bdnursingjobs", description: "নার্সদের দক্ষতা বাড়ানোর অনলাইন কোর্স।" };
+export async function generateMetadata(): Promise<Metadata> { return pageMeta("/courses", base); }
 
 export default function Page() {
   return (

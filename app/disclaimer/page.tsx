@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { pageMeta } from "../lib/seo";
 import TextPage from "../components/TextPage";
 
-export const metadata: Metadata = { title: "ডিসক্লেইমার | Bdnursingjobs" };
+const base: Metadata = { title: "ডিসক্লেইমার | Bdnursingjobs" };
+export async function generateMetadata(): Promise<Metadata> { return pageMeta("/disclaimer", base); }
 
 export default function Page() {
   return (

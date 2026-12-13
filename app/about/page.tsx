@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { pageMeta } from "../lib/seo";
 import TextPage from "../components/TextPage";
 
-export const metadata: Metadata = { title: "আমাদের সম্পর্কে | Bdnursingjobs" };
+const base: Metadata = { title: "আমাদের সম্পর্কে | Bdnursingjobs" };
+export async function generateMetadata(): Promise<Metadata> { return pageMeta("/about", base); }
 
 export default function Page() {
   return (

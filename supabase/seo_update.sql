@@ -3,7 +3,7 @@
 do $$
 declare t text;
 begin
-  foreach t in array array['jobs','results','news','articles','courses','cv_services','notices','mcq_exams'] loop
+  foreach t in array array['jobs','results','news','articles','courses','cv_services','notices','exams'] loop
     if to_regclass('public.' || t) is not null then
       execute format('alter table public.%I add column if not exists seo_title text', t);
       execute format('alter table public.%I add column if not exists seo_description text', t);

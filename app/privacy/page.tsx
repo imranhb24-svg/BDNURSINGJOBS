@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { pageMeta } from "../lib/seo";
 import TextPage from "../components/TextPage";
 import { site } from "../site";
 
-export const metadata: Metadata = { title: "প্রাইভেসি পলিসি | Bdnursingjobs" };
+const base: Metadata = { title: "প্রাইভেসি পলিসি | Bdnursingjobs" };
+export async function generateMetadata(): Promise<Metadata> { return pageMeta("/privacy", base); }
 
 export default function Page() {
   return (

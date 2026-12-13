@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "./lib/seo";
 import Link from "next/link";
 import SiteShell from "./components/SiteShell";
 import AdSlot from "./components/ManagedAdSlot";
@@ -14,10 +15,11 @@ import type { Job } from "./jobs/data";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const base: Metadata = {
   title: "Bdnursingjobs | বাংলাদেশের নার্সদের চাকরি ও ক্যারিয়ার প্ল্যাটফর্ম",
   description: "সরকারি ও বেসরকারি নার্সিং চাকরির বিজ্ঞপ্তি, রেজাল্ট, নিউজ, CV তৈরি ও MCQ প্রস্তুতি এক জায়গায়।",
 };
+export async function generateMetadata(): Promise<Metadata> { return pageMeta("/", base); }
 
 const tiles = [
   { icon: "job", href: "/jobs", t: "চাকরি", d: "সকল চাকরির বিজ্ঞপ্তি" },
@@ -153,19 +155,19 @@ export default async function HomePage() {
       <section className="wrap" style={{ paddingTop: 14 }}>
         <div className="xg2">
           <div className="xcard" style={{ padding: 0, overflow: "hidden" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 20px 6px" }}>
-              <span style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 24, fontWeight: 700, color: "#8A0053" }}><Icon name="news" />সর্বশেষ নিউজ</span>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 14px 4px" }}>
+              <span style={{ display: "flex", gap: 10, alignItems: "center", fontSize: "clamp(24px,3vw,30px)", fontWeight: 800, color: "#8A0053" }}><Icon name="news" />সর্বশেষ নিউজ</span>
               <Link href="/news" style={{ color: "#B0006D", fontSize: 14 }}>সকল নিউজ দেখুন →</Link>
             </div>
-            <div style={{ padding: "8px 20px 20px" }}>
+            <div style={{ padding: "6px 14px 14px" }}>
               {top ? (
                 <>
                   <Link href={`/news?id=${top.id}`} className="xnews">
                     <NewsImage className="ph" src={top.image_url} alt={top.title} markWidth={70} />
-                    <span style={{ flex: 1, minWidth: 0 }}>
-                      <span className="hl font-bold" style={{ display: "block", fontSize: 21 }}>{top.title}</span>
-                      <span className="mu" style={{ display: "block", margin: "6px 0" }}>{fmtDate(top.created_at)}</span>
-                      {top.summary && <span style={{ display: "block", color: "#4B3A45", lineHeight: 1.7 }}>{top.summary}</span>}
+                    <span>
+                      <span className="hl font-bold" style={{ display: "block" }}>{top.title}</span>
+                      <span className="xd">{fmtDate(top.created_at)}</span>
+                      {top.summary && <span className="xs">{top.summary}</span>}
                     </span>
                   </Link>
                   {news.slice(1, 4).map((n) => (

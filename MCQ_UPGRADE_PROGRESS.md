@@ -25,3 +25,6 @@ Needs: run supabase/site_updates.sql (adds jobs.logo_url), then `npm run build` 
 
 ## Round 5 — Advertisement system
 Run supabase/ad_system.sql (also in supabase/migrations/). Admin: /admin/ads. Public: components/AdZone.tsx via ManagedAdSlot (positions: top_banner, home_middle, list_inline, detail_inline, footer_banner). AdSense: off until enabled in admin; /ads.txt auto-generated.
+
+## Round 6 — Layout/SEO/MCQ update: DONE (code)
+Full-width + compact spacing; MCQ list: "আমার আগের পরীক্ষা" removed, card order (series → subject → category); exam page: info block + compact sticky timer, compact options; news vertical stack; dynamic SEO (pageMeta/itemMeta in lib/seo.ts, server-rendered) for all pages incl. /mcq?id=; admin SEO fields (site settings, content forms, MCQ exams). Run supabase/seo_update.sql. Exam Result Card (.mq-card) untouched.
