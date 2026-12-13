@@ -388,7 +388,7 @@ export default function AdsAdmin() {
       <div className="top"><div className="in">
         <b>বিজ্ঞাপন ম্যানেজমেন্ট</b>
         <div className="row">
-          <a className="gb dk" href="/admin">কনটেন্ট</a><a className="gb dk" href="/admin/mcq">MCQ</a><a className="gb dk" href="/admin/site">সাইট</a>
+          <a className="gb dk" href="/admin">কনটেন্ট</a><a className="gb dk" href="/admin/mcq">MCQ</a><a className="gb dk" href="/admin/site">সাইট</a><a className="gb dk" href="/admin/demos">ডেমো</a>
           <button className="gb dk" onClick={() => logout()}>লগআউট</button>
         </div>
       </div></div>

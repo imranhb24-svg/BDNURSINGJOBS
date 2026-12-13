@@ -424,7 +424,7 @@ export default function McqAdmin() {
   return (
     <div className="ma">{head}
       <div className="top"><div className="in"><b style={{ fontSize: 18 }}>MCQ অ্যাডমিন</b>
-        <div className="row"><a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B", display: "inline-flex", alignItems: "center" }} href="/admin">কনটেন্ট প্যানেল</a><a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B", display: "inline-flex", alignItems: "center" }} href="/admin/ads">বিজ্ঞাপন</a><button className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B" }} onClick={() => logout()}>লগআউট</button></div></div></div>
+        <div className="row"><a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B", display: "inline-flex", alignItems: "center" }} href="/admin">কনটেন্ট প্যানেল</a><a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B", display: "inline-flex", alignItems: "center" }} href="/admin/ads">বিজ্ঞাপন</a><a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B", display: "inline-flex", alignItems: "center" }} href="/admin/demos">ডেমো</a><button className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B" }} onClick={() => logout()}>লগআউট</button></div></div></div>
       <div className="c">
         <div className="row" style={{ marginBottom: 14 }}>
           {([["exams", "পরীক্ষা"], ["questions", "প্রশ্ন"], ["bank", "প্রশ্নব্যাংক"], ["results", "ফলাফল ও মেধা তালিকা"]] as const).map(([k, l]) => <button key={k} className={tab === k ? "gb on" : "gb"} onClick={() => setTab(k)}>{l}</button>)}
