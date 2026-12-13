@@ -99,9 +99,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <div className="wrap" style={{ padding: "24px 24px 0" }}><AdSlot position="home_middle" /></div>
+      <div className="wrap" style={{ paddingTop: 16 }}><AdSlot position="home_middle" /></div>
 
-      <section className="wrap" style={{ paddingTop: 24 }}>
+      <section className="wrap" style={{ paddingTop: 16 }}>
         <div className="xg2">
           <div>
             <div className="xph"><span style={{ display: "flex", gap: 10, alignItems: "center" }}><Ico name="star" size={22} fill />Featured Jobs</span><Link href="/jobs">সকল চাকরি দেখুন →</Link></div>
@@ -141,7 +141,7 @@ export default async function HomePage() {
       </section>
 
       {nJobs + nRes + nArt > 0 && (
-        <section className="wrap" style={{ paddingTop: 22 }}>
+        <section className="wrap" style={{ paddingTop: 14 }}>
           <div className="xstats">
             {stats.map((s) => (
               <div key={s.l} className="xstc"><span className="ic"><Icon name={s.i} /></span><b>{bn(s.n)}</b><span>{s.l}</span></div>
@@ -150,7 +150,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="wrap" style={{ paddingTop: 22 }}>
+      <section className="wrap" style={{ paddingTop: 14 }}>
         <div className="xg2">
           <div className="xcard" style={{ padding: 0, overflow: "hidden" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 20px 6px" }}>

@@ -416,9 +416,9 @@ export default function ExamClient() {
             const upcoming = e.starts_at && new Date(e.starts_at).getTime() > Date.now();
             return (
               <div key={e.id} className="scard">
-                <span className="mq-tag">{TYPE_LABEL[e.exam_type] || "পরীক্ষা"}</span>
-                <h3>{e.title}</h3>
-                {(e.subject || e.topic) && <span className="tg">{[e.subject, e.topic].filter(Boolean).join(" › ")}</span>}
+                <h3 className="mqx-sub">{e.subject || e.title}</h3>
+                {e.subject && <p className="mqx-title">{e.title}</p>}
+                <span className="mqx-series">{[TYPE_LABEL[e.exam_type] || "পরীক্ষা", e.topic].filter(Boolean).join(" · ")}</span>
                 {e.description && <p>{e.description}</p>}
                 <p style={{ fontSize: 15 }}>{bn(e.question_count)}টি প্রশ্ন · {bn(e.total_marks)} নম্বর · {bn(e.duration_minutes)} মিনিট{e.negative_marking > 0 ? ` · ভুল উত্তরে ${bn(e.negative_marking)} অংশ নম্বর কাটা` : ""}</p>
                 {e.ends_at && <p style={{ fontSize: 14, color: "#8A4B00" }}>শেষ সময়: {fmtDT(e.ends_at)}</p>}

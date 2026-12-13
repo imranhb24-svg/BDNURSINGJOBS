@@ -24,6 +24,12 @@ const GROUPS: { key: string; title: string; note?: string; fields: FieldDef[] }[
   { key: "footer", title: "ফুটার", fields: [
     { k: "about", l: "সংক্ষিপ্ত পরিচিতি", area: true }, { k: "copyright", l: "কপিরাইট লেখা", hint: "বছরের আগে © চিহ্ন নিজে বসে" },
   ] },
+  { key: "seo", title: "SEO ও শেয়ার প্রিভিউ (ডিফল্ট)", note: "প্রতিটি কনটেন্টে আলাদা SEO না দিলে এই ডিফল্ট ব্যবহার হবে।", fields: [
+    { k: "site_name", l: "সাইটের নাম", hint: "যেমন: BD Nursing Jobs" },
+    { k: "title_suffix", l: "টাইটেলের শেষে যা বসবে", hint: "যেমন: BD Nursing Jobs" },
+    { k: "description", l: "ডিফল্ট ডিসক্রিপশন", area: true },
+    { k: "image", l: "ডিফল্ট শেয়ার ছবির লিংক", hint: "https:// দিয়ে শুরু (১২০০×৬৩০ ভালো)। কনটেন্টে নিজস্ব ছবি না থাকলে এটি দেখাবে" },
+  ] },
   { key: "cv", title: "CV সেবা", fields: [{ k: "price", l: "CV-র দাম (টাকা)", hint: "ফাঁকা রাখলে হোমপেজে দাম দেখাবে না। যেমন: ১০০" }] },
 ];
 const EMPTY: Record<string, Record<string, string>> = {
@@ -32,6 +38,7 @@ const EMPTY: Record<string, Record<string, string>> = {
   general: { email: "", whatsapp: "", phone: "", address: "" },
   social: { facebook: "", telegram: "", youtube: "" },
   footer: { about: "", copyright: "" },
+  seo: { site_name: "", title_suffix: "", description: "", image: "" },
   cv: { price: "" },
 };
 

@@ -35,12 +35,12 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
       <SiteHeader />
       <GlobalSearch />
       {ad && (
-        <div className="wrap" style={{ padding: "16px 24px" }}>
+        <div className="wrap" style={{ paddingTop: 10, paddingBottom: 10 }}>
           <AdSlot position="top_banner" />
         </div>
       )}
       {children}
-      {ad && <div className="wrap" style={{ padding: "0 24px" }}><AdSlot position="footer_banner" /></div>}
+      {ad && <div className="wrap" style={{ paddingTop: 0, paddingBottom: 0 }}><AdSlot position="footer_banner" /></div>}
       <footer className="xfoot">
         <div className="wrap xfgrid">
           <div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Noto_Sans_Bengali, Inter } from "next/font/google";
 import "./globals.css";
+import { getSeoDefaults, pageMeta } from "./lib/seo";
 
 // বাংলা ও লাতিন — দুটোর জন্যই Noto Sans Bengali (১ ২ ৩ ... স্পষ্ট ও ধারালো দেখানোর জন্য)।
 // Inter শুধু ফলব্যাক হিসেবে থাকে।
@@ -17,11 +18,15 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-export const metadata: Metadata = {
-  title: "BD Nursing Jobs — আপনার ক্যারিয়ারের নির্ভরযোগ্য সহযোগী",
-  description:
-    "বাংলাদেশের নার্সিং শিক্ষার্থী ও পেশাজীবীদের জন্য চাকরি, ক্যারিয়ার গাইডলাইন, ফলাফল ও নার্সিং সংবাদ।",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const base: Metadata = {
+    title: "BD Nursing Jobs — আপনার ক্যারিয়ারের নির্ভরযোগ্য সহযোগী",
+    description: "বাংলাদেশের নার্সিং শিক্ষার্থী ও পেশাজীবীদের জন্য চাকরি, ক্যারিয়ার গাইডলাইন, ফলাফল ও নার্সিং সংবাদ।",
+  };
+  const d = await getSeoDefaults();
+  const m = await pageMeta("/", { ...base, description: d.description });
+  return { ...m, title: base.title, alternates: undefined };
+}
 
 export default function RootLayout({
   children,
