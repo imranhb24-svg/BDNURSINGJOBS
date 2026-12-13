@@ -12,4 +12,5 @@ export type Job = {
   vacancies?: string | null;
   qualification?: string | null;
   how_to_apply?: string | null;
+  created_at?: string | null;
 };
