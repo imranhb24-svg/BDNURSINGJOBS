@@ -22,7 +22,7 @@ export default function ListPage({ title, crumb, intro, items }: { title: string
                 </Link>
                 {it.share && <ShareBar path={it.share} title={it.title} variant="compact" />}
               </div>
-              {i === 3 && <div style={{ margin: "16px 0" }}><AdSlot /></div>}
+              {i === 3 && <div style={{ margin: "16px 0" }}><AdSlot position="list_inline" /></div>}
             </Fragment>
           ))}
         </div>

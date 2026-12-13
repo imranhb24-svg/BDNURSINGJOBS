@@ -142,6 +142,7 @@ export default function SiteAdmin() {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B" }} href="/admin">কনটেন্ট</a>
           <a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B" }} href="/admin/mcq">MCQ</a>
+          <a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B" }} href="/admin/ads">বিজ্ঞাপন</a>
           <a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B" }} href="/" target="_blank" rel="noopener noreferrer">সাইট দেখুন</a>
           <button className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B" }} onClick={() => logout()}>লগআউট</button>
         </div></div></div>

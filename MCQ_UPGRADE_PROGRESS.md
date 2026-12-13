@@ -22,3 +22,6 @@
 ## Round 4 — 6-item update: DONE (code)
 Noto Sans Bengali global; unified search (/api/search, /search, navbar modal, hero dropdown); OrgLogo job cards; compact job details + NewsImage fallback; ShareBar replaces CopyLink; compact footer.
 Needs: run supabase/site_updates.sql (adds jobs.logo_url), then `npm run build` locally.
+
+## Round 5 — Advertisement system
+Run supabase/ad_system.sql (also in supabase/migrations/). Admin: /admin/ads. Public: components/AdZone.tsx via ManagedAdSlot (positions: top_banner, home_middle, list_inline, detail_inline, footer_banner). AdSense: off until enabled in admin; /ads.txt auto-generated.

@@ -80,7 +80,7 @@ export default async function JobDetailView({ id }: { id: string }) {
             </div>
           </div>
         </div>
-        <div style={{ margin: "20px 0" }}><AdSlot /></div>
+        <div style={{ margin: "20px 0" }}><AdSlot position="detail_inline" /></div>
       </section>
     </SiteShell>
   );

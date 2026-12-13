@@ -33,7 +33,7 @@ export default async function DetailView({ table, id, crumb, back }: { table: st
           {text && <p style={{ whiteSpace: "pre-wrap" }}>{text}</p>}
           {ext && <a className="btno" href={ext} target="_blank" rel="noopener noreferrer">মূল সূত্র দেখুন</a>}
         </div>
-        <div style={{ margin: "20px 0" }}><AdSlot /></div>
+        <div style={{ margin: "20px 0" }}><AdSlot position="detail_inline" /></div>
       </section>
     </SiteShell>
   );

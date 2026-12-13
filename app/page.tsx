@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteShell from "./components/SiteShell";
-import AdSlot from "./components/AdSlot";
+import AdSlot from "./components/ManagedAdSlot";
 import Icon from "./components/icons";
 import Ico from "./components/xicons";
 import OrgLogo from "./components/OrgLogo";
@@ -99,7 +99,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <div className="wrap" style={{ padding: "24px 24px 0" }}><AdSlot /></div>
+      <div className="wrap" style={{ padding: "24px 24px 0" }}><AdSlot position="home_middle" /></div>
 
       <section className="wrap" style={{ paddingTop: 24 }}>
         <div className="xg2">

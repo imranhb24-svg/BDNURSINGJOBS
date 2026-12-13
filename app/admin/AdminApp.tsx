@@ -275,6 +275,7 @@ export default function AdminApp() {
         <div className="in">
           <div className="brand"><span className="dot">B</span>অ্যাডমিন প্যানেল</div>
           <div className="tb">
+            <a className="tbtn" href="/admin/ads">বিজ্ঞাপন</a>
             <a className="tbtn" href="/" target="_blank" rel="noopener noreferrer">সাইট দেখুন</a>
             <button className="tbtn" onClick={() => logout()}>লগআউট</button>
           </div>

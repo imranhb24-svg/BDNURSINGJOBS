@@ -233,4 +233,14 @@ a{color:inherit;text-decoration:none}
 .gs-pi{display:flex;flex-direction:column;gap:1px;padding:9px 0;border-bottom:1px solid #F1E6ED;line-height:1.3}
 .gs-pi small{color:#6B5863;font-size:13px}
 .font-bold{font-weight:700}
+.adz{position:relative;width:100%;max-width:970px;margin:0 auto;text-align:center}
+.adz-l{display:block;text-align:right;font-size:11px;line-height:1;color:#8A7783;margin:0 2px 4px;letter-spacing:.02em}
+.adz-a{display:block;border-radius:12px;overflow:hidden;line-height:0;background:#F6F1F5}
+.adz-p{display:block}
+.adz img{width:100%;height:auto;display:block;animation:adzf .5s ease}
+@keyframes adzf{from{opacity:.15}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.adz img{animation:none}}
+.adz-d{display:flex;justify-content:center;gap:5px;margin-top:6px}
+.adz-d i{width:6px;height:6px;border-radius:50%;background:#E0CCD8}
+.adz-d i.on{background:#B0006D}
 `;

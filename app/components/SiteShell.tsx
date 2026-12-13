@@ -1,6 +1,6 @@
 import Link from "next/link";
 import SiteHeader from "./SiteHeader";
-import AdSlot from "./AdSlot";
+import AdSlot from "./ManagedAdSlot";
 import Announcement from "./Announcement";
 import SocialIcons from "./SocialIcons";
 import { GlobalSearch } from "./SearchUI";
@@ -36,10 +36,11 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
       <GlobalSearch />
       {ad && (
         <div className="wrap" style={{ padding: "16px 24px" }}>
-          <AdSlot />
+          <AdSlot position="top_banner" />
         </div>
       )}
       {children}
+      {ad && <div className="wrap" style={{ padding: "0 24px" }}><AdSlot position="footer_banner" /></div>}
       <footer className="xfoot">
         <div className="wrap xfgrid">
           <div>

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import AdSlot from "../components/AdSlot";
+import AdSlot from "../components/ManagedAdSlot";
 import ShareBar from "../components/ShareBar";
 import OrgLogo from "../components/OrgLogo";
 import type { Job } from "./data";
@@ -62,7 +62,7 @@ export default function JobsList({ jobs, initialQ = "", initialType = "সব" }
           </Link>
           <ShareBar path={`/jobs?id=${j.id}`} title={j.title} variant="compact" />
           </div>
-          {i === 2 && <div style={{ margin: "20px 0" }}><AdSlot /></div>}
+          {i === 2 && <div style={{ margin: "20px 0" }}><AdSlot position="list_inline" /></div>}
         </div>
       ))}
 
