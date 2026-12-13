@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { sbUrl, sbKey } from "../../../lib/supabase";
+import { getExamShare } from "../../../lib/seo";
 
 // প্রতিটি পরীক্ষার জন্য আলাদা শেয়ার ছবি (PNG, ১২০০×৬৩০)।
 // Facebook / WhatsApp / Messenger ক্রলার সরাসরি এই ছবি নামিয়ে নেয়; তথ্য সরাসরি Supabase থেকে আসে।
@@ -23,29 +23,12 @@ function loadFonts(origin: string) {
   return fontCache;
 }
 
-async function getExam(id: string): Promise<any | null> {
-  if (!sbUrl || !sbKey) return null;
-  try {
-    const r = await fetch(`${sbUrl}/rest/v1/rpc/get_exam_share_meta`, {
-      method: "POST",
-      headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_id: Number(id) }),
-      cache: "no-store",
-    });
-    if (!r.ok) return null;
-    const j = await r.json();
-    return j && j.id ? j : null;
-  } catch {
-    return null;
-  }
-}
-
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   const origin = new URL(req.url).origin;
   const fallback = () => Response.redirect(`${origin}/og-default.png`, 302);
   if (!/^\d+$/.test(id)) return fallback();
-  const ex = await getExam(id);
+  const ex = await getExamShare(id);
   if (!ex) return fallback();
   let fonts: [ArrayBuffer, ArrayBuffer];
   try { fonts = await loadFonts(origin); } catch { return fallback(); }

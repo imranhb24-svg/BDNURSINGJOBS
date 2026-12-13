@@ -102,21 +102,28 @@ const toBn = (n: number | string) => String(n).replace(/\d/g, (d) => BN_DIGITS[N
 const oneLine = (t: unknown) => String(t ?? "").replace(/\s+/g, " ").trim();
 
 // Supabase থেকে প্রকাশিত পরীক্ষার প্রকৃত তথ্য (সঠিক উত্তর বা পরীক্ষার্থীর তথ্য ছাড়া)
-async function getExamShare(id: string): Promise<any | null> {
+async function callRpc(fn: string, args: Record<string, unknown>): Promise<any> {
   if (!sbUrl || !sbKey) return null;
   try {
-    const r = await fetch(`${sbUrl}/rest/v1/rpc/get_exam_share_meta`, {
+    const r = await fetch(`${sbUrl}/rest/v1/rpc/${fn}`, {
       method: "POST",
       headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_id: Number(id) }),
+      body: JSON.stringify(args),
       cache: "no-store",
     });
-    if (!r.ok) return null;
-    const j = await r.json();
-    return j && typeof j === "object" && j.id ? j : null;
+    return r.ok ? await r.json() : null;
   } catch {
     return null;
   }
+}
+
+export async function getExamShare(id: string): Promise<any | null> {
+  const j = await callRpc("get_exam_share_meta", { p_id: Number(id) });
+  if (j && typeof j === "object" && j.id) return j;
+  // exam_share.sql এখনো না চালানো থাকলে পুরনো পাবলিক ফাংশন থেকে (কোর্সের নাম ছাড়া) তথ্য নেওয়া হয়
+  const list = await callRpc("list_published_exams", {});
+  const ex = Array.isArray(list) ? list.find((x: any) => String(x.id) === String(id)) : null;
+  return ex ? { ...ex, course_name: ex.course_name ?? null } : null;
 }
 
 // /mcq?id=N — প্রতিটি পরীক্ষার নিজস্ব Title, Description, Canonical ও Share Image (JavaScript ছাড়াই সার্ভার থেকে)
