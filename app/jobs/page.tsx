@@ -3,6 +3,7 @@ import SiteShell from "../components/SiteShell";
 import JobsList, { type JobRow } from "./JobsList";
 import JobDetailView from "./JobDetailView";
 import { itemMeta } from "../lib/seo";
+import { HERO_ART, HERO_W, HERO_H, HERO_ART_M } from "../components/heroArt";
 import { fetchJobs, fetchDistricts, PAGE_SIZE, TYPES, SORTS } from "./query";
 import { jpCss } from "./jobsCss";
 
@@ -51,14 +52,10 @@ export default async function JobsPage({ searchParams }: { searchParams?: Promis
       <style>{jpCss}</style>
       <div className="jp">
         <section className="jp-hero">
-          <svg className="jp-bld" viewBox="0 0 300 220" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
-            <defs><pattern id="jpw" width="22" height="26" patternUnits="userSpaceOnUse"><rect x="5" y="6" width="11" height="14" rx="1.5" fill="#fff" /></pattern></defs>
-            <path d="M20 220V70l60-26h120l60 26v150z" fill="#fff" opacity=".35" />
-            <rect x="40" y="62" width="220" height="158" fill="url(#jpw)" opacity=".5" />
-            <rect x="128" y="20" width="44" height="40" fill="#fff" opacity=".4" /><path d="M150 26v28M136 40h28" stroke="#B0006D" strokeWidth="5" opacity=".6" />
-          </svg>
-          <img className="jp-heroimg" src="/jobs-hero.jpg" width={928} height={660} alt="" />
-          <div className="jp-yc" aria-hidden="true"><span>Your</span><span>Career</span><span className="g">Our Priority</span></div>
+          <picture>
+            <source media="(max-width: 860px)" srcSet={HERO_ART_M} />
+            <img className="jp-heroimg" src={HERO_ART} width={HERO_W} height={HERO_H} alt="" />
+          </picture>
           <div className="wrap">
             <h1>নার্সিং চাকরির নিয়োগ বিজ্ঞপ্তি</h1>
             <p className="jp-sub">আপনার স্বপ্নের চাকরি খুঁজুন এখনই!</p>
