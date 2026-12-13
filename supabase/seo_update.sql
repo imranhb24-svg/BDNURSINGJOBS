@@ -8,6 +8,7 @@ begin
       execute format('alter table public.%I add column if not exists seo_title text', t);
       execute format('alter table public.%I add column if not exists seo_description text', t);
       execute format('alter table public.%I add column if not exists share_image_url text', t);
+      execute format('alter table public.%I add column if not exists canonical_url text', t);
     end if;
   end loop;
 end $$;

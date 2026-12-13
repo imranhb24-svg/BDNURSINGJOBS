@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Bengali, Inter } from "next/font/google";
+import { Noto_Sans_Bengali, Hind_Siliguri, Inter } from "next/font/google";
 import "./globals.css";
-import { getSeoDefaults, pageMeta } from "./lib/seo";
+import { getSeoDefaults, pageMeta, siteJsonLd } from "./lib/seo";
 
 // বাংলা ও লাতিন — দুটোর জন্যই Noto Sans Bengali (১ ২ ৩ ... স্পষ্ট ও ধারালো দেখানোর জন্য)।
 // Inter শুধু ফলব্যাক হিসেবে থাকে।
@@ -11,6 +11,12 @@ const notoBengali = Noto_Sans_Bengali({
   display: "swap",
   variable: "--font-noto-bengali",
 });
+const hind = Hind_Siliguri({
+  subsets: ["bengali", "latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-hind",
+});
 const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -19,27 +25,26 @@ const inter = Inter({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const base: Metadata = {
-    title: "BD Nursing Jobs — আপনার ক্যারিয়ারের নির্ভরযোগ্য সহযোগী",
-    description: "বাংলাদেশের নার্সিং শিক্ষার্থী ও পেশাজীবীদের জন্য চাকরি, ক্যারিয়ার গাইডলাইন, ফলাফল ও নার্সিং সংবাদ।",
-  };
   const d = await getSeoDefaults();
-  const m = await pageMeta("/", { ...base, description: d.description });
-  return { ...m, title: base.title, alternates: undefined };
+  const title = `${d.site_name} — ${d.tagline}`;
+  const m = await pageMeta("/", { title, description: d.description });
+  return { ...m, title, alternates: undefined, icons: undefined };
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const ld = await siteJsonLd();
   return (
     <html lang="bn">
       <body
-        className={`${notoBengali.variable} ${inter.variable}`}
+        className={`${notoBengali.variable} ${hind.variable} ${inter.variable}`}
         style={{
-          fontFamily: "var(--font-noto-bengali), 'Noto Sans Bengali', var(--font-inter), sans-serif",
-          lineHeight: 1.65,
+          fontFamily: "var(--font-hind), 'Hind Siliguri', var(--font-noto-bengali), 'Noto Sans Bengali', var(--font-inter), sans-serif",
+          lineHeight: 1.5,
         }}
       >
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />
         {children}
       </body>
     </html>

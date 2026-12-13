@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { sbUrl, sbKey } from "../../lib/supabase";
 import { DEFAULTS } from "../../lib/settings";
 
-type FieldDef = { k: string; l: string; area?: boolean; hint?: string; select?: [string, string][] };
+type FieldDef = { k: string; l: string; area?: boolean; hint?: string; select?: [string, string][]; img?: boolean };
 const GROUPS: { key: string; title: string; note?: string; fields: FieldDef[] }[] = [
   { key: "announcement", title: "উপরের ঘোষণা বার", note: "সাইটের একদম উপরের পাতলা বারের লেখা।", fields: [
     { k: "visible", l: "কী দেখাবে", select: [["auto", "স্বয়ংক্রিয় (চাকরির সংখ্যা)"], ["yes", "আমার লেখা ঘোষণা"], ["no", "কিছুই না"]] },
@@ -24,11 +24,13 @@ const GROUPS: { key: string; title: string; note?: string; fields: FieldDef[] }[
   { key: "footer", title: "ফুটার", fields: [
     { k: "about", l: "সংক্ষিপ্ত পরিচিতি", area: true }, { k: "copyright", l: "কপিরাইট লেখা", hint: "বছরের আগে © চিহ্ন নিজে বসে" },
   ] },
-  { key: "seo", title: "SEO ও শেয়ার প্রিভিউ (ডিফল্ট)", note: "প্রতিটি কনটেন্টে আলাদা SEO না দিলে এই ডিফল্ট ব্যবহার হবে।", fields: [
-    { k: "site_name", l: "সাইটের নাম", hint: "যেমন: BD Nursing Jobs" },
+  { key: "seo", title: "SEO ও শেয়ার প্রিভিউ (গ্লোবাল)", note: "কনটেন্টে আলাদা SEO না দিলে এই ডিফল্ট ব্যবহার হবে। ছবি ফাঁকা রাখলে সাইটের নিজস্ব ডিফল্ট ছবি (/og-default.png) দেখাবে।", fields: [
+    { k: "site_name", l: "ওয়েবসাইটের নাম", hint: "যেমন: BD Nursing Jobs" },
     { k: "title_suffix", l: "টাইটেলের শেষে যা বসবে", hint: "যেমন: BD Nursing Jobs" },
-    { k: "description", l: "ডিফল্ট ডিসক্রিপশন", area: true },
-    { k: "image", l: "ডিফল্ট শেয়ার ছবির লিংক", hint: "https:// দিয়ে শুরু (১২০০×৬৩০ ভালো)। কনটেন্টে নিজস্ব ছবি না থাকলে এটি দেখাবে" },
+    { k: "tagline", l: "ট্যাগলাইন", hint: "যেমন: Built for Your Career." },
+    { k: "description", l: "ডিফল্ট SEO ডিসক্রিপশন", area: true },
+    { k: "logo", l: "ওয়েবসাইট লোগো", img: true, hint: "লিংক দিন অথবা আপলোড করুন (বর্গাকার ছবি ভালো)" },
+    { k: "image", l: "ডিফল্ট সোশ্যাল শেয়ার ছবি", img: true, hint: "১২০০×৬৩০ ছবি ভালো। https:// লিংক অথবা আপলোড" },
   ] },
   { key: "cv", title: "CV সেবা", fields: [{ k: "price", l: "CV-র দাম (টাকা)", hint: "ফাঁকা রাখলে হোমপেজে দাম দেখাবে না। যেমন: ১০০" }] },
 ];
@@ -38,7 +40,7 @@ const EMPTY: Record<string, Record<string, string>> = {
   general: { email: "", whatsapp: "", phone: "", address: "" },
   social: { facebook: "", telegram: "", youtube: "" },
   footer: { about: "", copyright: "" },
-  seo: { site_name: "", title_suffix: "", description: "", image: "" },
+  seo: { site_name: "", title_suffix: "", tagline: "", description: "", image: "", logo: "" },
   cv: { price: "" },
 };
 
@@ -113,6 +115,21 @@ export default function SiteAdmin() {
     setBusy("");
   }
 
+  async function uploadImg(file: File | undefined, g: string, k: string) {
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return say("শুধু JPG, PNG বা WebP ছবি দিন।", true);
+    if (file.size > 5 * 1024 * 1024) return say("ছবি ৫ MB-এর কম হতে হবে।", true);
+    setBusy("up");
+    try {
+      const name = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${file.type.split("/")[1].replace("jpeg", "jpg")}`;
+      const r = await fetch(`${sbUrl}/storage/v1/object/news-images/${name}`, { method: "POST", headers: { apikey: sbKey, Authorization: `Bearer ${token}`, "Content-Type": file.type }, body: file });
+      if (!r.ok) throw new Error();
+      setVals((o) => ({ ...o, [g]: { ...o[g], [k]: `${sbUrl}/storage/v1/object/public/news-images/${name}` } }));
+      say("ছবি আপলোড হয়েছে। এবার সংরক্ষণ করুন।");
+    } catch { say("আপলোড হয়নি। ছবির লিংক দিন।", true); }
+    setBusy("");
+  }
+
   async function save(key: string) {
     setBusy(key);
     try {
@@ -162,12 +179,19 @@ export default function SiteAdmin() {
               <label key={f.k} className="f"><span>{f.l}</span>
                 {f.select ? <select className="inp" value={vals[g.key][f.k] || f.select[0][0]} onChange={(e) => setVals({ ...vals, [g.key]: { ...vals[g.key], [f.k]: e.target.value } })}>{f.select.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
                   : f.area ? <textarea className="inp" value={vals[g.key][f.k] || ""} onChange={(e) => setVals({ ...vals, [g.key]: { ...vals[g.key], [f.k]: e.target.value } })} />
-                  : <input className="inp" value={vals[g.key][f.k] || ""} onChange={(e) => setVals({ ...vals, [g.key]: { ...vals[g.key], [f.k]: e.target.value } })} />}
+                  : f.img ? <><input className="inp" placeholder="https://..." value={vals[g.key][f.k] || ""} onChange={(e) => setVals({ ...vals, [g.key]: { ...vals[g.key], [f.k]: e.target.value } })} /><input className="inp" style={{ paddingTop: 9 }} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy === "up"} onChange={(e) => { uploadImg(e.target.files?.[0], g.key, f.k); e.target.value = ""; }} />{vals[g.key][f.k] && <img src={vals[g.key][f.k]} alt="প্রিভিউ" style={{ width: "100%", maxWidth: 320, borderRadius: 10, border: "1px solid #E0CCD8" }} />}</>
+                : <input className="inp" value={vals[g.key][f.k] || ""} onChange={(e) => setVals({ ...vals, [g.key]: { ...vals[g.key], [f.k]: e.target.value } })} />}
                 {f.hint && <small>{f.hint}</small>}</label>
             ))}
             <button className="pb" disabled={busy === g.key} onClick={() => save(g.key)}>{busy === g.key ? "সংরক্ষণ হচ্ছে..." : "সংরক্ষণ করুন"}</button>
           </div>
         ))}
+        <div className="card"><h2>শেয়ার প্রিভিউ ক্যাশ রিফ্রেশ</h2><p className="mut">ছবি বা SEO বদলানোর পর Facebook/Messenger/WhatsApp পুরনো প্রিভিউ দেখালে নিচের টুলে লিংক দিয়ে "Scrape Again" করুন। সাইটের নিজের পেজে পরিবর্তন সঙ্গে সঙ্গেই কার্যকর হয়।</p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <a className="gb" href="https://developers.facebook.com/tools/debug/" target="_blank" rel="noopener noreferrer">Facebook Debugger</a>
+            <a className="gb" href="https://www.linkedin.com/post-inspector/" target="_blank" rel="noopener noreferrer">LinkedIn Inspector</a>
+            <a className="gb" href="https://t.me/webpagebot" target="_blank" rel="noopener noreferrer">Telegram (@WebpageBot)</a>
+          </div></div>
         <div className="card"><h2>হোমপেজে Featured চাকরি</h2><p className="mut">তারা চিহ্নিত চাকরিগুলো হোমপেজের "Featured Jobs"-এ আগে দেখাবে (সর্বোচ্চ ৩টি)। কোনোটা চিহ্নিত না থাকলে সর্বশেষ চাকরি দেখাবে।</p>
           {jobs.map((j) => <div key={j.id} className="it"><span>{j.title} <span className="mut">· {j.org}</span></span><button className={j.is_featured ? "gb on" : "gb"} onClick={() => toggleFeat(j)}>{j.is_featured ? "★ Featured" : "☆ চিহ্নিত করুন"}</button></div>)}
           {jobs.length === 0 && <p className="mut">কোনো চাকরি নেই।</p>}</div>

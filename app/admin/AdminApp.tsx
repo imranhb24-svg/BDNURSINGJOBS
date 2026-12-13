@@ -21,6 +21,7 @@ const TABLES: Record<string, { label: string; one: string; fields: Field[] }> = 
       { k: "logo_url", l: "প্রতিষ্ঠানের লোগোর লিংক", hint: "https:// দিয়ে শুরু (ঐচ্ছিক)" },
       { k: "seo_title", l: "SEO টাইটেল (ঐচ্ছিক)", hint: "ফাঁকা রাখলে শিরোনামই ব্যবহার হবে। ৬০ অক্ষরের মধ্যে ভালো" },
       { k: "seo_description", l: "SEO ডিসক্রিপশন (ঐচ্ছিক)", t: "area", hint: "গুগল ও ফেসবুক/হোয়াটসঅ্যাপ প্রিভিউয়ের লেখা। ১৬০ অক্ষরের মধ্যে ভালো" },
+      { k: "canonical_url", l: "ক্যানোনিক্যাল URL (ঐচ্ছিক)", hint: "ফাঁকা রাখলে স্বয়ংক্রিয় লিংক ব্যবহার হবে" },
       { k: "share_image_url", l: "শেয়ার ছবি (ঐচ্ছিক)", t: "image", hint: "ফেসবুক/হোয়াটসঅ্যাপ/মেসেঞ্জার/টেলিগ্রামে দেখানোর ছবি (১২০০×৬৩০ ভালো)" },
     ],
   },
@@ -33,6 +34,7 @@ const TABLES: Record<string, { label: string; one: string; fields: Field[] }> = 
       { k: "link", l: "মূল রেজাল্টের লিংক", hint: "https:// দিয়ে শুরু" },
       { k: "seo_title", l: "SEO টাইটেল (ঐচ্ছিক)", hint: "ফাঁকা রাখলে শিরোনামই ব্যবহার হবে। ৬০ অক্ষরের মধ্যে ভালো" },
       { k: "seo_description", l: "SEO ডিসক্রিপশন (ঐচ্ছিক)", t: "area", hint: "গুগল ও ফেসবুক/হোয়াটসঅ্যাপ প্রিভিউয়ের লেখা। ১৬০ অক্ষরের মধ্যে ভালো" },
+      { k: "canonical_url", l: "ক্যানোনিক্যাল URL (ঐচ্ছিক)", hint: "ফাঁকা রাখলে স্বয়ংক্রিয় লিংক ব্যবহার হবে" },
       { k: "share_image_url", l: "শেয়ার ছবি (ঐচ্ছিক)", t: "image", hint: "ফেসবুক/হোয়াটসঅ্যাপ/মেসেঞ্জার/টেলিগ্রামে দেখানোর ছবি (১২০০×৬৩০ ভালো)" },
     ],
   },
@@ -46,6 +48,7 @@ const TABLES: Record<string, { label: string; one: string; fields: Field[] }> = 
       { k: "source_url", l: "সূত্রের লিংক", hint: "https:// দিয়ে শুরু" },
       { k: "seo_title", l: "SEO টাইটেল (ঐচ্ছিক)", hint: "ফাঁকা রাখলে শিরোনামই ব্যবহার হবে। ৬০ অক্ষরের মধ্যে ভালো" },
       { k: "seo_description", l: "SEO ডিসক্রিপশন (ঐচ্ছিক)", t: "area", hint: "গুগল ও ফেসবুক/হোয়াটসঅ্যাপ প্রিভিউয়ের লেখা। ১৬০ অক্ষরের মধ্যে ভালো" },
+      { k: "canonical_url", l: "ক্যানোনিক্যাল URL (ঐচ্ছিক)", hint: "ফাঁকা রাখলে স্বয়ংক্রিয় লিংক ব্যবহার হবে" },
       { k: "share_image_url", l: "শেয়ার ছবি (ঐচ্ছিক)", t: "image", hint: "ফেসবুক/হোয়াটসঅ্যাপ/মেসেঞ্জার/টেলিগ্রামে দেখানোর ছবি (১২০০×৬৩০ ভালো)" },
     ],
   },
@@ -57,6 +60,7 @@ const TABLES: Record<string, { label: string; one: string; fields: Field[] }> = 
       { k: "body", l: "পুরো লেখা", t: "area" },
       { k: "seo_title", l: "SEO টাইটেল (ঐচ্ছিক)", hint: "ফাঁকা রাখলে শিরোনামই ব্যবহার হবে। ৬০ অক্ষরের মধ্যে ভালো" },
       { k: "seo_description", l: "SEO ডিসক্রিপশন (ঐচ্ছিক)", t: "area", hint: "গুগল ও ফেসবুক/হোয়াটসঅ্যাপ প্রিভিউয়ের লেখা। ১৬০ অক্ষরের মধ্যে ভালো" },
+      { k: "canonical_url", l: "ক্যানোনিক্যাল URL (ঐচ্ছিক)", hint: "ফাঁকা রাখলে স্বয়ংক্রিয় লিংক ব্যবহার হবে" },
       { k: "share_image_url", l: "শেয়ার ছবি (ঐচ্ছিক)", t: "image", hint: "ফেসবুক/হোয়াটসঅ্যাপ/মেসেঞ্জার/টেলিগ্রামে দেখানোর ছবি (১২০০×৬৩০ ভালো)" },
     ],
   },
@@ -206,8 +210,8 @@ export default function AdminApp() {
       try { await write(body); }
       catch (e: any) {
         // নতুন কলাম (পদসংখ্যা ইত্যাদি) এখনো ডেটাবেসে না থাকলে বাকি তথ্য সংরক্ষণ হবে
-        if (!/PGRST204|column|vacancies|qualification|how_to_apply|logo_url|seo_title|seo_description|share_image_url/.test(String(e?.message))) throw e;
-        const b2 = { ...body }; delete b2.vacancies; delete b2.qualification; delete b2.how_to_apply; delete b2.logo_url; delete b2.seo_title; delete b2.seo_description; delete b2.share_image_url;
+        if (!/PGRST204|column|vacancies|qualification|how_to_apply|logo_url|seo_title|seo_description|share_image_url|canonical_url/.test(String(e?.message))) throw e;
+        const b2 = { ...body }; delete b2.vacancies; delete b2.qualification; delete b2.how_to_apply; delete b2.logo_url; delete b2.seo_title; delete b2.seo_description; delete b2.share_image_url; delete b2.canonical_url;
         await write(b2);
         say("সংরক্ষণ হয়েছে, কিন্তু নতুন কলামের তথ্য (SEO/পদসংখ্যা ইত্যাদি) সংরক্ষণ হয়নি। Supabase-এ site_updates.sql ও seo_update.sql চালান।", true);
         setOpen(false); setEditId(null); setForm({}); await load(); loadCounts(); setBusy(false); return;

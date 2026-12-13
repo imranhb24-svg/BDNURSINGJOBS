@@ -28,3 +28,5 @@ Run supabase/ad_system.sql (also in supabase/migrations/). Admin: /admin/ads. Pu
 
 ## Round 6 — Layout/SEO/MCQ update: DONE (code)
 Full-width + compact spacing; MCQ list: "আমার আগের পরীক্ষা" removed, card order (series → subject → category); exam page: info block + compact sticky timer, compact options; news vertical stack; dynamic SEO (pageMeta/itemMeta in lib/seo.ts, server-rendered) for all pages incl. /mcq?id=; admin SEO fields (site settings, content forms, MCQ exams). Run supabase/seo_update.sql. Exam Result Card (.mq-card) untouched.
+
+## Round 7 — fonts/SEO: Hind Siliguri compact body font (result card keeps Noto), homepage share image public/og-default.png, tagline/logo/canonical in admin SEO, JSON-LD, news fallback neutral. Run supabase/seo_update.sql again (adds canonical_url).

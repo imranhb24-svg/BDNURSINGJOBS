@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { pageMeta } from "./lib/seo";
+import { pageMeta, getSeoDefaults } from "./lib/seo";
 import Link from "next/link";
 import SiteShell from "./components/SiteShell";
 import AdSlot from "./components/ManagedAdSlot";
@@ -19,7 +19,10 @@ const base: Metadata = {
   title: "Bdnursingjobs | বাংলাদেশের নার্সদের চাকরি ও ক্যারিয়ার প্ল্যাটফর্ম",
   description: "সরকারি ও বেসরকারি নার্সিং চাকরির বিজ্ঞপ্তি, রেজাল্ট, নিউজ, CV তৈরি ও MCQ প্রস্তুতি এক জায়গায়।",
 };
-export async function generateMetadata(): Promise<Metadata> { return pageMeta("/", base); }
+export async function generateMetadata(): Promise<Metadata> {
+  const d = await getSeoDefaults();
+  return pageMeta("/", { title: `${d.site_name} — ${d.tagline}`, description: d.description });
+}
 
 const tiles = [
   { icon: "job", href: "/jobs", t: "চাকরি", d: "সকল চাকরির বিজ্ঞপ্তি" },

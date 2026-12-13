@@ -18,8 +18,8 @@ export default function NewsImage({
   }, [src]);
   if (bad) {
     return (
-      <span className={fallbackClassName ?? className} style={{ ...style, ...fallbackStyle, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 6, background: "linear-gradient(135deg,#B0006D,#480078)", color: "#fff" }} role="img" aria-label={alt || "BD Nursing Jobs"}>
-        <img src={MARK_WHITE} alt="" style={{ width: markWidth, height: "auto", opacity: 0.95 }} />
+      <span className={fallbackClassName ?? className} style={{ ...style, ...fallbackStyle, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 6, background: "#F3EDF1", color: "#B0006D" }} role="img" aria-label={alt || "BD Nursing Jobs"}>
+        <img src={MARK_WHITE} alt="" style={{ width: markWidth, height: "auto", padding: markWidth * 0.18, borderRadius: 14, background: "#B0006D", boxSizing: "content-box" }} />
         {markWidth >= 60 && <span style={{ fontSize: 13, fontWeight: 600, opacity: 0.9 }}>BD Nursing Jobs</span>}
       </span>
     );
