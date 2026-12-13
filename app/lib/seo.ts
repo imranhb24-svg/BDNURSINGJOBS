@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { sbGet } from "./supabase";
+import { sbGet, sbUrl, sbKey } from "./supabase";
 import { site } from "../site";
 
 // ডিফল্ট SEO (অ্যাডমিন > সাইট সেটিং > "SEO ও শেয়ার প্রিভিউ" থেকে বদলানো যায়)
@@ -93,4 +93,54 @@ export async function siteJsonLd() {
       { "@type": "WebSite", name: d.site_name, url: origin(), inLanguage: "bn-BD", potentialAction: { "@type": "SearchAction", target: `${origin()}/search?q={search_term_string}`, "query-input": "required name=search_term_string" } },
     ],
   });
+}
+
+
+// ---------- পরীক্ষার লিংকের শেয়ার প্রিভিউ ----------
+const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+const toBn = (n: number | string) => String(n).replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
+const oneLine = (t: unknown) => String(t ?? "").replace(/\s+/g, " ").trim();
+
+// Supabase থেকে প্রকাশিত পরীক্ষার প্রকৃত তথ্য (সঠিক উত্তর বা পরীক্ষার্থীর তথ্য ছাড়া)
+async function getExamShare(id: string): Promise<any | null> {
+  if (!sbUrl || !sbKey) return null;
+  try {
+    const r = await fetch(`${sbUrl}/rest/v1/rpc/get_exam_share_meta`, {
+      method: "POST",
+      headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_id: Number(id) }),
+      cache: "no-store",
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j && typeof j === "object" && j.id ? j : null;
+  } catch {
+    return null;
+  }
+}
+
+// /mcq?id=N — প্রতিটি পরীক্ষার নিজস্ব Title, Description, Canonical ও Share Image (JavaScript ছাড়াই সার্ভার থেকে)
+export async function examMeta(id: string | undefined, path: string, fallback: Metadata): Promise<Metadata> {
+  if (!id || !/^\d+$/.test(id)) return pageMeta(path, fallback);
+  const ex = await getExamShare(id);
+  if (!ex) return pageMeta(path, fallback);
+  const d = await getSeoDefaults();
+  const name = oneLine(ex.title) || d.site_name;
+  const title = clip(oneLine(ex.seo_title) || name, 90);
+
+  const lines: string[] = [];
+  const subject = oneLine(ex.subject) || oneLine(ex.topic);
+  if (subject) lines.push(`বিষয়: ${subject}`);
+  if (oneLine(ex.course_name)) lines.push(`কোর্স: ${oneLine(ex.course_name)}`);
+  if (Number(ex.duration_minutes) > 0) lines.push(`সময়: ${toBn(ex.duration_minutes)} মিনিট`);
+  if (Number(ex.question_count) > 0) lines.push(`মোট প্রশ্ন: ${toBn(ex.question_count)}টি`);
+  const own = oneLine(ex.seo_description);
+  const desc = own ? clip(own, 300) : (lines.length ? lines.join("\n") : clip(String(fallback.description || d.description)));
+
+  const custom = absUrl(ex.share_image_url);
+  const image = custom || `${origin()}/api/exam-og/${ex.id}`;
+  const url = absUrl(ex.canonical_url) || `${origin()}${path}?id=${ex.id}`;
+  const m = build({ title, desc, url, image, d, type: "website", time: ex.created_at, isDefaultImage: !custom, fullTitle: `${title} | ${d.title_suffix}` });
+  if (!custom && m.openGraph) (m.openGraph as any).images = [{ url: image, alt: title, width: 1200, height: 630, type: "image/png" }];
+  return m;
 }

@@ -88,7 +88,7 @@ const fd = (d?: string | null) => {
 const CSS = `
 *{box-sizing:border-box}
 body{margin:0}
-.ad{font-family:'Noto Sans Bengali','Inter',sans-serif;background:#F6F1F5;color:#2A1E27;min-height:100vh}
+.ad{font-family:'SolaimanLipi',sans-serif;background:#F6F1F5;color:#2A1E27;min-height:100vh}
 .ad a{color:inherit;text-decoration:none}
 .top{background:#4A0029;color:#fff;position:sticky;top:0;z-index:10}
 .top .in{max-width:1000px;margin:0 auto;padding:0 20px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -127,7 +127,6 @@ textarea.inp{padding:12px;min-height:120px;resize:vertical}
 .toast.err{background:#B3261E}
 .login{max-width:420px;margin:0 auto;padding:60px 20px}
 `;
-const fontLink = "https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap";
 
 export default function AdminApp() {
   const [token, setToken] = useState("");
@@ -261,7 +260,6 @@ export default function AdminApp() {
 
   const head = (
     <>
-      <link href={fontLink} rel="stylesheet" />
       <style>{CSS}</style>
     </>
   );

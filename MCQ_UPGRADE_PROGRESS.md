@@ -30,3 +30,10 @@ Run supabase/ad_system.sql (also in supabase/migrations/). Admin: /admin/ads. Pu
 Full-width + compact spacing; MCQ list: "আমার আগের পরীক্ষা" removed, card order (series → subject → category); exam page: info block + compact sticky timer, compact options; news vertical stack; dynamic SEO (pageMeta/itemMeta in lib/seo.ts, server-rendered) for all pages incl. /mcq?id=; admin SEO fields (site settings, content forms, MCQ exams). Run supabase/seo_update.sql. Exam Result Card (.mq-card) untouched.
 
 ## Round 7 — fonts/SEO: Hind Siliguri compact body font (result card keeps Noto), homepage share image public/og-default.png, tagline/logo/canonical in admin SEO, JSON-LD, news fallback neutral. Run supabase/seo_update.sql again (adds canonical_url).
+
+## Round 7 — Font + Exam share preview: DONE (code)
+- Only font site-wide: SolaimanLipi (public/fonts, self-hosted woff2 + ttf). All Google Fonts (Hind Siliguri, Noto Sans Bengali, Inter, Georgia) removed, incl. admin, MCQ, result card.
+- Exam link preview: /mcq?id=N is server-rendered (Cloudflare Worker) with exam title, subject, course, time, total questions from Supabase (examMeta in app/lib/seo.ts) + OG/Twitter tags + canonical.
+- Per-exam share image: /api/exam-og/[id] (PNG 1200x630, SolaimanLipi). A custom "share_image_url" set in admin overrides it.
+- Run supabase/exam_share.sql once (adds exams.course_name, get_exam_share_meta RPC). Admin > MCQ > exam form has a new "কোর্সের নাম" field.
+- After deploy, refresh the cache once at developers.facebook.com/tools/debug for already-shared links.

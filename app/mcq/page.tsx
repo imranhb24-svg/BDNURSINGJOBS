@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { itemMeta } from "../lib/seo";
+import { examMeta } from "../lib/seo";
 import SiteShell from "../components/SiteShell";
 import PageHead from "../components/PageHead";
 import ExamClient from "./ExamClient";
@@ -11,7 +11,7 @@ const base: Metadata = {
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ searchParams }: { searchParams?: Promise<{ id?: string }> }): Promise<Metadata> {
   const sp = searchParams ? await searchParams : undefined;
-  return itemMeta("exams", sp?.id, "/mcq", base);
+  return examMeta(sp?.id, "/mcq", base);
 }
 
 export default function Page() {
