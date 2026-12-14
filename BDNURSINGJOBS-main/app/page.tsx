@@ -1,0 +1,193 @@
+import type { Metadata } from "next";
+import { pageMeta, getSeoDefaults } from "./lib/seo";
+import Link from "next/link";
+import SiteShell from "./components/SiteShell";
+import AdSlot from "./components/ManagedAdSlot";
+import Icon from "./components/icons";
+import Ico from "./components/xicons";
+import OrgLogo from "./components/OrgLogo";
+import NewsImage from "./components/NewsImage";
+import { HeroSearch } from "./components/SearchUI";
+import { getSettings } from "./lib/settings";
+import { sbGet, sbCount, fmtDate, type Row } from "./lib/supabase";
+import type { Job } from "./jobs/data";
+
+export const dynamic = "force-dynamic";
+
+const base: Metadata = {
+  title: "Bdnursingjobs | বাংলাদেশের নার্সদের চাকরি ও ক্যারিয়ার প্ল্যাটফর্ম",
+  description: "সরকারি ও বেসরকারি নার্সিং চাকরির বিজ্ঞপ্তি, রেজাল্ট, নিউজ, CV তৈরি ও MCQ প্রস্তুতি এক জায়গায়।",
+};
+export async function generateMetadata(): Promise<Metadata> {
+  const d = await getSeoDefaults();
+  return pageMeta("/", { title: `${d.site_name} — ${d.tagline}`, description: d.description });
+}
+
+const tiles = [
+  { icon: "job", href: "/jobs", t: "চাকরি", d: "সকল চাকরির বিজ্ঞপ্তি" },
+  { icon: "cv", href: "/cv-service", t: "CV তৈরি ও ক্যারিয়ার সার্ভিস", d: "প্রফেশনাল CV তৈরি করুন" },
+  { icon: "news", href: "/news", t: "নিউজ", d: "নতুন খবর ও আপডেট" },
+  { icon: "res", href: "/results", t: "রেজাল্ট", d: "পরীক্ষার ফলাফল দেখুন" },
+  { icon: "mcq", href: "/mcq", t: "MCQ পরীক্ষা", d: "অনলাইন প্রস্তুতি নিন" },
+  { icon: "course", href: "/courses", t: "অনলাইন কোর্স", d: "দক্ষতা বাড়ান" },
+];
+
+const services = [
+  { t: "চাকরির বিজ্ঞপ্তি ও আবেদন সহায়তা", href: "/jobs" },
+  { t: "প্রফেশনাল CV ও কভার লেটার", href: "/cv-service" },
+  { t: "MCQ প্রস্তুতি", href: "/mcq" },
+  { t: "নার্সিং ক্যারিয়ার গাইডলাইন", href: "/articles" },
+];
+
+function CvArt() {
+  return (
+    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" style={{ flex: "0 0 64px" }}>
+      <rect x="10" y="4" width="38" height="50" rx="5" fill="#fff" />
+      <rect x="17" y="14" width="24" height="3" rx="1.5" fill="#B9A3B1" />
+      <rect x="17" y="22" width="24" height="3" rx="1.5" fill="#B9A3B1" />
+      <rect x="17" y="30" width="16" height="3" rx="1.5" fill="#B9A3B1" />
+      <rect x="17" y="38" width="20" height="3" rx="1.5" fill="#B9A3B1" />
+      <circle cx="46" cy="46" r="13" fill="#2F9BFF" />
+      <path d="M40 46l4 4 8-8" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export default async function HomePage() {
+  const [feat, latest, st, news, nJobs, nRes, nArt] = await Promise.all([
+    sbGet<Job>("jobs", "is_featured=eq.true&order=created_at.desc&limit=3"),
+    sbGet<Job>("jobs", "order=created_at.desc&limit=6"),
+    getSettings(),
+    sbGet<Row>("news", "order=created_at.desc&limit=5"),
+    sbCount("jobs"), sbCount("results"), sbCount("articles"),
+  ]);
+  // চিহ্নিত (Featured) চাকরি আগে, বাকি জায়গা সর্বশেষ চাকরি দিয়ে পূরণ
+  const jobs = [...feat, ...latest.filter((j) => !feat.some((f) => f.id === j.id))].slice(0, 3);
+  const h = st.hero;
+  const bn = (n: number) => n.toLocaleString("bn-BD");
+  const stats = [
+    { n: nJobs, l: "চাকরির বিজ্ঞপ্তি", i: "job" },
+    { n: nRes, l: "রেজাল্ট", i: "res" },
+    { n: nArt, l: "আর্টিকেল", i: "art" },
+  ];
+  const top = news[0];
+
+  return (
+    <SiteShell ad={false}>
+      <section className="xhero">
+        <picture>
+          <source media="(max-width: 860px)" srcSet="/hero-cover-m.jpg" />
+          <img className="xheroimg" src="/hero-cover.jpg" width={2048} height={768} alt="" fetchPriority="high" />
+        </picture>
+        <div className="wrap xhgrid">
+          <div>
+            <span className="xpill">{h.pill}</span>
+            <h1>{h.headline} <span className="gold">{h.highlight}</span></h1>
+            <p className="xsub">{h.subline}</p>
+            <HeroSearch placeholder={h.placeholder} />
+          </div>
+          <div />
+        </div>
+      </section>
+
+      <section className="wrap">
+        <div className="xfeat">
+          {tiles.map((x) => (
+            <Link key={x.href} href={x.href} className="xf">
+              <span className="ic"><Icon name={x.icon} /></span>
+              <span className="t">{x.t}</span>
+              <span className="d">{x.d}</span>
+              <span className="go"><Ico name="arrow" size={16} /></span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <div className="wrap" style={{ paddingTop: 16 }}><AdSlot position="home_middle" /></div>
+
+      <section className="wrap" style={{ paddingTop: 16 }}>
+        <div className="xg2">
+          <div>
+            <div className="xph"><span style={{ display: "flex", gap: 10, alignItems: "center" }}><Ico name="star" size={22} fill />Featured Jobs</span><Link href="/jobs">সকল চাকরি দেখুন →</Link></div>
+            <div className="xpb">
+              {jobs.map((j) => (
+                <Link key={j.id} href={`/jobs/${j.id}`} className="job">
+                  <OrgLogo src={j.logo_url} org={j.org} />
+                  <span className="jm"><span className="jt font-bold">{j.title}</span><span className="jo font-bold">{j.org}{j.district ? <span className="jd"> · {j.district}</span> : null}</span></span>
+                  <span className="jr"><span className="xdl">আবেদনের শেষ তারিখ:<br /><b>{fmtDate(j.deadline)}</b></span></span>
+                </Link>
+              ))}
+              {jobs.length === 0 && <p style={{ textAlign: "center", color: "#6B5863" }}>শীঘ্রই নতুন বিজ্ঞপ্তি আসছে।</p>}
+              <div style={{ textAlign: "center", marginTop: 8 }}><Link href="/jobs" className="xmore">আরও চাকরি দেখুন <Ico name="arrow" size={18} /></Link></div>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <div className="xcard" style={{ background: "#FDF4F9" }}>
+              <h3><span style={{ display: "flex", gap: 8, alignItems: "center" }}><Ico name="mega" size={22} />নতুন আপডেট</span><Link href="/news" style={{ color: "#B0006D" }}>সকল দেখুন →</Link></h3>
+              {news.slice(0, 5).map((n) => (
+                <Link key={n.id} href={`/news/${n.id}`} className="xli"><i /><span className="hl font-bold">{n.title}</span></Link>
+              ))}
+              {news.length === 0 && <p style={{ margin: 0, color: "#6B5863" }}>শীঘ্রই নতুন আপডেট আসছে।</p>}
+            </div>
+            <div className="xcv">
+              <CvArt />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="big">প্রফেশনাল<br />CV তৈরি করুন</div>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 6 }}>
+                  {st.cv.price && <span style={{ fontSize: 14 }}>মাত্র {st.cv.price} টাকায়</span>}
+                  <Link href="/cv-service" className="xgold">এখনই করুন →</Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {nJobs + nRes + nArt > 0 && (
+        <section className="wrap" style={{ paddingTop: 14 }}>
+          <div className="xstats">
+            {stats.map((s) => (
+              <div key={s.l} className="xstc"><span className="ic"><Icon name={s.i} /></span><b>{bn(s.n)}</b><span>{s.l}</span></div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="wrap" style={{ paddingTop: 14 }}>
+        <div className="xg2">
+          <div className="xcard" style={{ padding: 0, overflow: "hidden" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 14px 4px" }}>
+              <span style={{ display: "flex", gap: 10, alignItems: "center", fontSize: "clamp(24px,3vw,30px)", fontWeight: 800, color: "#8A0053" }}><Icon name="news" />সর্বশেষ নিউজ</span>
+              <Link href="/news" style={{ color: "#B0006D", fontSize: 14 }}>সকল নিউজ দেখুন →</Link>
+            </div>
+            <div style={{ padding: "6px 14px 14px" }}>
+              {top ? (
+                <>
+                  <Link href={`/news/${top.id}`} className="xnews">
+                    <NewsImage className="ph" src={top.image_url} alt={top.title} markWidth={70} />
+                    <span>
+                      <span className="hl font-bold" style={{ display: "block" }}>{top.title}</span>
+                      <span className="xd">{fmtDate(top.created_at)}</span>
+                      {top.summary && <span className="xs">{top.summary}</span>}
+                    </span>
+                  </Link>
+                  {news.slice(1, 4).map((n) => (
+                    <Link key={n.id} href={`/news/${n.id}`} className="rw"><span className="hl font-bold">{n.title}</span><span className="mu">{fmtDate(n.created_at)}</span></Link>
+                  ))}
+                </>
+              ) : <p style={{ textAlign: "center", color: "#6B5863" }}>শীঘ্রই নিউজ যোগ হবে।</p>}
+            </div>
+          </div>
+
+          <div className="xsvc">
+            <h3>আমাদের সেবা সমূহ</h3>
+            {services.map((s) => (
+              <Link key={s.href} href={s.href} className="xchk xchl"><span className="ck"><Ico name="check" size={13} stroke={3} /></span><span>{s.t}</span><span className="xar"><Ico name="arrow" size={16} /></span></Link>
+            ))}
+          </div>
+        </div>
+      </section>
+    </SiteShell>
+  );
+}
