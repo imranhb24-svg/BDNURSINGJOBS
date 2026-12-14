@@ -248,7 +248,7 @@ export default function DemosAdmin() {
 
   const nav = (
     <div className="row">
-      <a className="gb dk" href="/admin">কনটেন্ট</a><a className="gb dk" href="/admin/mcq">MCQ</a><a className="gb dk" href="/admin/ads">বিজ্ঞাপন</a>
+      <a className="gb dk" href="/admin">ড্যাশবোর্ড</a><a className="gb dk" href="/admin/content">কনটেন্ট</a><a className="gb dk" href="/admin/mcq">MCQ</a><a className="gb dk" href="/admin/ads">বিজ্ঞাপন</a>
       {token && <button className="gb dk" onClick={() => logout()}>লগআউট</button>}
     </div>
   );

@@ -2,11 +2,15 @@
 export const jpCss = `
 .jp,.jp *{box-sizing:border-box}
 .jp{overflow-x:clip}
-.jp-hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(100deg,#6A0040 0%,#8E0058 55%,#B0006D 100%);padding:26px 0 104px}
-.jp-hero picture{display:contents}
-.jp-heroimg{position:absolute;right:0;top:0;height:100%;width:min(56%,640px);object-fit:cover;object-position:right bottom;opacity:.95;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 38%);mask-image:linear-gradient(to right,transparent 0,#000 38%)}
+.jp-hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(100deg,#6A0040 0%,#8E0058 55%,#B0006D 100%);padding:26px 0 112px;min-height:clamp(300px,64vw,430px)}
+.jp-bld{position:absolute;right:0;bottom:0;width:62%;height:100%;opacity:.28;-webkit-mask-image:linear-gradient(to right,transparent,#000 40%);mask-image:linear-gradient(to right,transparent,#000 40%)}
+.jp-heroimg{position:absolute;right:-6%;bottom:0;height:100%;width:auto;max-width:none;aspect-ratio:464/330;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 34%,#000 82%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 34%,#000 82%,transparent 100%)}
+.jp-hero::before{content:"";position:absolute;right:-12%;top:-30%;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),rgba(255,255,255,0) 68%)}
+.jp-yc{position:absolute;right:3%;top:14%;z-index:1;display:flex;flex-direction:column;align-items:flex-start;transform:rotate(-9deg);font-family:"Segoe Script","Brush Script MT","Snell Roundhand","Comic Sans MS",cursive;font-style:italic;font-weight:700;font-size:clamp(17px,5.2vw,38px);line-height:1.12;text-shadow:0 2px 8px rgba(0,0,0,.25)}
+.jp-yc .g{color:#FFD23F}
+.jp-yc .g::after{content:"";display:block;height:3px;border-radius:3px;background:#FFD23F;margin-top:2px;transform:rotate(-4deg)}
 .jp-hero .wrap{position:relative;z-index:1}
-.jp-hero h1{margin:0 0 12px;font-size:clamp(30px,8.4vw,58px);line-height:1.18;font-weight:700;max-width:62%}
+.jp-hero h1{margin:0 0 12px;font-size:clamp(30px,8.4vw,58px);line-height:1.18;font-weight:700;max-width:58%}
 .jp-sub{display:inline-block;position:relative;margin:0;font-size:clamp(15px,3.9vw,22px);line-height:1.5;max-width:62%;padding-bottom:10px}
 .jp-sub::after{content:"";position:absolute;left:6%;right:28%;bottom:0;height:3px;border-radius:3px;background:#FFD23F;transform:rotate(-1.4deg)}
 .jp-panel{position:relative;z-index:2;background:#fff;border:1px solid #F0DCE8;border-radius:22px;box-shadow:0 12px 36px rgba(61,10,42,.16);padding:34px 14px 16px;margin-top:-76px}
@@ -47,10 +51,11 @@ export const jpCss = `
 .jp-org svg{flex:0 0 auto;margin-top:3px}
 .jp-org .loc{color:#6B5863}
 .jp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin-top:6px}
-.jp-dates{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:clamp(13.5px,3.4vw,16px);color:#4A3A44}
+.jp-dates{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:clamp(11.5px,3.05vw,16px);color:#4A3A44}
 .jp-dates span{display:inline-flex;align-items:center;gap:6px}
 .jp-sep{width:1px;height:20px;background:#E0CCD8}
-@media (max-width:480px){.jp-sep{display:none}.jp-dates{flex-direction:column;align-items:flex-start;gap:4px}}
+.jp-dates span{white-space:nowrap}
+@media (max-width:360px){.jp-sep{display:none}.jp-dates{flex-direction:column;align-items:flex-start;gap:4px}}
 .jp-act{display:flex;align-items:center;gap:8px;margin-left:auto}
 .jp-more{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:14px;background:linear-gradient(90deg,#B0006D,#8A0053);color:#fff;font-weight:700;font-size:clamp(15px,3.9vw,18px);white-space:nowrap;box-shadow:0 4px 12px rgba(138,0,83,.25)}
 .jp-more:hover{background:#8A0053}
@@ -60,7 +65,7 @@ export const jpCss = `
 .jp-pg a,.jp-pg span.dis,.jp-pg span.dot{min-width:46px;min-height:46px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid #E0CCD8;background:#fff;color:#2A1E27;font-size:17px}
 .jp-pg a:hover{border-color:#B0006D}
 .jp-pg a.on{background:linear-gradient(90deg,#B0006D,#8A0053);color:#fff;border-color:#B0006D;font-weight:700}
-.jp-pg a.nx{color:#B0006D;font-weight:700;border-color:#E3B8D0}
+.jp-pg a.nx{color:#B0006D;font-weight:700;border-color:#E3B8D0;gap:4px}
 .jp-pg span.dis{opacity:.45}.jp-pg span.dot{border:0;background:transparent;min-width:24px;padding:0}
 .jp-empty{text-align:center;color:#6B5863;background:#fff;border:1px solid #EBDDE6;border-radius:18px;padding:36px 16px;line-height:1.7}
 .jp-empty .big{font-size:40px;display:block}

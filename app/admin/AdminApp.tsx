@@ -133,6 +133,7 @@ export default function AdminApp() {
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [tab, setTab] = useState("jobs");
+  useEffect(() => { const h = location.hash.slice(1); if (h && h in TABLES) setTab(h); }, []);
   const [rows, setRows] = useState<R[]>([]);
   const [counts, setCounts] = useState<Record<string, [number, number]>>({});
   const [q, setQ] = useState("");
@@ -289,6 +290,7 @@ export default function AdminApp() {
         <div className="in">
           <div className="brand"><span className="dot">B</span>অ্যাডমিন প্যানেল</div>
           <div className="tb">
+            <a className="tbtn" href="/admin">ড্যাশবোর্ড</a>
             <a className="tbtn" href="/admin/ads">বিজ্ঞাপন</a>
             <a className="tbtn" href="/admin/demos">ডেমো</a>
             <a className="tbtn" href="/" target="_blank" rel="noopener noreferrer">সাইট দেখুন</a>

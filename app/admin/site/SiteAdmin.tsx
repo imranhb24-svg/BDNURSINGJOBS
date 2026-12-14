@@ -86,6 +86,7 @@ export default function SiteAdmin() {
   const [jobs, setJobs] = useState<JobRow[]>([]);
   const [toast, setToast] = useState<{ m: string; e?: boolean } | null>(null);
   const [loaded, setLoaded] = useState(false);
+  useEffect(() => { if (!loaded) return; const h = location.hash.slice(1); if (!h) return; const t = setTimeout(() => document.getElementById(h)?.scrollIntoView({ behavior: "smooth", block: "start" }), 150); return () => clearTimeout(t); }, [loaded]);
 
   const say = (m: string, e = false) => { setToast({ m, e }); setTimeout(() => setToast(null), 3200); };
   useEffect(() => { try { setToken(localStorage.getItem("bnj_token") || ""); } catch {} }, []);
@@ -164,7 +165,8 @@ export default function SiteAdmin() {
     <div className="sa">{head}
       <div className="top"><div className="in"><b style={{ fontSize: 18 }}>সাইট সেটিং</b>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B" }} href="/admin">কনটেন্ট</a>
+          <a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B" }} href="/admin">ড্যাশবোর্ড</a>
+          <a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B" }} href="/admin/content">কনটেন্ট</a>
           <a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B" }} href="/admin/mcq">MCQ</a>
           <a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B" }} href="/admin/ads">বিজ্ঞাপন</a><a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B" }} href="/admin/demos">ডেমো</a>
           <a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B" }} href="/" target="_blank" rel="noopener noreferrer">সাইট দেখুন</a>
@@ -173,7 +175,7 @@ export default function SiteAdmin() {
       <div className="c">
         {!loaded && <div className="card" style={{ color: "#8C1D18" }}>সেটিং লোড হয়নি। Supabase-এ <b>cms_settings.sql</b> চালানো না হলে সংরক্ষণ কাজ করবে না।</div>}
         {GROUPS.map((g) => (
-          <div key={g.key} className="card">
+          <div key={g.key} id={g.key} className="card" style={{ scrollMarginTop: 80 }}>
             <h2>{g.title}</h2>{g.note && <p className="mut">{g.note}</p>}
             {g.fields.map((f) => (
               <label key={f.k} className="f"><span>{f.l}</span>
@@ -186,13 +188,13 @@ export default function SiteAdmin() {
             <button className="pb" disabled={busy === g.key} onClick={() => save(g.key)}>{busy === g.key ? "সংরক্ষণ হচ্ছে..." : "সংরক্ষণ করুন"}</button>
           </div>
         ))}
-        <div className="card"><h2>শেয়ার প্রিভিউ ক্যাশ রিফ্রেশ</h2><p className="mut">ছবি বা SEO বদলানোর পর Facebook/Messenger/WhatsApp পুরনো প্রিভিউ দেখালে নিচের টুলে লিংক দিয়ে "Scrape Again" করুন। সাইটের নিজের পেজে পরিবর্তন সঙ্গে সঙ্গেই কার্যকর হয়।</p>
+        <div id="sharecache" className="card" style={{ scrollMarginTop: 80 }}><h2>শেয়ার প্রিভিউ ক্যাশ রিফ্রেশ</h2><p className="mut">ছবি বা SEO বদলানোর পর Facebook/Messenger/WhatsApp পুরনো প্রিভিউ দেখালে নিচের টুলে লিংক দিয়ে "Scrape Again" করুন। সাইটের নিজের পেজে পরিবর্তন সঙ্গে সঙ্গেই কার্যকর হয়।</p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <a className="gb" href="https://developers.facebook.com/tools/debug/" target="_blank" rel="noopener noreferrer">Facebook Debugger</a>
             <a className="gb" href="https://www.linkedin.com/post-inspector/" target="_blank" rel="noopener noreferrer">LinkedIn Inspector</a>
             <a className="gb" href="https://t.me/webpagebot" target="_blank" rel="noopener noreferrer">Telegram (@WebpageBot)</a>
           </div></div>
-        <div className="card"><h2>হোমপেজে Featured চাকরি</h2><p className="mut">তারা চিহ্নিত চাকরিগুলো হোমপেজের "Featured Jobs"-এ আগে দেখাবে (সর্বোচ্চ ৩টি)। কোনোটা চিহ্নিত না থাকলে সর্বশেষ চাকরি দেখাবে।</p>
+        <div id="featured" className="card" style={{ scrollMarginTop: 80 }}><h2>হোমপেজে Featured চাকরি</h2><p className="mut">তারা চিহ্নিত চাকরিগুলো হোমপেজের "Featured Jobs"-এ আগে দেখাবে (সর্বোচ্চ ৩টি)। কোনোটা চিহ্নিত না থাকলে সর্বশেষ চাকরি দেখাবে।</p>
           {jobs.map((j) => <div key={j.id} className="it"><span>{j.title} <span className="mut">· {j.org}</span></span><button className={j.is_featured ? "gb on" : "gb"} onClick={() => toggleFeat(j)}>{j.is_featured ? "★ Featured" : "☆ চিহ্নিত করুন"}</button></div>)}
           {jobs.length === 0 && <p className="mut">কোনো চাকরি নেই।</p>}</div>
       </div>{Toast}

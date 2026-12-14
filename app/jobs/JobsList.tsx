@@ -27,12 +27,15 @@ function href(s: { q?: string; type?: string; district?: string; sort?: string; 
   return qs ? `/jobs?${qs}` : "/jobs";
 }
 
+// রেফারেন্সের মতো: ১ ২ ৩ … শেষ › — শেষ বাটনই শেষ পেজে যায়, তাই শেষ নম্বর শুধু কাছাকাছি থাকলে দেখানো হয়
 function pageList(cur: number, pages: number): (number | "…")[] {
-  const set = new Set([1, pages, cur - 1, cur, cur + 1]);
+  const set = new Set([1, cur - 1, cur, cur + 1]);
   if (cur <= 2) { set.add(2); set.add(3); }
+  if (cur >= pages - 2) { set.add(pages - 2); set.add(pages - 1); set.add(pages); }
   const n = [...set].filter((x) => x >= 1 && x <= pages).sort((a, b) => a - b);
   const out: (number | "…")[] = [];
   n.forEach((x, i) => { if (i && x - n[i - 1] > 1) out.push("…"); out.push(x); });
+  if (n[n.length - 1] < pages - 0 && n[n.length - 1] < pages) out.push("…");
   return out;
 }
 
@@ -145,7 +148,7 @@ export default function JobsList({ jobs, total, page, pages, districts, q: q0, t
             {pageList(page, pages).map((p, i) => p === "…"
               ? <span key={"d" + i} className="dot">…</span>
               : <Link key={p} href={href({ q: q0, type, district, sort, page: p })} className={p === page ? "on" : ""} aria-current={p === page ? "page" : undefined}>{bn(p)}</Link>)}
-            {page < pages ? <Link href={href({ q: q0, type, district, sort, page: page + 1 })} className="nx" rel="next">পরের ›</Link> : <span className="dis">পরের ›</span>}
+            {page < pages ? <Link href={href({ q: q0, type, district, sort, page: pages })} className="nx" aria-label="শেষ পেজ">শেষ ›</Link> : <span className="dis">শেষ ›</span>}
           </nav>
         )}
       </div>

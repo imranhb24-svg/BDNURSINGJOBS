@@ -143,6 +143,7 @@ export default function AdsAdmin() {
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [tab, setTab] = useState<"dash" | "ads" | "camps" | "advs" | "sense">("dash");
+  useEffect(() => { const h = location.hash.slice(1); if (["dash", "ads", "camps", "advs", "sense"].includes(h)) setTab(h as any); }, []);
   const [busy, setBusy] = useState("");
   const [toast, setToast] = useState<{ m: string; e?: boolean } | null>(null);
   const [advs, setAdvs] = useState<Advertiser[]>([]);
@@ -388,7 +389,7 @@ export default function AdsAdmin() {
       <div className="top"><div className="in">
         <b>বিজ্ঞাপন ম্যানেজমেন্ট</b>
         <div className="row">
-          <a className="gb dk" href="/admin">কনটেন্ট</a><a className="gb dk" href="/admin/mcq">MCQ</a><a className="gb dk" href="/admin/site">সাইট</a><a className="gb dk" href="/admin/demos">ডেমো</a>
+          <a className="gb dk" href="/admin">ড্যাশবোর্ড</a><a className="gb dk" href="/admin/content">কনটেন্ট</a><a className="gb dk" href="/admin/mcq">MCQ</a><a className="gb dk" href="/admin/site">সাইট</a><a className="gb dk" href="/admin/demos">ডেমো</a>
           <button className="gb dk" onClick={() => logout()}>লগআউট</button>
         </div>
       </div></div>
