@@ -111,6 +111,9 @@ a{color:inherit;text-decoration:none}
 .xsvc{position:relative;overflow:hidden;background:linear-gradient(180deg,#FDE9F4,#F9D4E8);border:1px solid #F3C4DD;border-radius:16px;padding:20px}
 .xsvc h3{margin:0 0 8px;font-size:22px;color:#6A0043}
 .xchk{display:flex;gap:10px;align-items:flex-start;padding:7px 0}
+.xchl{color:inherit;text-decoration:none;align-items:center;border-radius:10px;padding:8px 6px;margin:0 -6px}
+.xchl:hover{background:rgba(176,0,109,.09)}
+.xchl .xar{margin-left:auto;color:#B0006D;display:inline-flex;flex:0 0 auto}
 .xchk .ck{flex:0 0 22px;height:22px;border-radius:50%;background:#B0006D;color:#fff;display:flex;align-items:center;justify-content:center;margin-top:2px}
 .xfoot{background:linear-gradient(180deg,#7E0049,#4C0230);color:#fff;padding:22px 0 0;margin-top:24px}
 .xfgrid{display:grid;grid-template-columns:1.4fr 1fr 1.2fr;gap:20px 28px;align-items:start}

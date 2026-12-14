@@ -33,10 +33,10 @@ const tiles = [
 ];
 
 const services = [
-  "চাকরির বিজ্ঞপ্তি ও আবেদন সহায়তা",
-  "প্রফেশনাল CV ও কভার লেটার",
-  "MCQ প্রস্তুতি",
-  "নার্সিং ক্যারিয়ার গাইডলাইন",
+  { t: "চাকরির বিজ্ঞপ্তি ও আবেদন সহায়তা", href: "/jobs" },
+  { t: "প্রফেশনাল CV ও কভার লেটার", href: "/cv-service" },
+  { t: "MCQ প্রস্তুতি", href: "/mcq" },
+  { t: "নার্সিং ক্যারিয়ার গাইডলাইন", href: "/articles" },
 ];
 
 function CvArt() {
@@ -183,7 +183,7 @@ export default async function HomePage() {
           <div className="xsvc">
             <h3>আমাদের সেবা সমূহ</h3>
             {services.map((s) => (
-              <div key={s} className="xchk"><span className="ck"><Ico name="check" size={13} stroke={3} /></span><span>{s}</span></div>
+              <Link key={s.href} href={s.href} className="xchk xchl"><span className="ck"><Ico name="check" size={13} stroke={3} /></span><span>{s.t}</span><span className="xar"><Ico name="arrow" size={16} /></span></Link>
             ))}
           </div>
         </div>
