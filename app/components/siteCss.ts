@@ -43,7 +43,7 @@ a{color:inherit;text-decoration:none}
 .xmnav a.on{color:#B0006D;font-weight:700}
 @media (max-width:1100px){.xnav{display:none}.xburger{display:flex}.xmnav.open{display:block}}
 .xhero picture{display:contents}
-.xhero{position:relative;overflow:hidden;color:#fff;padding:32px 0 68px;background:linear-gradient(90deg,#4C0231 0%,#58023A 55%,#5E0238 100%)}
+.xhero{position:relative;isolation:isolate;overflow:hidden;color:#fff;padding:32px 0 68px;background:linear-gradient(90deg,#4C0231 0%,#58023A 55%,#5E0238 100%)}
 .xheroimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 8%}
 .xhero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(60,0,36,.55) 0%,rgba(60,0,36,.28) 38%,rgba(60,0,36,0) 62%)}
 .xhero>.wrap{position:relative;z-index:2}

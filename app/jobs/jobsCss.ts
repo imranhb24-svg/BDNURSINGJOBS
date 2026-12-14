@@ -2,7 +2,7 @@
 export const jpCss = `
 .jp,.jp *{box-sizing:border-box}
 .jp{overflow-x:clip}
-.jp-hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(100deg,#6A0040 0%,#8E0058 55%,#B0006D 100%);padding:26px 0 112px;min-height:clamp(300px,64vw,430px)}
+.jp-hero{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:linear-gradient(100deg,#6A0040 0%,#8E0058 55%,#B0006D 100%);padding:26px 0 112px;min-height:clamp(300px,64vw,430px)}
 .jp-bld{position:absolute;right:0;bottom:0;width:62%;height:100%;opacity:.28;-webkit-mask-image:linear-gradient(to right,transparent,#000 40%);mask-image:linear-gradient(to right,transparent,#000 40%)}
 .jp-heroimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 8%}
 .jp-hero picture{display:contents}
