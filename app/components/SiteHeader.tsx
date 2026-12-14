@@ -12,7 +12,7 @@ export const nav: Item[] = [
   { href: "/cv-service", label: "CV তৈরি", sub: [["CV তৈরি", "/cv-service"], ["কভার লেটার", "/cv-service"], ["আবেদন সেবা", "/cv-service"]] },
   { href: "/news", label: "নিউজ" },
   { href: "/results", label: "রেজাল্ট" },
-  { href: "/mcq", label: "MCQ পরীক্ষা" },
+  { href: "/exam-preparation", label: "পরীক্ষার প্রস্তুতি" },
   { href: "/articles", label: "আরও", sub: [["অনলাইন কোর্স", "/courses"], ["আর্টিকেল", "/articles"], ["যোগাযোগ", "/contact"], ["আমাদের সম্পর্কে", "/about"]] },
 ];
 

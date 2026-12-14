@@ -46,7 +46,7 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
           </div>
           <div className="fl">
             <div className="fh">গুরুত্বপূর্ণ লিংক</div>
-            <Link href="/results">{arrow}রেজাল্ট</Link><Link href="/mcq">{arrow}MCQ পরীক্ষা</Link><Link href="/articles">{arrow}ক্যারিয়ার গাইড</Link><Link href="/contact">{arrow}যোগাযোগ</Link>
+            <Link href="/results">{arrow}রেজাল্ট</Link><Link href="/exam-preparation">{arrow}পরীক্ষার প্রস্তুতি</Link><Link href="/articles">{arrow}ক্যারিয়ার গাইড</Link><Link href="/contact">{arrow}যোগাযোগ</Link>
           </div>
           <div className="fl xcol">
             <div className="fh">যোগাযোগ</div>

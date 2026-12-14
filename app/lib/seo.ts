@@ -128,7 +128,7 @@ export async function getExamShare(id: string): Promise<any | null> {
   return ex ? { ...ex, course_name: ex.course_name ?? null } : null;
 }
 
-// /mcq?id=N — প্রতিটি পরীক্ষার নিজস্ব Title, Description, Canonical ও Share Image (JavaScript ছাড়াই সার্ভার থেকে)
+// /exam-preparation?id=N — প্রতিটি পরীক্ষার নিজস্ব Title, Description, Canonical ও Share Image (JavaScript ছাড়াই সার্ভার থেকে)
 export async function examMeta(id: string | undefined, path: string, fallback: Metadata): Promise<Metadata> {
   if (!id || !/^\d+$/.test(id)) return pageMeta(path, fallback);
   const ex = await getExamShare(id);

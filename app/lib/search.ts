@@ -60,15 +60,15 @@ export async function searchAll(qRaw: string, perGroup = 5): Promise<SearchRespo
   );
 
   // MCQ পরীক্ষা (RPC দিয়ে প্রকাশিত পরীক্ষার তালিকা)
-  let mcq: SearchGroup = { key: "mcq", label: "MCQ পরীক্ষা", items: [], total: 0 };
+  let mcq: SearchGroup = { key: "mcq", label: "পরীক্ষার প্রস্তুতি", items: [], total: 0 };
   try {
     const exams = ((await rpc<any[]>("list_published_exams", {})) || []).filter((e) => score(e, ["title", "subject", "topic", "description"], terms) > 0);
     mcq = {
-      key: "mcq", label: "MCQ পরীক্ষা", total: exams.length,
+      key: "mcq", label: "পরীক্ষার প্রস্তুতি", total: exams.length,
       items: exams.slice(0, perGroup).map((e) => ({
         title: e.title,
         sub: [e.subject, e.topic].filter(Boolean).join(" › ") || undefined,
-        href: `/mcq?id=${e.id}`,
+        href: `/exam-preparation?id=${e.id}`,
       })),
     };
   } catch { /* MCQ ছাড়াই চলবে */ }

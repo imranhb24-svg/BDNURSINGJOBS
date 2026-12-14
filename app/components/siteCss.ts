@@ -67,20 +67,24 @@ a{color:inherit;text-decoration:none}
 .xhs{grid-column:1/-1;max-width:none;margin-top:6px;position:relative;z-index:2}
 }
 .xfeat{position:relative;margin-top:-44px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.xf{background:#fff;border-radius:14px;padding:13px 6px 11px;display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;box-shadow:0 4px 14px rgba(61,10,42,.10);transition:transform .2s}
+.xf{background:#fff;border-radius:14px;padding:16px 8px 13px;display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;box-shadow:0 4px 14px rgba(61,10,42,.10);transition:transform .2s}
 @media (hover:hover){.xf:hover{transform:translateY(-2px)}}
-.xf .ic{width:46px;height:46px;border-radius:50%;background:#FBE4F1;color:#B0006D;display:flex;align-items:center;justify-content:center;margin-bottom:7px}
-.xf .ic svg{width:24px;height:24px}
-.xf .t{font-size:16.5px;font-weight:700;line-height:1.3;color:#2A1E27}
-.xf .d{font-size:11px;color:#6B5863;line-height:1.35;min-height:15px;margin:2px 0 9px}
+.xf .ic{width:52px;height:52px;border-radius:50%;background:#FBE4F1;color:#B0006D;display:flex;align-items:center;justify-content:center;margin-bottom:9px}
+.xf .ic svg{width:27px;height:27px}
+.xf .t{font-size:clamp(17px,1.75vw,21px);font-weight:700;line-height:1.3;color:#2A1E27}
+.xf .d{font-size:clamp(12.5px,1.15vw,14px);color:#6B5863;line-height:1.4;min-height:2.8em;margin:4px 0 10px}
 .xf .go{width:24px;height:24px;border-radius:50%;background:#F9D7EA;color:#B0006D;display:flex;align-items:center;justify-content:center;margin-top:auto}
+@media (min-width:761px) and (max-width:1100px){
+.xf .t{min-height:2.6em;display:flex;align-items:center;justify-content:center}
+.xf .d{min-height:2.9em}
+}
 @media (max-width:760px){
 .xfeat{margin-top:-28px;grid-template-columns:repeat(3,1fr);gap:6px}
-.xf{padding:11px 4px 10px}
-.xf .ic{width:40px;height:40px;margin-bottom:6px}
-.xf .ic svg{width:21px;height:21px}
-.xf .t{font-size:14.5px}
-.xf .d{font-size:10.5px;min-height:28px;margin:2px 0 6px}
+.xf{padding:13px 5px 11px}
+.xf .ic{width:46px;height:46px;margin-bottom:7px}
+.xf .ic svg{width:24px;height:24px}
+.xf .t{font-size:16.5px;min-height:2.6em;display:flex;align-items:center;justify-content:center}
+.xf .d{font-size:12.5px;min-height:2.9em;margin:3px 0 8px}
 .xf .go{width:22px;height:22px;margin-top:auto}
 }
 .xg2{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}

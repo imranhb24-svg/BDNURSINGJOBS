@@ -28,14 +28,14 @@ const tiles = [
   { icon: "job", href: "/jobs", t: "চাকরি", d: "সরকারি ও বেসরকারি নিয়োগ" },
   { icon: "cv", href: "/cv-service", t: "ক্যারিয়ার", d: "CV তৈরি ও ক্যারিয়ার গাইড" },
   { icon: "news", href: "/news", t: "সংবাদ", d: "নার্সিং ও স্বাস্থ্য খাতের খবর" },
-  { icon: "mcq", href: "/mcq", t: "পরীক্ষার প্রস্তুতি", d: "MCQ, কুইজ ও মডেল টেস্ট" },
+  { icon: "mcq", href: "/exam-preparation", t: "পরীক্ষার প্রস্তুতি", d: "MCQ, কুইজ ও মডেল টেস্ট" },
   { icon: "res", href: "/results", t: "ফলাফল", d: "ভর্তি ও নিয়োগ পরীক্ষার ফলাফল" },
 ];
 
 const services = [
   { t: "চাকরির বিজ্ঞপ্তি ও আবেদন সহায়তা", href: "/jobs" },
   { t: "প্রফেশনাল CV ও কভার লেটার", href: "/cv-service" },
-  { t: "MCQ প্রস্তুতি", href: "/mcq" },
+  { t: "MCQ প্রস্তুতি", href: "/exam-preparation" },
   { t: "নার্সিং ক্যারিয়ার গাইডলাইন", href: "/articles" },
 ];
 
