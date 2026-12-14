@@ -5,6 +5,7 @@ import Announcement from "./Announcement";
 import SocialIcons from "./SocialIcons";
 import { GlobalSearch } from "./SearchUI";
 import Ico from "./xicons";
+import WhatsAppButton from "./WhatsAppButton";
 import { css } from "./siteCss";
 import { LOGO_WHITE, LOGO_W, LOGO_H } from "./logoData";
 import { getSettings } from "../lib/settings";
@@ -61,6 +62,7 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
           <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>Made with <span style={{ color: "#FF3B6B", display: "inline-flex" }}><Ico name="heart" size={16} fill /></span> for Nurses of Bangladesh</span>
         </div>
       </footer>
+      <WhatsAppButton />
     </div>
   );
 }

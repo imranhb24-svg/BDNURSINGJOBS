@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const tiles = [
   { icon: "course", href: "/courses", t: "শিক্ষা", d: "নার্সিং শিক্ষা ও প্রশিক্ষণ" },
   { icon: "job", href: "/jobs", t: "চাকরি", d: "সরকারি ও বেসরকারি নিয়োগ" },
-  { icon: "cv", href: "/cv-service", t: "ক্যারিয়ার", d: "CV তৈরি ও ক্যারিয়ার গাইড" },
+  { icon: "cv", href: "/career-services", t: "ক্যারিয়ার", d: "CV তৈরি ও ক্যারিয়ার গাইড" },
   { icon: "news", href: "/news", t: "সংবাদ", d: "নার্সিং ও স্বাস্থ্য খাতের খবর" },
   { icon: "mcq", href: "/exam-preparation", t: "পরীক্ষার প্রস্তুতি", d: "MCQ, কুইজ ও মডেল টেস্ট" },
   { icon: "res", href: "/results", t: "ফলাফল", d: "ভর্তি ও নিয়োগ পরীক্ষার ফলাফল" },
