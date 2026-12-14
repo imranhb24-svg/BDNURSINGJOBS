@@ -54,7 +54,7 @@ export default async function JobDetailView({ id }: { id: string }) {
         <div className="panel jpanel">
           <div className="shrow" style={{ marginBottom: 10 }}>
             <span className="jhead"><OrgLogo src={job.logo_url} org={job.org} size={40} /><b className="font-bold">{job.org}</b></span>
-            <ShareBar path={`/jobs?id=${job.id}`} title={job.title} />
+            <ShareBar path={`/jobs/${job.id}`} title={job.title} />
           </div>
           <div className="jg">
             <Box ic="org" label="প্রতিষ্ঠান" value={job.org} />

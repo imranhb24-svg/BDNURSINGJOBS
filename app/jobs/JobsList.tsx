@@ -108,7 +108,7 @@ export default function JobsList({ jobs, total, page, pages, districts, q: q0, t
               <OrgLogo src={j.logo_url} org={j.org} size={68} />
               <div className="jp-body">
                 {j.isNew && <span className="jp-new">নতুন</span>}
-                <h2 className="jp-t"><Link href={`/jobs?id=${j.id}`}>{j.title}</Link></h2>
+                <h2 className="jp-t"><Link href={`/jobs/${j.id}`}>{j.title}</Link></h2>
                 <div className="jp-org">
                   <svg width="18" height="18" viewBox="0 0 24 24" {...S} style={{ color: M }}><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
                   <span>{j.org}{j.district ? <span className="loc"> · {j.district}</span> : null}</span>
@@ -120,8 +120,8 @@ export default function JobsList({ jobs, total, page, pages, districts, q: q0, t
                     {j.dlText && <span><svg width="17" height="17" viewBox="0 0 24 24" {...S} style={{ color: M }}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>আবেদনের শেষ তারিখ: {j.dlText}</span>}
                   </div>
                   <div className="jp-act">
-                    <ShareBar path={`/jobs?id=${j.id}`} title={j.title} variant="compact" />
-                    <Link href={`/jobs?id=${j.id}`} className="jp-more">বিস্তারিত দেখুন <svg width="18" height="18" viewBox="0 0 24 24" {...S}><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link>
+                    <ShareBar path={`/jobs/${j.id}`} title={j.title} variant="compact" />
+                    <Link href={`/jobs/${j.id}`} className="jp-more">বিস্তারিত দেখুন <svg width="18" height="18" viewBox="0 0 24 24" {...S}><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link>
                   </div>
                 </div>
               </div>

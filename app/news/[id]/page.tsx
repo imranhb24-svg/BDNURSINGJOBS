@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  return itemMeta("news", id, "/news", { title: "নিউজ | Bdnursingjobs" });
+  return itemMeta("news", id, `/news/${id}`, { title: "নিউজ | Bdnursingjobs" });
 }
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {

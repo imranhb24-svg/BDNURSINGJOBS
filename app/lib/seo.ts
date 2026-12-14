@@ -78,7 +78,9 @@ export async function itemMeta(table: string, id: string | undefined, path: stri
   const desc = clip(String(row.seo_description || row.summary || row.description || row.body || (row.org ? `${row.org}${row.district ? ` — ${row.district}` : ""}` : "") || fallback.description || d.description));
   const own = absUrl(row.share_image_url || row.image_url);
   const image = own || absUrl(d.image) || absUrl(DEFAULT_SHARE_IMAGE);
-  const url = absUrl(row.canonical_url) || `${origin()}${path}?id=${row.id}`;
+  const canonicalPath = /^\/(jobs|news|articles|results)\/\d+$/.test(path) ? path : `${path.replace(/\/$/, "")}/${row.id}`;
+  const customCanonical = absUrl(row.canonical_url);
+  const url = customCanonical && customCanonical.startsWith(`${origin()}/`) ? customCanonical : `${origin()}${canonicalPath}`;
   return build({ title, desc, url, image, d, type: TYPE_BY_TABLE[table] || "article", time: row.published_on || row.created_at, modified: row.updated_at || undefined, isDefaultImage: !own && !d.image, fullTitle: `${title} | ${d.title_suffix}` });
 }
 
@@ -146,7 +148,7 @@ export async function examMeta(id: string | undefined, path: string, fallback: M
 
   const custom = absUrl(ex.share_image_url);
   const image = custom || `${origin()}/api/exam-og/${ex.id}`;
-  const url = absUrl(ex.canonical_url) || `${origin()}${path}?id=${ex.id}`;
+  const url = `${origin()}${path}`;
   const m = build({ title, desc, url, image, d, type: "website", time: ex.created_at, isDefaultImage: !custom, fullTitle: `${title} | ${d.title_suffix}` });
   if (!custom && m.openGraph) (m.openGraph as any).images = [{ url: image, alt: title, width: 1200, height: 630, type: "image/png" }];
   return m;

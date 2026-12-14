@@ -111,7 +111,7 @@ export default async function HomePage() {
             <div className="xph"><span style={{ display: "flex", gap: 10, alignItems: "center" }}><Ico name="star" size={22} fill />Featured Jobs</span><Link href="/jobs">সকল চাকরি দেখুন →</Link></div>
             <div className="xpb">
               {jobs.map((j) => (
-                <Link key={j.id} href={`/jobs?id=${j.id}`} className="job">
+                <Link key={j.id} href={`/jobs/${j.id}`} className="job">
                   <OrgLogo src={j.logo_url} org={j.org} />
                   <span className="jm"><span className="jt font-bold">{j.title}</span><span className="jo font-bold">{j.org}{j.district ? <span className="jd"> · {j.district}</span> : null}</span></span>
                   <span className="jr"><span className="xdl">আবেদনের শেষ তারিখ:<br /><b>{fmtDate(j.deadline)}</b></span></span>
@@ -126,7 +126,7 @@ export default async function HomePage() {
             <div className="xcard" style={{ background: "#FDF4F9" }}>
               <h3><span style={{ display: "flex", gap: 8, alignItems: "center" }}><Ico name="mega" size={22} />নতুন আপডেট</span><Link href="/news" style={{ color: "#B0006D" }}>সকল দেখুন →</Link></h3>
               {news.slice(0, 5).map((n) => (
-                <Link key={n.id} href={`/news?id=${n.id}`} className="xli"><i /><span className="hl font-bold">{n.title}</span></Link>
+                <Link key={n.id} href={`/news/${n.id}`} className="xli"><i /><span className="hl font-bold">{n.title}</span></Link>
               ))}
               {news.length === 0 && <p style={{ margin: 0, color: "#6B5863" }}>শীঘ্রই নতুন আপডেট আসছে।</p>}
             </div>
@@ -164,7 +164,7 @@ export default async function HomePage() {
             <div style={{ padding: "6px 14px 14px" }}>
               {top ? (
                 <>
-                  <Link href={`/news?id=${top.id}`} className="xnews">
+                  <Link href={`/news/${top.id}`} className="xnews">
                     <NewsImage className="ph" src={top.image_url} alt={top.title} markWidth={70} />
                     <span>
                       <span className="hl font-bold" style={{ display: "block" }}>{top.title}</span>
@@ -173,7 +173,7 @@ export default async function HomePage() {
                     </span>
                   </Link>
                   {news.slice(1, 4).map((n) => (
-                    <Link key={n.id} href={`/news?id=${n.id}`} className="rw"><span className="hl font-bold">{n.title}</span><span className="mu">{fmtDate(n.created_at)}</span></Link>
+                    <Link key={n.id} href={`/news/${n.id}`} className="rw"><span className="hl font-bold">{n.title}</span><span className="mu">{fmtDate(n.created_at)}</span></Link>
                   ))}
                 </>
               ) : <p style={{ textAlign: "center", color: "#6B5863" }}>শীঘ্রই নিউজ যোগ হবে।</p>}

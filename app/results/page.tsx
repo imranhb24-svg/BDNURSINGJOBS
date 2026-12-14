@@ -16,6 +16,6 @@ export default async function Page({ searchParams }: { searchParams?: Promise<{ 
   const sp = searchParams ? await searchParams : undefined;
   if (sp?.id) return <DetailView table="results" id={sp.id} crumb="রেজাল্ট" back="/results" />;
   const rows = await sbGet<Row>("results", "order=created_at.desc");
-  const items = rows.map((r) => ({ title: r.title, date: fmtDate(r.published_on ?? r.created_at), tag: "ফলাফল", href: `/results?id=${r.id}`, share: `/results?id=${r.id}` }));
+  const items = rows.map((r) => ({ title: r.title, date: fmtDate(r.published_on ?? r.created_at), tag: "ফলাফল", href: `/results/${r.id}`, share: `/results/${r.id}` }));
   return <ListPage title="রেজাল্ট" crumb="রেজাল্ট" intro="নিয়োগ ও পরীক্ষার সর্বশেষ ফলাফল এক জায়গায়।" items={items} />;
 }

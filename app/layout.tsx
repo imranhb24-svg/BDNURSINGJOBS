@@ -6,7 +6,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const d = await getSeoDefaults();
   const title = `${d.site_name} — ${d.tagline}`;
   const m = await pageMeta("/", { title, description: d.description });
-  return { ...m, title, alternates: undefined, icons: undefined };
+  return { ...m, title, icons: undefined };
 }
 
 export default async function RootLayout({

@@ -28,7 +28,7 @@ export default async function Page({ searchParams }: { searchParams?: Promise<{ 
         <div className="ncards">
           {rows.map((r) => (
             <article key={r.id} className="nc">
-              <Link href={`/news?id=${r.id}`} className="ncl">
+              <Link href={`/news/${r.id}`} className="ncl">
                 <NewsImage src={r.image_url} alt={r.title} loading="lazy" fallbackClassName="ncph" />
                 <span className="ncb">
                   <span className="mu" style={{ fontSize: 13 }}>{fmtDate(r.published_on ?? r.created_at)}</span>
@@ -36,7 +36,7 @@ export default async function Page({ searchParams }: { searchParams?: Promise<{ 
                   {r.summary && <span className="ncs">{r.summary}</span>}
                 </span>
               </Link>
-              <div className="ncf"><ShareBar path={`/news?id=${r.id}`} title={r.title} variant="compact" /></div>
+              <div className="ncf"><ShareBar path={`/news/${r.id}`} title={r.title} variant="compact" /></div>
             </article>
           ))}
         </div>

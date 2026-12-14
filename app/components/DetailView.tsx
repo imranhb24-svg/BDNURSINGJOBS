@@ -27,7 +27,7 @@ export default async function DetailView({ table, id, crumb, back }: { table: st
           {row.image_url && <NewsImage src={row.image_url} alt={row.title} style={{ width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: 14, marginBottom: 12, display: "block" }} markWidth={90} />}
           <div className="shrow">
             <p style={{ color: "#6B5863", fontSize: 15, margin: 0 }}>{fmtDate(row.published_on ?? row.created_at)}</p>
-            <ShareBar path={`${back}?id=${row.id}`} title={row.title} />
+            <ShareBar path={`${back}/${row.id}`} title={row.title} />
           </div>
           {row.summary && <p style={{ fontWeight: 600 }}>{row.summary}</p>}
           {text && <p style={{ whiteSpace: "pre-wrap" }}>{text}</p>}

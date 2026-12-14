@@ -14,10 +14,10 @@ type Src = { key: string; label: string; table: string; href: (r: any) => string
 
 // প্রতিটি টেবিলের সাম্প্রতিক সারি এনে সব টেক্সট ফিল্ডে খোঁজা হয় (বাংলা/ইংরেজি সংখ্যা দুটোই মিলবে)।
 const SOURCES: Src[] = [
-  { key: "jobs", label: "চাকরি", table: "jobs", href: (r) => `/jobs?id=${r.id}`, sub: (r) => [r.org, r.district].filter(Boolean).join(" · "), fields: ["title", "org", "district", "type", "salary", "qualification", "description"] },
-  { key: "news", label: "নিউজ", table: "news", href: (r) => `/news?id=${r.id}`, fields: ["title", "summary", "body", "description"] },
-  { key: "articles", label: "আর্টিকেল", table: "articles", href: (r) => `/articles?id=${r.id}`, fields: ["title", "summary", "body", "description"] },
-  { key: "results", label: "রেজাল্ট", table: "results", href: (r) => `/results?id=${r.id}`, fields: ["title", "summary", "body", "description"] },
+  { key: "jobs", label: "চাকরি", table: "jobs", href: (r) => `/jobs/${r.id}`, sub: (r) => [r.org, r.district].filter(Boolean).join(" · "), fields: ["title", "org", "district", "type", "salary", "qualification", "description"] },
+  { key: "news", label: "নিউজ", table: "news", href: (r) => `/news/${r.id}`, fields: ["title", "summary", "body", "description"] },
+  { key: "articles", label: "আর্টিকেল", table: "articles", href: (r) => `/articles/${r.id}`, fields: ["title", "summary", "body", "description"] },
+  { key: "results", label: "রেজাল্ট", table: "results", href: (r) => `/results/${r.id}`, fields: ["title", "summary", "body", "description"] },
   { key: "courses", label: "কোর্স", table: "courses", href: () => `/courses`, sub: (r) => (r.price ? `${r.price} টাকা` : ""), fields: ["title", "name", "summary", "description"] },
 ];
 
