@@ -1,11 +1,11 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sbUrl, sbKey } from "../lib/supabase";
-import { waLink } from "../site";
+import { waLink, site } from "../site";
 import type { Demo, DemoCategory } from "../lib/demos";
 
 type Service = { t: string; d: string; name: string; cat: DemoCategory; f: string[] };
-type Sel = { id: string; title: string };
+type Sel = Demo;
 type State = { status: "loading" | "ok" | "error"; items: Demo[] };
 
 const EyeI = () => (
@@ -69,10 +69,46 @@ async function fetchDemos(cat: DemoCategory): Promise<Demo[]> {
   return (await r.json()) as Demo[];
 }
 
-function orderLink(s: Service, sel?: Sel) {
-  let m = `আমি "${s.name}" সার্ভিস অর্ডার করতে চাই।`;
-  if (sel) m += `\nপছন্দের ডেমো: ${sel.title}\nডেমো আইডি: ${sel.id}`;
-  return waLink(m);
+const imgOf = (d: Demo) => d.image_url || d.thumb_url || "";
+
+// শুধু নির্বাচিত ডিজাইনের তথ্য দিয়েই মেসেজ তৈরি হয়
+function buildMessage(s: Service, d: Demo, name: string, phone: string) {
+  const img = imgOf(d);
+  return [
+    "🌸 *BD Nursing Jobs — নতুন অর্ডার*",
+    "━━━━━━━━━━━━━━",
+    `📌 সার্ভিস: ${s.name}`,
+    `🎨 নির্বাচিত ডিজাইন: ${d.title}`,
+    `🆔 ডিজাইন আইডি: ${d.id}`,
+    img ? `🖼️ ডিজাইন প্রিভিউ: ${img}` : "",
+    "━━━━━━━━━━━━━━",
+    `👤 নাম: ${name.trim() || "—"}`,
+    `📱 মোবাইল: ${phone.trim() || "—"}`,
+    "━━━━━━━━━━━━━━",
+    "আমি উপরের ডিজাইনটিতেই অর্ডার করতে চাই। ডিজাইনের ছবি সংযুক্ত করা হলো।",
+  ].filter(Boolean).join("\n");
+}
+function plainOrderLink(s: Service) {
+  return waLink(`🌸 *BD Nursing Jobs — নতুন অর্ডার*\n━━━━━━━━━━━━━━\n📌 সার্ভিস: ${s.name}\n━━━━━━━━━━━━━━\nআমি এই সার্ভিসটি অর্ডার করতে চাই।`);
+}
+// নির্বাচিত ডিজাইনের আসল ছবি ফাইল হিসেবে আনা (Share/Download-এর জন্য)
+async function fetchImageFile(d: Demo): Promise<File | null> {
+  const url = imgOf(d);
+  if (!url) return null;
+  try {
+    const r = await fetch(url, { mode: "cors" });
+    if (!r.ok) return null;
+    const b = await r.blob();
+    if (!b.type.startsWith("image/")) return null;
+    const ext = b.type.includes("png") ? "png" : b.type.includes("webp") ? "webp" : "jpg";
+    return new File([b], `bdnursingjobs-design-${d.id.slice(0, 8)}.${ext}`, { type: b.type });
+  } catch { return null; }
+}
+function downloadFile(f: File) {
+  const u = URL.createObjectURL(f);
+  const a = document.createElement("a");
+  a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
 }
 
 export default function CvServices({ services }: { services: Service[] }) {
@@ -81,6 +117,20 @@ export default function CvServices({ services }: { services: Service[] }) {
   const [viewIdx, setViewIdx] = useState<number | null>(null);
   const [picked, setPicked] = useState<Partial<Record<DemoCategory, Sel>>>({});
   const reqRef = useRef<Partial<Record<DemoCategory, boolean>>>({});
+  const [files, setFiles] = useState<Record<string, File | null>>({});
+  const inflight = useRef<Set<string>>(new Set());
+  const [orderFor, setOrderFor] = useState<{ svc: Service; demo: Demo } | null>(null);
+
+  const toggle = (cat: DemoCategory, d: Demo) => setPicked((p) => ({ ...p, [cat]: p[cat]?.id === d.id ? undefined : d }));
+
+  // নির্বাচন করার সাথে সাথেই ছবি আগে থেকে নামিয়ে রাখা, যাতে অর্ডারে ক্লিক করলেই Share কাজ করে
+  useEffect(() => {
+    Object.values(picked).forEach((d) => {
+      if (!d || d.id in files || inflight.current.has(d.id)) return;
+      inflight.current.add(d.id);
+      fetchImageFile(d).then((f) => setFiles((m) => ({ ...m, [d.id]: f })));
+    });
+  }, [picked, files]);
 
   const load = useCallback((cat: DemoCategory, force = false) => {
     if (reqRef.current[cat] && !force) return;
@@ -96,11 +146,11 @@ export default function CvServices({ services }: { services: Service[] }) {
 
   // মডাল খোলা থাকলে পেছনের পেজ স্ক্রল বন্ধ
   useEffect(() => {
-    if (!openCat) return;
+    if (!openCat && !orderFor) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = prev; };
-  }, [openCat]);
+  }, [openCat, orderFor]);
 
   const svc = services.find((s) => s.cat === openCat);
   const st = openCat ? cache[openCat] : undefined;
@@ -124,18 +174,24 @@ export default function CvServices({ services }: { services: Service[] }) {
               </div>
               {sel && (
                 <div className="dsel" role="status">
-                  <span>নির্বাচিত ডেমো: <b>{sel.title}</b></span>
+                  <span>নির্বাচিত ডিজাইন: <b>{sel.title}</b></span>
                   <button type="button" aria-label="নির্বাচন বাতিল" onClick={() => setPicked((p) => ({ ...p, [s.cat]: undefined }))}>✕</button>
                 </div>
               )}
               <div className="sbtns">
                 <button type="button" className="sb-demo" onClick={() => openGallery(s.cat)}><EyeI />ডেমো দেখুন</button>
-                <a className="sb-order" href={orderLink(s, sel)} target="_blank" rel="noopener noreferrer"><CartI />অর্ডার করুন</a>
+                {sel
+                  ? <button type="button" className="sb-order" onClick={() => setOrderFor({ svc: s, demo: sel })}><CartI />অর্ডার করুন</button>
+                  : <a className="sb-order" href={plainOrderLink(s)} target="_blank" rel="noopener noreferrer"><CartI />অর্ডার করুন</a>}
               </div>
             </div>
           );
         })}
       </div>
+
+      {orderFor && (
+        <OrderModal key={orderFor.demo.id} svc={orderFor.svc} demo={orderFor.demo} file={files[orderFor.demo.id]} onClose={() => setOrderFor(null)} />
+      )}
 
       {openCat && svc && (
         <div className="dg-ov" role="dialog" aria-modal="true" aria-label={`${svc.t} ডেমো গ্যালারি`} onClick={(e) => { if (e.target === e.currentTarget) closeAll(); }}>
@@ -156,22 +212,32 @@ export default function CvServices({ services }: { services: Service[] }) {
               )}
               {st?.status === "ok" && items.length > 0 && (
                 <>
-                  <p className="dg-hint">যেকোনো ডেমোতে ট্যাপ করে বড় করে দেখুন, তারপর পছন্দ হলে নির্বাচন করুন।</p>
+                  <p className="dg-hint">ডিজাইনে ট্যাপ করে পূর্ণ প্রিভিউ দেখুন। পছন্দ হলে <b>Select</b> চাপুন; আবার চাপলে বাতিল হবে।</p>
                   <div className="dg-grid">
-                    {items.map((d, i) => (
-                      <button type="button" key={d.id} className={"dg-th" + (picked[openCat]?.id === d.id ? " on" : "")} onClick={() => setViewIdx(i)}>
-                        <Thumb src={d.thumb_url || d.image_url} pdf={!d.thumb_url && !d.image_url} />
-                        {picked[openCat]?.id === d.id && <span className="dg-chk">✓ নির্বাচিত</span>}
-                        <span className="dg-tt">{d.title}</span>
-                      </button>
-                    ))}
+                    {items.map((d, i) => {
+                      const on = picked[openCat]?.id === d.id;
+                      return (
+                        <div key={d.id} className={"dg-th" + (on ? " on" : "")}>
+                          <button type="button" className="dg-open" onClick={() => setViewIdx(i)} aria-label={`${d.title} — পূর্ণ প্রিভিউ`}>
+                            <Thumb src={d.thumb_url || d.image_url} pdf={!d.thumb_url && !d.image_url} />
+                            <span className="dg-tt">{d.title}</span>
+                          </button>
+                          <button type="button" className={"dg-sel" + (on ? " on" : "")} aria-pressed={on} onClick={() => toggle(openCat, d)}>{on ? "✓ Selected" : "Select"}</button>
+                        </div>
+                      );
+                    })}
                   </div>
                 </>
               )}
             </div>
             <div className="dg-foot">
-              {picked[openCat] ? <span className="dg-pk">নির্বাচিত: <b>{picked[openCat]!.title}</b></span> : <span className="dg-pk m">ডেমো নির্বাচন না করেও অর্ডার করা যাবে।</span>}
-              <a className="sb-order dg-ord" href={orderLink(svc, picked[openCat])} target="_blank" rel="noopener noreferrer"><CartI />অর্ডার করুন</a>
+              {picked[openCat] ? <span className="dg-pk">Selected: <b>{picked[openCat]!.title}</b></span> : <span className="dg-pk m">ডিজাইন Select না করেও অর্ডার করা যাবে।</span>}
+              {picked[openCat] && items.some((x) => x.id === picked[openCat]!.id) && (
+                <button type="button" className="dg-btn alt" onClick={() => setViewIdx(items.findIndex((x) => x.id === picked[openCat]!.id))}>পূর্ণ প্রিভিউ</button>
+              )}
+              {picked[openCat]
+                ? <button type="button" className="sb-order dg-ord" onClick={() => setOrderFor({ svc, demo: picked[openCat]! })}><CartI />Order Now</button>
+                : <a className="sb-order dg-ord" href={plainOrderLink(svc)} target="_blank" rel="noopener noreferrer"><CartI />Order Now</a>}
             </div>
           </div>
 
@@ -181,7 +247,9 @@ export default function CvServices({ services }: { services: Service[] }) {
               idx={viewIdx}
               setIdx={setViewIdx}
               selectedId={picked[openCat]?.id}
-              onSelect={(d) => { setPicked((p) => ({ ...p, [openCat]: { id: d.id, title: d.title } })); setViewIdx(null); }}
+              selectedTitle={picked[openCat]?.title}
+              onSelect={(d) => toggle(openCat, d)}
+              onOrder={() => picked[openCat] && setOrderFor({ svc, demo: picked[openCat]! })}
               onClose={() => setViewIdx(null)}
               isReview={openCat === "cv_review"}
             />
@@ -189,6 +257,72 @@ export default function CvServices({ services }: { services: Service[] }) {
         </div>
       )}
     </>
+  );
+}
+
+function OrderModal({ svc, demo, file, onClose }: { svc: Service; demo: Demo; file: File | null | undefined; onClose: () => void }) {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [note, setNote] = useState("");
+  const [canShare, setCanShare] = useState(false);
+  const msg = buildMessage(svc, demo, name, phone);
+  const hasImg = !!imgOf(demo);
+  const loading = hasImg && file === undefined;
+
+  useEffect(() => {
+    try { setCanShare(!!file && typeof navigator !== "undefined" && typeof navigator.share === "function" && !!navigator.canShare && navigator.canShare({ files: [file] })); } catch { setCanShare(false); }
+  }, [file]);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, [onClose]);
+
+  const openWa = () => window.open(waLink(msg), "_blank", "noopener,noreferrer");
+  async function share() {
+    if (!file) return;
+    try { await navigator.share({ files: [file], text: msg, title: "BD Nursing Jobs — অর্ডার" }); setNote("শেয়ার তালিকা থেকে WhatsApp বেছে আমাদের নম্বরটি নির্বাচন করে পাঠান।"); }
+    catch (e: any) { if (e?.name !== "AbortError") setNote("শেয়ার করা যায়নি। নিচের ‘ছবি ডাউনলোড + WhatsApp’ ব্যবহার করুন।"); }
+  }
+  function downloadAndOpen() {
+    if (file) downloadFile(file);
+    openWa();
+    setNote(file ? "ছবিটি ডাউনলোড হয়েছে। WhatsApp চ্যাটে 📎 চাপ দিয়ে ডাউনলোড হওয়া ছবিটি Attach করে পাঠান।" : "মেসেজে ডিজাইনের প্রিভিউ লিংক দেওয়া আছে।");
+  }
+
+  return (
+    <div className="od-ov" role="dialog" aria-modal="true" aria-label="অর্ডার নিশ্চিত করুন" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="od-box">
+        <div className="dg-head"><h3>অর্ডার নিশ্চিত করুন</h3><button type="button" className="dg-x" onClick={onClose} aria-label="বন্ধ করুন">✕</button></div>
+        <div className="od-body">
+          <div className="od-sum">
+            {hasImg && /* eslint-disable-next-line @next/next/no-img-element */ <img src={imgOf(demo)} alt={demo.title} />}
+            <div>
+              <p><span>সার্ভিস</span><b>{svc.name}</b></p>
+              <p><span>ডিজাইন</span><b>{demo.title}</b></p>
+              <p><span>ডিজাইন আইডি</span><b className="od-id">{demo.id}</b></p>
+            </div>
+          </div>
+          <label className="od-f">আপনার নাম (ঐচ্ছিক)<input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" /></label>
+          <label className="od-f">মোবাইল নম্বর (ঐচ্ছিক)<input value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} inputMode="tel" autoComplete="tel" /></label>
+
+          {loading && <p className="od-n"><span className="dg-spin sm" /> ডিজাইনের ছবি প্রস্তুত হচ্ছে…</p>}
+          {canShare ? (
+            <>
+              <button type="button" className="dg-btn big ord" onClick={share}><CartI />ছবিসহ অর্ডার পাঠান (Share)</button>
+              <p className="od-n">শেয়ার তালিকায় WhatsApp বেছে আমাদের নম্বর <b>+{site.whatsapp}</b> নির্বাচন করুন। ছবি ও অর্ডার তথ্য একসাথে যাবে।</p>
+              <button type="button" className="dg-btn alt" onClick={openWa}>শুধু মেসেজ WhatsApp-এ পাঠান</button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="dg-btn big ord" disabled={loading} onClick={downloadAndOpen}><CartI />{file ? "ছবি ডাউনলোড + WhatsApp-এ পাঠান" : "WhatsApp-এ অর্ডার পাঠান"}</button>
+              <p className="od-n">{file ? "এই ডিভাইস/ব্রাউজার সরাসরি ছবি শেয়ার করতে পারে না। তাই ছবিটি ডাউনলোড হবে এবং WhatsApp মেসেজ খুলবে; চ্যাটে ছবিটি Attach করে পাঠান।" : hasImg ? "ছবি সরাসরি আনা যায়নি; মেসেজে প্রিভিউ লিংক যাবে।" : "এই ডিজাইনের কোনো ছবি নেই; শুধু তথ্য যাবে।"}</p>
+            </>
+          )}
+          {file && <button type="button" className="dg-btn alt" onClick={() => downloadFile(file)}>শুধু ছবি ডাউনলোড করুন</button>}
+          {note && <p className="od-n ok" role="status">{note}</p>}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -205,8 +339,8 @@ function Thumb({ src, pdf }: { src?: string | null; pdf?: boolean }) {
   );
 }
 
-function Viewer({ items, idx, setIdx, selectedId, onSelect, onClose, isReview }: {
-  items: Demo[]; idx: number; setIdx: (i: number) => void; selectedId?: string; onSelect: (d: Demo) => void; onClose: () => void; isReview: boolean;
+function Viewer({ items, idx, setIdx, selectedId, selectedTitle, onSelect, onOrder, onClose, isReview }: {
+  items: Demo[]; idx: number; setIdx: (i: number) => void; selectedId?: string; selectedTitle?: string; onSelect: (d: Demo) => void; onOrder: () => void; onClose: () => void; isReview: boolean;
 }) {
   const d = items[idx];
   const hasImg = !!(d.image_url || d.thumb_url);
@@ -287,9 +421,14 @@ function Viewer({ items, idx, setIdx, selectedId, onSelect, onClose, isReview }:
 
       {(d.description) && <p className="dv-desc">{d.description}</p>}
       <div className="dv-foot">
-        <button type="button" className={"dg-btn big" + (selectedId === d.id ? " done" : "")} onClick={() => onSelect(d)}>
-          {selectedId === d.id ? "✓ নির্বাচিত — এই ডিজাইনটি পছন্দ হয়েছে" : "এই ডিজাইনটি পছন্দ হয়েছে"}
-        </button>
+        {selectedId && selectedId !== d.id && <p className="dv-note">Selected: <b>{selectedTitle}</b> — অর্ডার ওই ডিজাইনেই যাবে।</p>}
+        {!selectedId && <p className="dv-note">অর্ডার করতে আগে এই ডিজাইনটি Select করুন।</p>}
+        <div className="dv-btns">
+          <button type="button" aria-pressed={selectedId === d.id} className={"dg-btn big" + (selectedId === d.id ? " done" : "")} onClick={() => onSelect(d)}>
+            {selectedId === d.id ? "✓ Selected (বাতিল করতে চাপুন)" : "Select করুন"}
+          </button>
+          <button type="button" className="dg-btn big ord" disabled={!selectedId} onClick={onOrder}><CartI />Order Now</button>
+        </div>
       </div>
     </div>
   );
@@ -325,7 +464,10 @@ const CSS = `
 .dg-hint{margin:0 0 12px;background:#F8EEF4;border-radius:10px;padding:9px 12px;font-size:14px;color:#5B4A55}
 .dg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 @media (max-width:380px){.dg-grid{grid-template-columns:repeat(2,1fr);gap:8px}}
-.dg-th{position:relative;display:flex;flex-direction:column;gap:6px;padding:6px;border:2px solid #EBDDE6;border-radius:14px;background:#fff;font:inherit;cursor:pointer;text-align:left;color:#2A1E27}
+.dg-th{position:relative;display:flex;flex-direction:column;gap:6px;padding:6px;border:2px solid #EBDDE6;border-radius:14px;background:#fff;color:#2A1E27}
+.dg-open{display:flex;flex-direction:column;gap:6px;border:0;background:transparent;padding:0;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.dg-sel{min-height:40px;border-radius:10px;border:1.5px solid #B0006D;background:#fff;color:#B0006D;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.dg-sel.on{background:#14703A;border-color:#14703A;color:#fff}
 .dg-th:hover{border-color:#B0006D}
 .dg-th.on{border-color:#B0006D;box-shadow:0 0 0 3px #F6D3E7}
 .dg-imgw,.dg-ph{display:block;position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:#F6F1F5}
@@ -360,5 +502,22 @@ const CSS = `
 .dv-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:56px;border:0;border-radius:12px;background:rgba(0,0,0,.5);color:#fff;font-size:32px;line-height:1;cursor:pointer;z-index:2}
 .dv-nav.l{left:6px}.dv-nav.r{right:6px}
 .dv-desc{margin:0;padding:8px 16px 0;font-size:14px;color:#E6CFDC;max-height:64px;overflow:auto}
-.dv-foot{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.dv-foot{padding:8px 12px calc(12px + env(safe-area-inset-bottom))}
+.dv-note{margin:0 0 8px;font-size:13.5px;color:#E6CFDC;text-align:center}
+.dv-btns{display:flex;gap:8px}.dv-btns .dg-btn{flex:1;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font-size:15px}
+.dg-btn.ord{background:#B0006D}.dg-btn:disabled{opacity:.5;cursor:not-allowed}
+.dg-btn.alt{background:#fff;color:#B0006D;border:1.5px solid #B0006D;width:100%;margin-top:8px}
+.dg-foot .dg-btn.alt{width:auto;margin:0}
+.dg-spin.sm{width:16px;height:16px;border-width:3px;vertical-align:-3px}
+.od-ov{position:fixed;inset:0;z-index:10010;background:rgba(42,10,30,.7);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:700px){.od-ov{align-items:center;padding:20px}}
+.od-box{background:#fff;width:100%;max-width:520px;max-height:94vh;max-height:94dvh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}
+@media (min-width:700px){.od-box{border-radius:20px}}
+.od-body{overflow-y:auto;padding:14px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.od-sum{display:flex;gap:12px;background:#FBF3F8;border:1px solid #F0DCE8;border-radius:14px;padding:10px}
+.od-sum img{width:84px;height:112px;object-fit:cover;object-position:top;border-radius:8px;flex:0 0 auto;background:#fff}
+.od-sum p{margin:0 0 6px;display:flex;flex-direction:column;font-size:14px;color:#6B5863}.od-sum b{color:#2A1E27;font-size:15px;overflow-wrap:anywhere}.od-id{font-size:11.5px!important;font-family:monospace}
+.od-f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.od-f input{min-height:44px;border:1px solid #E0CCD8;border-radius:12px;padding:0 12px;font:inherit;font-size:16px}
+.od-n{margin:0;font-size:13.5px;color:#4A3A44;line-height:1.55}.od-n.ok{color:#14703A;font-weight:600}
 `;
