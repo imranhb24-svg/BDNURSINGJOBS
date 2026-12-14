@@ -24,12 +24,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const tiles = [
-  { icon: "job", href: "/jobs", t: "চাকরি", d: "সকল চাকরির বিজ্ঞপ্তি" },
-  { icon: "cv", href: "/cv-service", t: "CV তৈরি ও ক্যারিয়ার সার্ভিস", d: "প্রফেশনাল CV তৈরি করুন" },
-  { icon: "news", href: "/news", t: "নিউজ", d: "নতুন খবর ও আপডেট" },
-  { icon: "res", href: "/results", t: "রেজাল্ট", d: "পরীক্ষার ফলাফল দেখুন" },
-  { icon: "mcq", href: "/mcq", t: "MCQ পরীক্ষা", d: "অনলাইন প্রস্তুতি নিন" },
-  { icon: "course", href: "/courses", t: "অনলাইন কোর্স", d: "দক্ষতা বাড়ান" },
+  { icon: "course", href: "/courses", t: "শিক্ষা", d: "নার্সিং শিক্ষা ও প্রশিক্ষণ" },
+  { icon: "job", href: "/jobs", t: "চাকরি", d: "সরকারি ও বেসরকারি নিয়োগ" },
+  { icon: "cv", href: "/cv-service", t: "ক্যারিয়ার", d: "CV তৈরি ও ক্যারিয়ার গাইড" },
+  { icon: "news", href: "/news", t: "সংবাদ", d: "নার্সিং ও স্বাস্থ্য খাতের খবর" },
+  { icon: "mcq", href: "/mcq", t: "পরীক্ষার প্রস্তুতি", d: "MCQ, কুইজ ও মডেল টেস্ট" },
+  { icon: "res", href: "/results", t: "ফলাফল", d: "ভর্তি ও নিয়োগ পরীক্ষার ফলাফল" },
 ];
 
 const services = [

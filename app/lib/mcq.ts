@@ -41,7 +41,18 @@ export const fmtDT = (d?: string | null) => {
   return isNaN(x.getTime()) ? "—" : x.toLocaleString("bn-BD", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 };
 
-export const TYPE_LABEL: Record<string, string> = { subject: "বিষয়ভিত্তিক", topic: "টপিক প্র্যাকটিস", model: "ফুল মডেল টেস্ট" };
+// পরীক্ষার প্রস্তুতি (Exam Preparation) বিভাগের সাত ধরনের কনটেন্ট + আগের টপিক প্র্যাকটিস (পুরনো ডাটার জন্য)।
+export const TYPE_LABEL: Record<string, string> = {
+  nursing_mcq: "নার্সিং MCQ",
+  medical_mcq: "মেডিকেল ও হেলথ MCQ",
+  govt_job: "সরকারি চাকরির প্রস্তুতি",
+  previous_year: "আগের বছরের প্রশ্ন",
+  model: "মডেল টেস্ট",
+  subject: "বিষয়ভিত্তিক কুইজ",
+  nursing_admission: "নার্সিং ভর্তি প্রস্তুতি",
+  topic: "টপিক প্র্যাকটিস",
+};
+export const MAIN_TYPES = ["nursing_mcq", "medical_mcq", "govt_job", "previous_year", "model", "subject", "nursing_admission"];
 
 export const fmtDur = (sec?: number | null) => {
   if (sec === null || sec === undefined) return "—";

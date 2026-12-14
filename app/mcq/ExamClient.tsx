@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { rpc, errText, bn, fmtDT, fmtDur, TYPE_LABEL } from "../lib/mcq";
+import { rpc, errText, bn, fmtDT, fmtDur, TYPE_LABEL, MAIN_TYPES } from "../lib/mcq";
 import ShareBar from "../components/ShareBar";
 import { LOGO } from "../components/logoData";
 
@@ -125,7 +125,7 @@ const CSS = `
 `;
 
 const KEYS = ["A", "B", "C", "D"] as const;
-const TYPE_RESULT: Record<string, string> = { subject: "বিষয়ভিত্তিক ফলাফল", topic: "টপিকভিত্তিক ফলাফল", model: "মডেল টেস্ট ফলাফল" };
+const TYPE_RESULT: Record<string, string> = { subject: "বিষয়ভিত্তিক ফলাফল", topic: "টপিকভিত্তিক ফলাফল", model: "মডেল টেস্ট ফলাফল", nursing_mcq: "নার্সিং MCQ ফলাফল", medical_mcq: "মেডিকেল ও হেলথ MCQ ফলাফল", govt_job: "সরকারি চাকরির প্রস্তুতি ফলাফল", previous_year: "আগের বছরের প্রশ্নের ফলাফল", nursing_admission: "নার্সিং ভর্তি প্রস্তুতি ফলাফল" };
 const H2C = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
 async function loadH2C(): Promise<any> {
   const w = window as any;
@@ -416,17 +416,16 @@ export default function ExamClient() {
 
   if (view === "list") {
     const shown = exams.filter((e) => filter === "all" || e.exam_type === filter);
-    const types = ["all", "subject", "topic", "model"].filter((t) => t === "all" || exams.some((e) => e.exam_type === t));
+    // সাতটি মূল ধরন সবসময় দেখানো হয়; পুরনো "topic" শুধু থাকলে দেখানো হয়
+    const types = ["all", ...MAIN_TYPES, ...(exams.some((e) => e.exam_type === "topic") ? ["topic"] : [])];
     return wrap(
       <>
         {err && <div className="mq-err">{err} <button className="mq-btn o sm" style={{ marginLeft: 8 }} onClick={loadList}>আবার চেষ্টা</button></div>}
-        {types.length > 2 && (
-          <div className="mq-chips" role="tablist">
-            {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => setFilter(t)}>{t === "all" ? "সব পরীক্ষা" : TYPE_LABEL[t]}</button>)}
-          </div>
-        )}
+        <div className="mq-chips" role="tablist">
+          {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => setFilter(t)}>{t === "all" ? "সব পরীক্ষা" : TYPE_LABEL[t]}</button>)}
+        </div>
         {exams.length === 0 && !err && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এখন কোনো পরীক্ষা চালু নেই। শীঘ্রই নতুন পরীক্ষা আসছে।</div>}
-        {exams.length > 0 && shown.length === 0 && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এই ধরনের কোনো পরীক্ষা এখন নেই।</div>}
+        {exams.length > 0 && shown.length === 0 && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এই বিভাগে এখনো কোনো পরীক্ষা যোগ হয়নি। শীঘ্রই আসছে।</div>}
         <div className="cgrid">
           {shown.map((e) => {
             const upcoming = e.starts_at && new Date(e.starts_at).getTime() > Date.now();
