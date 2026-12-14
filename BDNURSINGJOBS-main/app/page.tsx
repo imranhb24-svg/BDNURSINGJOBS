@@ -8,7 +8,6 @@ import Ico from "./components/xicons";
 import OrgLogo from "./components/OrgLogo";
 import NewsImage from "./components/NewsImage";
 import { HeroSearch } from "./components/SearchUI";
-import { HERO_ART, HERO_W, HERO_H, HERO_ART_M } from "./components/heroArt";
 import { getSettings } from "./lib/settings";
 import { sbGet, sbCount, fmtDate, type Row } from "./lib/supabase";
 import type { Job } from "./jobs/data";
@@ -36,7 +35,7 @@ const tiles = [
 const services = [
   "চাকরির বিজ্ঞপ্তি ও আবেদন সহায়তা",
   "প্রফেশনাল CV ও কভার লেটার",
-  "MCQ প্রস্তুতি (শীঘ্রই আসছে)",
+  "MCQ প্রস্তুতি",
   "নার্সিং ক্যারিয়ার গাইডলাইন",
 ];
 
@@ -77,8 +76,8 @@ export default async function HomePage() {
     <SiteShell ad={false}>
       <section className="xhero">
         <picture>
-          <source media="(max-width: 860px)" srcSet={HERO_ART_M} />
-          <img className="xheroimg" src={HERO_ART} width={HERO_W} height={HERO_H} alt="" />
+          <source media="(max-width: 860px)" srcSet="/hero-cover-m.jpg" />
+          <img className="xheroimg" src="/hero-cover.jpg" width={2048} height={768} alt="" fetchPriority="high" />
         </picture>
         <div className="wrap xhgrid">
           <div>
