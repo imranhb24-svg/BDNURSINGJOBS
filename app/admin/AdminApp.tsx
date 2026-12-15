@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { sbUrl, sbKey } from "../lib/supabase";
 
 type Field = { k: string; l: string; t?: "date" | "area" | "select" | "image"; req?: boolean; opts?: string[]; hint?: string };
-const TABLES: Record<string, { label: string; one: string; fields: Field[] }> = {
+const TABLES: Record<string, { label: string; one: string; fields: Field[]; featured?: boolean }> = {
   jobs: {
     label: "চাকরি", one: "চাকরি",
     fields: [
@@ -18,7 +18,7 @@ const TABLES: Record<string, { label: string; one: string; fields: Field[] }> = 
       { k: "description", l: "বিবরণ (অন্যান্য শর্ত)", t: "area" },
       { k: "how_to_apply", l: "আবেদন প্রক্রিয়া", t: "area" },
       { k: "apply_url", l: "আবেদনের লিংক", hint: "https:// দিয়ে শুরু" },
-      { k: "logo_url", l: "প্রতিষ্ঠানের লোগোর লিংক", hint: "https:// দিয়ে শুরু (ঐচ্ছিক)" },
+      { k: "logo_url", l: "প্রতিষ্ঠানের লোগো (ঐচ্ছিক)", t: "image", hint: "লিংক দিন অথবা ফোন/কম্পিউটার থেকে আপলোড করুন" },
       { k: "seo_title", l: "SEO টাইটেল (ঐচ্ছিক)", hint: "ফাঁকা রাখলে শিরোনামই ব্যবহার হবে। ৬০ অক্ষরের মধ্যে ভালো" },
       { k: "seo_description", l: "SEO ডিসক্রিপশন (ঐচ্ছিক)", t: "area", hint: "গুগল ও ফেসবুক/হোয়াটসঅ্যাপ প্রিভিউয়ের লেখা। ১৬০ অক্ষরের মধ্যে ভালো" },
       { k: "canonical_url", l: "ক্যানোনিক্যাল URL (ঐচ্ছিক)", hint: "ফাঁকা রাখলে স্বয়ংক্রিয় লিংক ব্যবহার হবে" },
@@ -64,6 +64,19 @@ const TABLES: Record<string, { label: string; one: string; fields: Field[] }> = 
       { k: "share_image_url", l: "শেয়ার ছবি (ঐচ্ছিক)", t: "image", hint: "ফেসবুক/হোয়াটসঅ্যাপ/মেসেঞ্জার/টেলিগ্রামে দেখানোর ছবি (১২০০×৬৩০ ভালো)" },
     ],
   },
+  courses: {
+    label: "কোর্স ও স্টাডি", one: "কোর্স/স্টাডি ম্যাটেরিয়াল", featured: true,
+    fields: [
+      { k: "title", l: "শিরোনাম", req: true },
+      { k: "category", l: "ধরন", t: "select", opts: ["কোর্স", "স্টাডি নোট", "লার্নিং ম্যাটেরিয়াল"] },
+      { k: "summary", l: "সংক্ষেপ", t: "area" },
+      { k: "body", l: "পুরো বিবরণ", t: "area" },
+      { k: "image_url", l: "কভার ছবি (ঐচ্ছিক)", t: "image", hint: "ছবির লিংক দিন অথবা ফোন/কম্পিউটার থেকে আপলোড করুন" },
+      { k: "link", l: "বাইরের লিংক (ঐচ্ছিক)", hint: "https:// দিয়ে শুরু" },
+      { k: "seo_title", l: "SEO টাইটেল (ঐচ্ছিক)", hint: "ফাঁকা রাখলে শিরোনামই ব্যবহার হবে। ৬০ অক্ষরের মধ্যে ভালো" },
+      { k: "seo_description", l: "SEO ডিসক্রিপশন (ঐচ্ছিক)", t: "area", hint: "১৬০ অক্ষরের মধ্যে ভালো" },
+    ],
+  },
 };
 
 type R = { id: number; title: string; is_published: boolean; created_at: string; [k: string]: any };
@@ -97,7 +110,7 @@ body{margin:0}
 .tb{display:flex;gap:8px}
 .tbtn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #7A2D5B;background:transparent;color:#fff;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center}
 .ctn{max-width:1000px;margin:0 auto;padding:20px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 .st{background:#fff;border:2px solid transparent;border-radius:16px;padding:16px;text-align:left;font:inherit;cursor:pointer;box-shadow:0 2px 10px rgba(61,10,42,.06)}
 .st.on{border-color:#B0006D}
 .st .n{font-size:30px;font-weight:700;color:#B0006D;line-height:1.1}
@@ -169,7 +182,7 @@ export default function AdminApp() {
     if (!token) return;
     try {
       setRows(await api(`${tab}?select=*&order=created_at.desc`, token));
-    } catch { logout("আবার লগইন করুন।"); }
+    } catch (e: any) { if (/JWT|401|403|expired/i.test(String(e?.message))) logout("আবার লগইন করুন।"); else { setRows([]); say("তালিকা লোড হয়নি। এই ধরনের জন্য Supabase-এ প্রয়োজনীয় SQL (courses.sql) চালানো হয়েছে কি?", true); } }
   }
   useEffect(() => { if (token) loadCounts(); }, [token]);
   useEffect(() => { setOpen(false); setEditId(null); setForm({}); setQ(""); load(); }, [token, tab]);
@@ -244,7 +257,13 @@ export default function AdminApp() {
   async function toggle(r: R) {
     try {
       await api(`${tab}?id=eq.${r.id}`, token, { method: "PATCH", body: JSON.stringify({ is_published: !r.is_published }), headers: { Prefer: "return=minimal" } });
-      say(r.is_published ? "লুকানো হয়েছে।" : "প্রকাশ হয়েছে।"); await load(); loadCounts();
+      say(r.is_published ? "ড্রাফটে নেওয়া হয়েছে।" : "প্রকাশ হয়েছে।"); await load(); loadCounts();
+    } catch { say("বদলানো যায়নি।", true); }
+  }
+  async function feat(r: R) {
+    try {
+      await api(`${tab}?id=eq.${r.id}`, token, { method: "PATCH", body: JSON.stringify({ is_featured: !r.is_featured }), headers: { Prefer: "return=minimal" } });
+      say(r.is_featured ? "Featured বাদ দেওয়া হয়েছে।" : "Featured করা হয়েছে।"); await load();
     } catch { say("বদলানো যায়নি।", true); }
   }
   async function del(r: R) {
@@ -333,7 +352,7 @@ export default function AdminApp() {
                     <>
                       <input className="inp" type="text" placeholder="https://..." value={form[f.k] || ""} onChange={(e) => setForm({ ...form, [f.k]: e.target.value })} />
                       <input className="inp" style={{ paddingTop: 9 }} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => { uploadImg(e.target.files?.[0], f.k); e.target.value = ""; }} />
-                      {form[f.k] && <img src={form[f.k]} alt="প্রিভিউ" style={{ width: "100%", maxWidth: 360, aspectRatio: "16 / 9", objectFit: "cover", borderRadius: 12, border: "1px solid #E0CCD8" }} />}
+                      {form[f.k] && <img src={form[f.k]} alt="প্রিভিউ" style={{ width: "100%", maxWidth: 360, aspectRatio: "16 / 9", objectFit: "cover", borderRadius: 12, border: "1px solid #E0CCD8" }} />}{form[f.k] && <button type="button" className="gb" style={{ color: "#B3261E", width: "fit-content" }} onClick={() => setForm({ ...form, [f.k]: "" })}>ছবি মুছুন</button>}
                     </>
                   ) : (
                     <input className="inp" type={f.t === "date" ? "date" : "text"} value={form[f.k] || ""} onChange={(e) => setForm({ ...form, [f.k]: e.target.value })} />
@@ -353,12 +372,12 @@ export default function AdminApp() {
           <div key={r.id} className="it">
             <div className="m">
               <div className="t">{r.title}</div>
-              <div className="d"><span className={r.is_published ? "bd on" : "bd off"}>{r.is_published ? "প্রকাশিত" : "লুকানো"}</span>{meta(r)}</div>
+              <div className="d"><span className={r.is_published ? "bd on" : "bd off"}>{r.is_published ? "প্রকাশিত" : "ড্রাফট"}</span>{r.is_featured && <span className="bd on">★ Featured</span>}{meta(r)}</div>
             </div>
             <div className="acts">
               <button className="gb" onClick={() => startEdit(r)}>সম্পাদনা</button>
               <a className="gb" href={`/${tab}/${r.id}`} target="_blank" rel="noopener noreferrer">দেখুন</a>
-              <button className="gb" onClick={() => toggle(r)}>{r.is_published ? "লুকান" : "প্রকাশ"}</button>
+              <button className="gb" onClick={() => toggle(r)}>{r.is_published ? "ড্রাফটে নিন" : "প্রকাশ করুন"}</button>{cfg.featured && <button className="gb" onClick={() => feat(r)}>{r.is_featured ? "Featured বাদ" : "☆ Featured"}</button>}
               <button className="gb" style={{ color: "#B3261E" }} onClick={() => del(r)}>মুছুন</button>
             </div>
           </div>

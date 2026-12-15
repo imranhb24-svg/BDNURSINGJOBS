@@ -32,6 +32,11 @@ const GROUPS: { key: string; title: string; note?: string; fields: FieldDef[] }[
     { k: "logo", l: "ওয়েবসাইট লোগো", img: true, hint: "লিংক দিন অথবা আপলোড করুন (বর্গাকার ছবি ভালো)" },
     { k: "image", l: "ডিফল্ট সোশ্যাল শেয়ার ছবি", img: true, hint: "১২০০×৬৩০ ছবি ভালো। https:// লিংক অথবা আপলোড" },
   ] },
+  { key: "pageimg", title: "পেজের হিরো ছবি (বাস্তব ছবি)", note: "প্রতিটি পেজের ব্যানারের ডান পাশে দেখানোর ছবি। শুধু বস্তুর ছবি (বই, নথি, হাসপাতাল ভবন, যন্ত্রপাতি) ব্যবহার করুন; আপলোডের আগে নিশ্চিত করুন ছবিটি বাণিজ্যিক ব্যবহারের জন্য লাইসেন্সপ্রাপ্ত (যেমন Unsplash/Pexels/Pixabay)। ফাঁকা রাখলে শুধু ব্র্যান্ড রঙের ব্যানার দেখাবে।", fields: [
+    { k: "career", l: "ক্যারিয়ার", img: true }, { k: "cv", l: "CV সার্ভিস", img: true }, { k: "jobs", l: "চাকরির ডিটেইল/তালিকা পেজ", img: true },
+    { k: "result", l: "রেজাল্ট", img: true }, { k: "exam", l: "পরীক্ষার প্রস্তুতি", img: true }, { k: "course", l: "কোর্স ও স্টাডি ম্যাটেরিয়াল", img: true },
+    { k: "news", l: "নিউজ", img: true }, { k: "article", l: "আর্টিকেল", img: true }, { k: "info", l: "অন্যান্য পেজ (About, Contact, Policy)", img: true },
+  ] },
   { key: "cv", title: "CV সেবা", fields: [{ k: "price", l: "CV-র দাম (টাকা)", hint: "ফাঁকা রাখলে হোমপেজে দাম দেখাবে না। যেমন: ১০০" }] },
 ];
 const EMPTY: Record<string, Record<string, string>> = {
@@ -42,6 +47,7 @@ const EMPTY: Record<string, Record<string, string>> = {
   footer: { about: "", copyright: "" },
   seo: { site_name: "", title_suffix: "", tagline: "", description: "", image: "", logo: "" },
   cv: { price: "" },
+  pageimg: { career: "", cv: "", jobs: "", result: "", exam: "", course: "", news: "", article: "", info: "" },
 };
 
 async function api(path: string, token: string, init: RequestInit = {}) {
@@ -181,7 +187,7 @@ export default function SiteAdmin() {
               <label key={f.k} className="f"><span>{f.l}</span>
                 {f.select ? <select className="inp" value={vals[g.key][f.k] || f.select[0][0]} onChange={(e) => setVals({ ...vals, [g.key]: { ...vals[g.key], [f.k]: e.target.value } })}>{f.select.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
                   : f.area ? <textarea className="inp" value={vals[g.key][f.k] || ""} onChange={(e) => setVals({ ...vals, [g.key]: { ...vals[g.key], [f.k]: e.target.value } })} />
-                  : f.img ? <><input className="inp" placeholder="https://..." value={vals[g.key][f.k] || ""} onChange={(e) => setVals({ ...vals, [g.key]: { ...vals[g.key], [f.k]: e.target.value } })} /><input className="inp" style={{ paddingTop: 9 }} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy === "up"} onChange={(e) => { uploadImg(e.target.files?.[0], g.key, f.k); e.target.value = ""; }} />{vals[g.key][f.k] && <img src={vals[g.key][f.k]} alt="প্রিভিউ" style={{ width: "100%", maxWidth: 320, borderRadius: 10, border: "1px solid #E0CCD8" }} />}</>
+                  : f.img ? <><input className="inp" placeholder="https://..." value={vals[g.key][f.k] || ""} onChange={(e) => setVals({ ...vals, [g.key]: { ...vals[g.key], [f.k]: e.target.value } })} /><input className="inp" style={{ paddingTop: 9 }} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy === "up"} onChange={(e) => { uploadImg(e.target.files?.[0], g.key, f.k); e.target.value = ""; }} />{vals[g.key][f.k] && <><img src={vals[g.key][f.k]} alt="প্রিভিউ" style={{ width: "100%", maxWidth: 320, borderRadius: 10, border: "1px solid #E0CCD8" }} /><button type="button" className="gb" style={{ color: "#B3261E", width: "fit-content" }} onClick={() => setVals({ ...vals, [g.key]: { ...vals[g.key], [f.k]: "" } })}>ছবি মুছুন</button></>}</>
                 : <input className="inp" value={vals[g.key][f.k] || ""} onChange={(e) => setVals({ ...vals, [g.key]: { ...vals[g.key], [f.k]: e.target.value } })} />}
                 {f.hint && <small>{f.hint}</small>}</label>
             ))}

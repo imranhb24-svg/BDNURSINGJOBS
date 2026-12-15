@@ -158,8 +158,8 @@ a{color:inherit;text-decoration:none}
 .pagehead{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(115deg,#45002A,#8E0058 62%,#B0006D);color:#fff;padding:22px 0 56px}
 .pagehead::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 54%,rgba(255,255,255,.09) 54%,rgba(255,255,255,.03) 78%,transparent 78%)}
 .pagehead .wrap{position:relative;z-index:1}
-.ph-art{position:absolute;right:clamp(4px,3vw,60px);bottom:36px;width:clamp(140px,38vw,300px);z-index:0;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(40,0,24,.3))}
-.ph-art svg{display:block;width:100%;height:auto}
+.ph-photo{position:absolute;top:0;right:0;bottom:0;width:58%;z-index:0;pointer-events:none;-webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.4) 22%,#000 55%);mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.4) 22%,#000 55%)}
+.ph-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .ph-txt{max-width:62%}
 .pagehead h1{margin:0;font-size:clamp(26px,6.2vw,46px);line-height:1.25}
 .ph-intro{margin:10px 0 0;color:#F8DCEB;font-size:clamp(15px,3.8vw,19px);line-height:1.55;max-width:640px}

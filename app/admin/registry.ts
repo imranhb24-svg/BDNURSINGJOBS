@@ -16,6 +16,8 @@ export const ITEMS: AdminItem[] = [
   { id: "results", group: "content", title: "রেজাল্ট ম্যানেজমেন্ট", desc: "রিক্রুটমেন্ট/পরীক্ষার রেজাল্ট বিজ্ঞপ্তি যোগ ও সম্পাদনা।", href: "/admin/content#results", kw: "result results রেজাল্ট ফলাফল নোটিশ" },
   { id: "news", group: "content", title: "নিউজ ম্যানেজমেন্ট", desc: "নিউজ পোস্ট, ফিচার্ড ছবি ও সূত্রের লিংক।", href: "/admin/content#news", kw: "news নিউজ খবর post পোস্ট image ছবি" },
   { id: "articles", group: "content", title: "আর্টিকেল ম্যানেজমেন্ট", desc: "আর্টিকেল লেখা, সম্পাদনা ও পাবলিশ।", href: "/admin/content#articles", kw: "article articles আর্টিকেল blog লেখা" },
+  { id: "courses", group: "content", title: "কোর্স ও স্টাডি ম্যাটেরিয়াল", desc: "কোর্স, স্টাডি নোট ও লার্নিং ম্যাটেরিয়াল যোগ, ছবি আপলোড, ড্রাফট/পাবলিশ, Featured ও মুছা।", href: "/admin/content#courses", kw: "course courses কোর্স study note স্টাডি নোট learning material লার্নিং" },
+  { id: "pageimg", group: "site", title: "পেজের হিরো ছবি", desc: "ক্যারিয়ার, রেজাল্ট, চাকরি, পরীক্ষার প্রস্তুতি, কোর্স, নিউজ ইত্যাদি পেজের ব্যানারের ছবি আপলোড/বদল/মুছা।", href: "/admin/site#pageimg", kw: "hero image banner ছবি ব্যানার page পেজ photo" },
   { id: "exams", group: "mcq", title: "পরীক্ষা (Exams)", desc: "MCQ পরীক্ষা তৈরি, প্রকাশ ও পরিচালনা।", href: "/admin/mcq#exams", kw: "mcq exam exams পরীক্ষা quiz কুইজ model test" },
   { id: "questions", group: "mcq", title: "প্রশ্ন", desc: "পরীক্ষার প্রশ্ন যোগ ও সম্পাদনা।", href: "/admin/mcq#questions", kw: "mcq question questions প্রশ্ন add import" },
   { id: "bank", group: "mcq", title: "প্রশ্নব্যাংক", desc: "প্রশ্নব্যাংকে প্রশ্ন সংরক্ষণ ও বিষয়/ক্যাটাগরি অনুযায়ী ব্যবস্থাপনা।", href: "/admin/mcq#bank", kw: "mcq question bank প্রশ্নব্যাংক category ক্যাটাগরি বিষয় subject" },
