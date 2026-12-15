@@ -16,7 +16,7 @@ export const jpCss = `
 .jp-hero h1{margin:0 0 10px;font-size:clamp(26px,7vw,58px);line-height:1.18;font-weight:700;max-width:56%}
 .jp-sub{display:inline-block;position:relative;margin:0;font-size:clamp(13px,3.5vw,22px);line-height:1.5;max-width:60%;padding-bottom:10px}
 .jp-sub::after{content:"";position:absolute;left:6%;right:28%;bottom:0;height:3px;border-radius:3px;background:#FFD23F;transform:rotate(-1.4deg)}
-.jp-panel{position:relative;z-index:2;background:#fff;border:1px solid #F0DCE8;border-radius:22px;box-shadow:0 12px 36px rgba(61,10,42,.16);padding:34px 14px 16px;margin-top:-76px}
+.jp-panel{position:relative;z-index:2;background:#fff;border:1px solid #F0DCE8;border-radius:22px;box-shadow:0 12px 36px rgba(61,10,42,.16);padding:34px 14px 16px;margin-top:-28px}
 .jp-tab{position:absolute;top:-24px;left:12px;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(90deg,#B0006D,#8A0053);color:#fff;font-weight:700;font-size:clamp(17px,4.6vw,22px);padding:10px 22px;border-radius:18px 18px 4px 4px;box-shadow:0 6px 16px rgba(138,0,83,.28)}
 .jp-form{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"q b" "d d";gap:12px;margin-top:6px}
 .jp-q{grid-area:q;position:relative;display:flex;align-items:center}

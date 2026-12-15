@@ -20,7 +20,7 @@ export default async function PageHead({ title, crumb, intro, kind }: { title: s
   const k: HeadKind = kind ?? BY_CRUMB[crumb] ?? "info";
   const photo = await heroPhoto(k);
   return (
-    <section className="pagehead">
+    <section className={photo ? "pagehead hp" : "pagehead"}>
       {photo && <div className="ph-photo"><img src={photo} alt="" loading="eager" decoding="async" /></div>}
       <div className="wrap">
         <div className="ph-txt">

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import SiteShell from "../components/SiteShell";
+import PageHead from "../components/PageHead";
 import JobsList, { type JobRow } from "./JobsList";
 import JobDetailView from "./JobDetailView";
 import { itemMeta } from "../lib/seo";
@@ -50,16 +51,7 @@ export default async function JobsPage({ searchParams }: { searchParams?: Promis
     <SiteShell>
       <style>{jpCss}</style>
       <div className="jp">
-        <section className="jp-hero">
-          <picture>
-            <source media="(max-width: 860px)" srcSet="/hero-cover-m.jpg" />
-            <img className="jp-heroimg" src="/hero-cover.jpg" width={2048} height={768} alt="" fetchPriority="high" />
-          </picture>
-          <div className="wrap">
-            <h1>নার্সিং চাকরির নিয়োগ বিজ্ঞপ্তি</h1>
-            <p className="jp-sub">আপনার স্বপ্নের চাকরি খুঁজুন এখনই!</p>
-          </div>
-        </section>
+        <PageHead title="নিয়োগ বিজ্ঞপ্তি" crumb="চাকরি" intro="আপনার স্বপ্নের নার্সিং চাকরি খুঁজুন এখনই!" kind="jobs" />
         <section className="wrap">
           <JobsList
             jobs={rows}
