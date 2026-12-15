@@ -39,7 +39,7 @@ export default function AiCvReviewer() {
   return (
     <div className="panel" style={{ padding: 24 }}>
       <h2 style={{ margin: "0 0 8px", fontSize: 24 }}>তাৎক্ষণিক AI CV রিভিউ (ফ্রি/দ্রুত যাচাই)</h2>
-      <p style={{ margin: "0 0 20px", color: "#6B5863", lineHeight: 1.6 }}>
+      <p style={{ margin: "0 0 20px", color: "#6B5863", lineHeight: 1.5 }}>
         নিচে আপনার CV-এর লেখা পেস্ট করুন—AI আপনার CV বিশ্লেষণ করে শক্তি, ঘাটতি ও উন্নতির পরামর্শ দেবে। আরও নিখুঁতভাবে তৈরি বা কাস্টমাইজ করতে চাইলে উপরের সার্ভিস থেকে অর্ডার করতে পারেন।
       </p>
 
@@ -122,7 +122,7 @@ export default function AiCvReviewer() {
           }}
         >
           <h3 style={{ margin: "0 0 10px", fontSize: 18 }}>AI রিভিউ ফলাফল:</h3>
-          <div style={{ whiteSpace: "pre-wrap", lineHeight: 1.7, fontSize: 15 }}>
+          <div style={{ whiteSpace: "pre-wrap", lineHeight: 1.5, fontSize: 15 }}>
             {review}
           </div>
         </div>

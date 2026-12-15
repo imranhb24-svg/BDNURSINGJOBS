@@ -461,7 +461,7 @@ export default function ExamClient() {
           <label className="mq-lab">মোবাইল নম্বর *<input className="mq-in" inputMode="tel" placeholder="01XXXXXXXXX" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} autoComplete="tel" /></label>
           <label className="mq-lab">ইমেইল (ঐচ্ছিক)<input className="mq-in" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" /></label>
         </div>
-        <p style={{ fontSize: 14, color: "#6B5863", lineHeight: 1.6 }}>আপনার তথ্য শুধু পরীক্ষার ফল ও মেধা তালিকার জন্য ব্যবহার হবে, প্রকাশ্যে দেখানো হবে না। শুরু করলেই সময় গণনা শুরু হবে। পাতা রিফ্রেশ করলেও সময় থামবে না এবং সময় শেষ হলে উত্তর নিজে থেকে জমা হবে।</p>
+        <p style={{ fontSize: 14, color: "#6B5863", lineHeight: 1.5 }}>আপনার তথ্য শুধু পরীক্ষার ফল ও মেধা তালিকার জন্য ব্যবহার হবে, প্রকাশ্যে দেখানো হবে না। শুরু করলেই সময় গণনা শুরু হবে। পাতা রিফ্রেশ করলেও সময় থামবে না এবং সময় শেষ হলে উত্তর নিজে থেকে জমা হবে।</p>
         {err && <div className="mq-err">{err}</div>}
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <button className="mq-btn" disabled={busy} onClick={start}>{busy ? "অপেক্ষা করুন..." : "পরীক্ষা শুরু করুন"}</button>
@@ -524,7 +524,7 @@ export default function ExamClient() {
               </div>
               {total - done > 0 && <div className="mq-warn">{bn(total - done)}টি প্রশ্নের উত্তর দেওয়া হয়নি।</div>}
               {mkN > 0 && <div className="mq-warn">{bn(mkN)}টি প্রশ্নে "পরে দেখব" চিহ্ন আছে।</div>}
-              <p style={{ margin: "0 0 12px", lineHeight: 1.6 }}>বাকি সময়: <b>{mmss(left)}</b>। জমা দেওয়ার পর আর বদলানো যাবে না।</p>
+              <p style={{ margin: "0 0 12px", lineHeight: 1.5 }}>বাকি সময়: <b>{mmss(left)}</b>। জমা দেওয়ার পর আর বদলানো যাবে না।</p>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                 <button className="mq-btn d" disabled={busy} onClick={submit}>{busy ? "জমা হচ্ছে..." : "হ্যাঁ, জমা দিন"}</button>
                 <button className="mq-btn o" disabled={busy} onClick={() => setConfirm(false)}>না, ফিরে যান</button>
@@ -665,7 +665,7 @@ export default function ExamClient() {
                     return <div key={k} className={isC ? "mq-opt ok" : isS ? "mq-opt no" : "mq-opt"} style={{ cursor: "default", minHeight: 0, padding: "6px 10px", marginBottom: 5, fontSize: 15 }}><span className="mq-key">{k}</span><span style={{ flex: 1 }}>{(x as any)[k.toLowerCase()]}</span>{isC && <b style={{ color: "#1B7F3B" }}>সঠিক</b>}{isS && !isC && <b style={{ color: "#B3261E" }}>আপনার উত্তর</b>}</div>;
                   })}
                   {!x.selected && <p style={{ margin: "2px 0 0", fontSize: 14, color: "#6B5863" }}>আপনি এই প্রশ্নের উত্তর দেননি।</p>}
-                  {x.explanation && <p style={{ margin: "4px 0 0", color: "#4B3A45", lineHeight: 1.7, background: "#FDF4F9", padding: "10px 12px", borderRadius: 10 }}>ব্যাখ্যা: {x.explanation}</p>}
+                  {x.explanation && <p style={{ margin: "4px 0 0", color: "#4B3A45", lineHeight: 1.5, background: "#FDF4F9", padding: "10px 12px", borderRadius: 10 }}>ব্যাখ্যা: {x.explanation}</p>}
                 </div>
               );
             })}

@@ -105,7 +105,7 @@ export default function JobsList({ jobs, total, page, pages, districts, q: q0, t
         {jobs.map((j, i) => (
           <div key={j.id}>
             <article className="jp-card">
-              <OrgLogo src={j.logo_url} org={j.org} size={68} />
+              <OrgLogo src={j.logo_url} org={j.org} size={52} />
               <div className="jp-body">
                 {j.isNew && <span className="jp-new">নতুন</span>}
                 <h2 className="jp-t"><Link href={`/jobs/${j.id}`}>{j.title}</Link></h2>

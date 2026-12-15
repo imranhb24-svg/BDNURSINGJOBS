@@ -36,7 +36,7 @@ html, body, button, input, select, textarea, table, pre, code, kbd, samp {
 body {
   margin: 0;
   font-family: "SolaimanLipi", sans-serif;
-  line-height: 1.6;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -47,7 +47,7 @@ body {
 /* হেডলাইন: বোল্ড, তবে যুক্তাক্ষর/কার না কাটে এমন লাইন-হাইট */
 h1, h2, h3, h4 {
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.3;
 }
 
 a {

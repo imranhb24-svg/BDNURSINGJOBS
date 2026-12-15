@@ -25,7 +25,7 @@ const items = [
 export default function Page() {
   return (
     <SiteShell>
-      <PageHead title="ক্যারিয়ার" crumb="ক্যারিয়ার" intro="CV তৈরি, আবেদন সহায়তা ও ক্যারিয়ার গাইডলাইন — সবকিছু এক জায়গায়!" kind="career" />
+      <PageHead title="ক্যারিয়ার" crumb="ক্যারিয়ার" intro="CV তৈরি, আবেদন সহায়তা ও ক্যারিয়ার গাইডলাইন।" kind="career" />
       <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
         <div className="xcr">
           {items.map((x) => (

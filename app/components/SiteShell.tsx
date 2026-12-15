@@ -43,7 +43,7 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
         <div className="wrap xfgrid">
           <div>
             <img src={LOGO_WHITE} width={LOGO_W} height={LOGO_H} alt="BDNursingJobs" style={{ height: 40, width: "auto", maxWidth: "100%" }} />
-            <p style={{ margin: "8px 0 0", color: "#F3D9E8", lineHeight: 1.6, fontSize: 15.5 }}>{st.footer.about}</p>
+            <p style={{ margin: "8px 0 0", color: "#F3D9E8", lineHeight: 1.5, fontSize: 15.5 }}>{st.footer.about}</p>
           </div>
           <div className="fl">
             <div className="fh">গুরুত্বপূর্ণ লিংক</div>

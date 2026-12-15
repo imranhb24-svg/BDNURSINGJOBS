@@ -478,7 +478,7 @@ const CSS = `
 .dg-tt{font-size:14px;font-weight:600;line-height:1.3;padding:0 2px 2px;overflow-wrap:anywhere}
 .dg-chk{position:absolute;top:10px;right:10px;background:#B0006D;color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
 .dg-state{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:40px 16px;min-height:200px}
-.dg-state p{margin:0;line-height:1.6}.dg-state .m{color:#6B5863;font-size:15px}
+.dg-state p{margin:0;line-height:1.5}.dg-state .m{color:#6B5863;font-size:15px}
 .dg-empty{font-size:44px}
 .dg-spin{width:36px;height:36px;border-radius:50%;border:4px solid #F0C4DD;border-top-color:#B0006D;animation:dgsp .8s linear infinite;display:inline-block}
 @keyframes dgsp{to{transform:rotate(360deg)}}

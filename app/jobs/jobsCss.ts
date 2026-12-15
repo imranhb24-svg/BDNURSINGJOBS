@@ -70,8 +70,34 @@ export const jpCss = `
 .jp-pg a.on{background:linear-gradient(90deg,#B0006D,#8A0053);color:#fff;border-color:#B0006D;font-weight:700}
 .jp-pg a.nx{color:#B0006D;font-weight:700;border-color:#E3B8D0;gap:4px}
 .jp-pg span.dis{opacity:.45}.jp-pg span.dot{border:0;background:transparent;min-width:24px;padding:0}
-.jp-empty{text-align:center;color:#6B5863;background:#fff;border:1px solid #EBDDE6;border-radius:18px;padding:36px 16px;line-height:1.7}
+.jp-empty{text-align:center;color:#6B5863;background:#fff;border:1px solid #EBDDE6;border-radius:18px;padding:28px 16px;line-height:1.5}
 .jp-empty .big{font-size:40px;display:block}
 .jp-empty a{color:#B0006D;font-weight:700}
 .jp-list{padding-bottom:40px}
+.jp-panel{padding:28px 12px 12px}
+.jp-tab{top:-20px;font-size:clamp(15px,4vw,18px);padding:7px 18px}
+.jp-form{gap:8px;margin-top:0}
+.jp-in,.jp-sel{min-height:46px;border-radius:13px;font-size:clamp(15px,3.8vw,17px)}
+.jp-types{margin-top:8px}
+.jp-pills{padding:2px}
+.jp-pill{min-height:34px;font-size:clamp(13px,3.4vw,15px)}
+@media (max-width:480px){.jp-types{gap:4px}}
+.jp-bar{margin:10px 0 8px;padding:6px 10px}
+.jp-sort select{min-height:34px}
+.jp-card{padding:clamp(10px,2.6vw,16px);margin-bottom:10px;gap:10px;border-radius:16px}
+.jp-body{gap:3px}
+.jp-t{font-size:clamp(17px,4.6vw,23px)}
+.jp-org{font-size:clamp(14px,3.6vw,16px)}
+.jp-foot{margin-top:2px}
+.jp-dates{gap:4px 12px}
+.jp-more{min-height:40px;padding:0 16px;font-size:clamp(14px,3.6vw,16px)}
+.jp-pg{margin:14px 0 6px}
+.jp-body{gap:2px}
+.jp-t{line-height:1.3;padding-right:40px}
+.jp-org{line-height:1.3}
+.jp-org svg{margin-top:2px}
+.jp-dates{line-height:1.3;gap:2px 12px}
+.jp-dates span{line-height:1.3}
+.jp-foot{margin-top:4px}
+.jp-panel{margin-top:-10px}
 `;

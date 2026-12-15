@@ -84,7 +84,7 @@ export default function Page() {
           ))}
         </div>
 
-        <p style={{ color: "#6B5863", lineHeight: 1.7 }}>
+        <p style={{ color: "#6B5863", lineHeight: 1.5 }}>
           আপনার ব্যক্তিগত তথ্য শুধু কাজের জন্য ব্যবহার করা হবে,
           অন্য কাউকে দেওয়া হবে না।
         </p>

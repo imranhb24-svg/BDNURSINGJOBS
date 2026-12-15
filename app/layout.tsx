@@ -19,7 +19,7 @@ export default async function RootLayout({
         <link rel="preload" href="/fonts/SolaimanLipi-Regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/SolaimanLipi-Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
-      <body style={{ fontFamily: "'SolaimanLipi', sans-serif", lineHeight: 1.6 }}>
+      <body style={{ fontFamily: "'SolaimanLipi', sans-serif", lineHeight: 1.45 }}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />
         {children}
       </body>
