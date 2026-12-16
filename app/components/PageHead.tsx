@@ -26,18 +26,18 @@ const NewsIc = () => (
   <svg className="ph-ic" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="15" height="16" rx="2" /><path d="M18 8h2a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2M6.5 8h8v4h-8zM6.5 15h8M6.5 17.5h5" /></svg>
 );
 
-export default async function PageHead({ title, crumb, intro, kind, light }: { title: string; crumb: string; intro?: string; kind?: HeadKind; light?: boolean }) {
+export default async function PageHead({ title, crumb, intro, kind, light, center }: { title: string; crumb: string; intro?: string; kind?: HeadKind; light?: boolean; center?: boolean }) {
   const k: HeadKind = kind ?? BY_CRUMB[crumb] ?? "info";
   const photo = await heroPhoto(k);
   return (
     <>
-      <section className={`pagehead${photo ? " hp" : ""}${light ? " light" : ""}`}>
+      <section className={`pagehead${photo ? " hp" : ""}${light ? " light" : ""}${center ? " center" : ""}`}>
         {photo && <div className="ph-photo"><img src={photo} alt="" loading="eager" decoding="async" /></div>}
         <div className="wrap">
           <div className="ph-row">
             {k === "news" && !light && <NewsIc />}
             <div className="ph-txt">
-              {!light && <nav className="crumb" aria-label="breadcrumb"><Link href="/">হোম</Link> <span aria-hidden="true">›</span> {crumb}</nav>}
+              {!light && !center && <nav className="crumb" aria-label="breadcrumb"><Link href="/">হোম</Link> <span aria-hidden="true">›</span> {crumb}</nav>}
               <h1>{title}</h1>
               {intro && <p className="ph-intro">{intro}</p>}
               <i className="ph-line" aria-hidden="true" />

@@ -39,27 +39,36 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
       )}
       {children}
       {ad && <div className="wrap" style={{ paddingTop: 0, paddingBottom: 0 }}><AdSlot position="footer_banner" /></div>}
-      <footer className="xfoot">
-        <div className="wrap xfgrid">
-          <div>
-            <img src={LOGO_WHITE} width={LOGO_W} height={LOGO_H} alt="BDNursingJobs" style={{ height: 40, width: "auto", maxWidth: "100%" }} />
-            <p style={{ margin: "8px 0 0", color: "#F3D9E8", lineHeight: 1.5, fontSize: 15.5 }}>{st.footer.about}</p>
+      <footer className="xfoot2">
+        <div className="wrap">
+          <img src={LOGO_WHITE} width={LOGO_W} height={LOGO_H} alt="BDNursingJobs" className="xf2-logo" />
+          <i className="xf2-rule" aria-hidden="true" />
+          <p className="xf2-about">{st.footer.about}</p>
+          <hr className="xf2-hr" />
+          <h3 className="xf2-h">গুরুত্বপূর্ণ লিংক</h3>
+          <nav className="xf2-links" aria-label="গুরুত্বপূর্ণ লিংক">
+            <Link href="/courses">শিক্ষা</Link><Link href="/news">সংবাদ</Link><Link href="/career-services">ক্যারিয়ার</Link><Link href="/jobs">চাকরি</Link><Link href="/results">ফলাফল</Link><Link href="/exam-preparation">প্রস্তুতি</Link>
+            <span className="xf2-more" aria-hidden="true">›</span>
+          </nav>
+          <hr className="xf2-hr" />
+          <h3 className="xf2-h">যোগাযোগ</h3>
+          <div className="xf2-contact">
+            <div className="xf2-ci">
+              {phone && <a href={`tel:${phone.replace(/[^+\d]/g, "")}`}><Ico name="phone" size={20} /><span>{phone}</span></a>}
+              {g.email && <a href={`mailto:${g.email}`}><Ico name="mail" size={20} /><span>{g.email}</span></a>}
+              {g.address && <span><Ico name="pin" size={20} /><span>{g.address}</span></span>}
+            </div>
+            <div className="xf2-soc"><SocialIcons big {...so} /></div>
           </div>
-          <div className="fl">
-            <div className="fh">গুরুত্বপূর্ণ লিংক</div>
-            <Link href="/results">{arrow}রেজাল্ট</Link><Link href="/exam-preparation">{arrow}পরীক্ষার প্রস্তুতি</Link><Link href="/articles">{arrow}ক্যারিয়ার গাইড</Link><Link href="/contact">{arrow}যোগাযোগ</Link>
+          <hr className="xf2-hr" />
+          <nav className="xf2-legal" aria-label="আইনি লিংক">
+            <Link href="/privacy">প্রাইভেসি পলিসি</Link><Link href="/about">আমাদের সম্পর্কে</Link><Link href="/terms">ব্যবহারের শর্তাবলি</Link><Link href="/disclaimer">ডিসক্লেইমার</Link><Link href="/cookies">কুকি পলিসি</Link><Link href="/contact">যোগাযোগ</Link>
+          </nav>
+          <hr className="xf2-hr" />
+          <div className="xf2-copy">
+            <span>© {new Date().getFullYear()} {st.footer.copyright}</span>
+            <span className="xf2-by">Designed by <b>BDNURSINGJOBS</b></span>
           </div>
-          <div className="fl xcol">
-            <div className="fh">যোগাযোগ</div>
-            {phone && <a className="xci" href={`tel:${phone.replace(/[^+\d]/g, "")}`}><Ico name="phone" size={18} /><span>{phone}</span></a>}
-            {g.email && <a className="xci" href={`mailto:${g.email}`}><Ico name="mail" size={18} /><span>{g.email}</span></a>}
-            {g.address && <span className="xci"><Ico name="pin" size={18} /><span>{g.address}</span></span>}
-            <SocialIcons big {...so} />
-          </div>
-        </div>
-        <div className="wrap xfbot">
-          <span className="xfl"><span>© {new Date().getFullYear()} {st.footer.copyright}</span><Link href="/privacy">গোপনীয়তা নীতি</Link><Link href="/terms">ব্যবহারের শর্তাবলী</Link><Link href="/about">আমাদের সম্পর্কে</Link><Link href="/disclaimer">ডিসক্লেইমার</Link><Link href="/cookies">কুকি নীতি</Link><Link href="/contact">যোগাযোগ</Link></span>
-          <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>Made with <span style={{ color: "#FF3B6B", display: "inline-flex" }}><Ico name="heart" size={16} fill /></span> for Nurses of Bangladesh</span>
         </div>
       </footer>
       <WhatsAppButton />

@@ -16,45 +16,14 @@ const CartI = () => (
 );
 
 
-const P = "#B0006D", PL = "#F6D3E7", BL = "#1D4ED8";
-const Lines = ({ x, y, w, n, c = "#CBD5E1" }: { x: number; y: number; w: number; n: number; c?: string }) => (
-  <>{Array.from({ length: n }).map((_, i) => <rect key={i} x={x} y={y + i * 9} width={i % 3 === 2 ? w * 0.6 : w} height="4" rx="2" fill={c} />)}</>
-);
+const ART: Record<DemoCategory, { w: number; h: number }> = {
+  cv_creation: { w: 984, h: 600 }, cv_review: { w: 952, h: 544 },
+  cover_letter: { w: 976, h: 544 }, job_application: { w: 976, h: 524 },
+};
 function Art({ cat }: { cat: DemoCategory }) {
-  const blob = <ellipse cx="90" cy="80" rx="80" ry="72" fill={PL} />;
-  return (
-    <svg className="sart" viewBox="0 0 180 160" aria-hidden="true" focusable="false">
-      {blob}
-      {cat === "cv_creation" && (<g transform="rotate(-4 90 80)">
-        <rect x="40" y="18" width="104" height="128" rx="6" fill="#fff" stroke="#E5E7EB" />
-        <circle cx="70" cy="46" r="15" fill="#BFDBFE" /><circle cx="70" cy="42" r="6" fill="#92400E" opacity=".75" /><rect x="60" y="50" width="20" height="10" rx="5" fill="#fff" />
-        <rect x="92" y="32" width="46" height="5" rx="2" fill={BL} /><rect x="92" y="42" width="32" height="4" rx="2" fill={BL} opacity=".6" />
-        <rect x="44" y="62" width="96" height="6" rx="3" fill={BL} />
-        <Lines x={48} y={76} w={34} n={5} /><Lines x={92} y={76} w={44} n={7} />
-      </g>)}
-      {cat === "cv_review" && (<g>
-        <g transform="rotate(-6 60 80)"><rect x="18" y="26" width="64" height="94" rx="5" fill="#fff" stroke="#E5E7EB" /><circle cx="34" cy="42" r="8" fill="#BFDBFE" /><Lines x={46} y={38} w={30} n={3} /><Lines x={24} y={62} w={52} n={6} /></g>
-        <path d="M84 84 q14 -18 30 -4" stroke={P} strokeWidth="3.5" fill="none" strokeLinecap="round" /><path d="M110 70 l8 8 l-11 3z" fill={P} />
-        <g transform="rotate(4 128 80)"><rect x="98" y="20" width="68" height="100" rx="5" fill="#fff" stroke="#E5E7EB" /><circle cx="114" cy="37" r="8" fill="#BFDBFE" /><rect x="126" y="32" width="34" height="5" rx="2" fill={BL} /><rect x="102" y="52" width="60" height="5" rx="2" fill={BL} /><Lines x={104} y={64} w={54} n={6} c="#93C5FD" /></g>
-        <rect x="20" y="118" width="58" height="20" rx="10" fill="#6B7280" opacity=".9" /><text x="49" y="132" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">Before</text>
-        <rect x="102" y="122" width="58" height="20" rx="10" fill={P} /><text x="131" y="136" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">After</text>
-      </g>)}
-      {cat === "cover_letter" && (<g>
-        <rect x="30" y="20" width="108" height="124" rx="6" fill="#fff" stroke="#E5E7EB" />
-        <rect x="30" y="20" width="108" height="26" rx="4" fill="#1E3A8A" /><text x="84" y="38" textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff">Cover Letter</text>
-        <text x="40" y="62" fontSize="8.5" fontWeight="700" fill="#1E3A8A">Dear Hiring Manager,</text>
-        <Lines x={40} y={72} w={88} n={8} />
-        <g transform="rotate(35 140 90)"><rect x="134" y="30" width="9" height="110" rx="4" fill="#1F2937" /><rect x="134" y="70" width="9" height="5" fill="#D4A017" /><path d="M134 140 l4.5 14 l4.5 -14z" fill="#D4A017" /></g>
-      </g>)}
-      {cat === "job_application" && (<g>
-        <rect x="30" y="26" width="120" height="82" rx="6" fill="#1F2937" /><rect x="35" y="31" width="110" height="72" rx="3" fill="#fff" />
-        <circle cx="90" cy="46" r="9" fill="#16A34A" opacity=".85" /><text x="90" y="64" textAnchor="middle" fontSize="8.5" fontWeight="700" fill={BL}>অনলাইন আবেদন</text>
-        <circle cx="90" cy="78" r="8" fill="#16A34A" /><path d="M85.5 78 l3 3 l6 -6" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        <rect x="44" y="90" width="92" height="9" rx="2" fill="#16A34A" /><text x="90" y="97.5" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#fff">আবেদন সফল হয়েছে!</text>
-        <path d="M18 112 h144 l-8 14 h-128z" fill="#CBD5E1" />
-      </g>)}
-    </svg>
-  );
+  const a = ART[cat];
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img className="sart" src={`/cv/${cat}.jpg`} alt="" width={a.w} height={a.h} loading="lazy" decoding="async" />;
 }
 
 const FIELDS = "id,category,title,description,thumb_url,image_url,before_url,pdf_url";
@@ -159,7 +128,7 @@ export default function CvServices({ services }: { services: Service[] }) {
   return (
     <>
       <style>{CSS}</style>
-      <div className="cgrid">
+      <div className="cgrid cvs">
         {services.map((s) => {
           const sel = picked[s.cat];
           return (
@@ -435,20 +404,24 @@ function Viewer({ items, idx, setIdx, selectedId, selectedTitle, onSelect, onOrd
 }
 
 const CSS = `
-.scard .stop{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
-.scard .stxt{flex:1 1 55%;min-width:0;display:flex;flex-direction:column;gap:8px}
-.scard .sart{flex:0 1 42%;width:42%;max-width:190px;height:auto}
-.scard .sfeat{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:15px;color:#3D2E38}
-.scard .sfeat li{display:flex;align-items:center;gap:8px;line-height:1.3}
-.scard .sfeat li::before{content:"✓";flex:0 0 18px;height:18px;border-radius:50%;background:#B0006D;color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
-.scard .sbtns{display:flex;flex-direction:row;flex-wrap:nowrap;gap:10px;width:100%;margin-top:auto;padding-top:6px}
-.scard .sbtns>*{flex:1 1 0;min-width:0;box-sizing:border-box;min-height:48px;padding:0 8px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:700;font-size:clamp(13.5px,3.6vw,17px);line-height:1.1;white-space:nowrap;cursor:pointer;text-decoration:none}
-.scard .sb-demo{background:#fff;color:#B0006D;border:1.5px solid #B0006D}
-.scard .sb-demo:hover{background:#FCEFF7}
-.scard .sb-order,.sb-order{background:#B0006D;color:#fff;border:1.5px solid #B0006D}
-.scard .sb-order:hover,.sb-order:hover{background:#8A0053}
-.scard .sbtns svg{flex:0 0 auto}
-@media (max-width:340px){.scard .sbtns>*{font-size:12.5px;gap:4px;padding:0 4px}.scard .sbtns svg{width:15px;height:15px}}
+.cvs .scard{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:6px;row-gap:8px;align-items:start;padding:14px 10px 14px 14px;border-radius:20px;background:linear-gradient(135deg,#fff 55%,#FDF0F8);border:1px solid #F0D5E5;box-shadow:0 4px 14px rgba(138,0,83,.07);overflow:hidden}
+.cvs .scard .stop{display:contents}
+.cvs .scard .stxt{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.cvs .scard .stxt h3{margin:0;font-size:clamp(22px,6.2vw,30px);line-height:1.2;color:#B0006D}
+.cvs .scard .stxt p{margin:0;font-size:clamp(13.5px,3.6vw,16px);line-height:1.4;color:#3D2E38}
+.cvs .scard .sart{grid-column:2;grid-row:1 / span 3;align-self:center;justify-self:end;width:100%;max-width:300px;height:auto;margin-right:-4px}
+.cvs .scard .sfeat{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:clamp(13px,3.5vw,15px);color:#3D2E38}
+.cvs .scard .sfeat li{display:flex;align-items:center;gap:7px;line-height:1.3}
+.cvs .scard .sfeat li::before{content:"✓";flex:0 0 17px;height:17px;border-radius:50%;background:#B0006D;color:#fff;font-size:10.5px;display:inline-flex;align-items:center;justify-content:center}
+.cvs .scard .dsel{grid-column:1 / -1}
+.cvs .scard .sbtns{grid-column:1;display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;width:100%;margin-top:0;padding-top:0}
+.cvs .scard .sbtns>*{flex:1 1 0;min-width:0;box-sizing:border-box;min-height:42px;padding:0 4px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:4px;font:inherit;font-weight:700;font-size:clamp(12.5px,3.3vw,15px);line-height:1.1;text-align:center;cursor:pointer;text-decoration:none;white-space:nowrap}
+.cvs .scard .sbtns svg{flex:0 0 auto;width:15px;height:15px}
+@media (min-width:700px){.cvs .scard{padding:18px 18px 18px 22px}.cvs .scard .sbtns>*{min-height:48px;gap:6px}.cvs .scard .sbtns svg{width:18px;height:18px}}
+.cvs .scard .sb-demo{background:#fff;color:#B0006D;border:1.5px solid #B0006D}
+.cvs .scard .sb-demo:hover{background:#FCEFF7}
+.cvs .scard .sb-order,.sb-order{background:#B0006D;color:#fff;border:1.5px solid #B0006D}
+.cvs .scard .sb-order:hover,.sb-order:hover{background:#8A0053}
 .dsel{display:flex;align-items:center;gap:8px;width:100%;background:#FCEFF7;border:1px solid #F0C4DD;border-radius:10px;padding:6px 10px;font-size:14px;color:#4A0029}
 .dsel span{flex:1;min-width:0;overflow-wrap:anywhere}
 .dsel button{border:0;background:transparent;color:#B0006D;font-size:16px;cursor:pointer;min-width:32px;min-height:32px}

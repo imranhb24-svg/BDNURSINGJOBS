@@ -57,6 +57,8 @@ export default function Page() {
         title="CV ও ক্যারিয়ার সার্ভিস"
         crumb="CV সার্ভিস"
         intro="ঘরে বসেই প্রফেশনাল সব সার্ভিস নিন আমাদের মাধ্যমে।"
+        kind="cv"
+        center
       />
 
       <section
