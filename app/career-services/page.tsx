@@ -25,18 +25,23 @@ const items = [
 export default function Page() {
   return (
     <SiteShell>
-      <PageHead title="ক্যারিয়ার" crumb="ক্যারিয়ার" intro="CV তৈরি, আবেদন সহায়তা ও ক্যারিয়ার গাইডলাইন।" kind="career" light />
-      <section className="wrap" style={{ marginTop: 12 }}>
-        <div className="xcr">
-          {items.map((x) => (
-            <Link key={x.href} href={x.href}>
-              <span className="ci">{x.ic}</span>
-              <span className="cb"><b>{x.t}</b><span>{x.d}</span></span>
-              <span className="cg" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0006D" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
-            </Link>
-          ))}
+      <PageHead title="ক্যারিয়ার" crumb="ক্যারিয়ার" intro="CV তৈরি, আবেদন সহায়তা ও ক্যারিয়ার গাইডলাইন।" kind="career" />
+      <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
+        <div className="panel lbp">
+          <div className="xcr">
+            {items.map((x) => (
+              <Link key={x.href} href={x.href}>
+                <span className="ci">{x.ic}</span>
+                <span className="cb"><b>{x.t}</b><span>{x.d}</span></span>
+                <span className="cg" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+              </Link>
+            ))}
+          </div>
         </div>
-        <div className="xcta"><b>সঠিক ক্যারিয়ার গড়ুন, আমাদের সাথে থাকুন</b><Link href="/cv-service">CV সার্ভিস দেখুন</Link></div>
+        <div className="xcta">
+          <b>সঠিক ক্যারিয়ার গড়ুন, আমাদের সাথে থাকুন</b>
+          <Link href="/cv-service">CV সার্ভিস দেখুন <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link>
+        </div>
       </section>
     </SiteShell>
   );
