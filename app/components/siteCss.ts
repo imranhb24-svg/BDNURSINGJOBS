@@ -380,4 +380,55 @@ html,body{max-width:100%;overflow-x:clip}
 .mq-root .scard p.mqx-title{font-size:16px;line-height:1.3}
 .mq-root .scard h3.mqx-sub{font-size:clamp(19px,5vw,23px)}
 .mq-root .scard .mq-btn{min-height:40px;font-size:15px}
+
+/* ---- রেফারেন্স স্ক্রিনশট অনুযায়ী ---- */
+.ph-row{display:flex;align-items:center;gap:12px}
+.ph-ic{flex:0 0 auto;opacity:.95}
+.ph-photo{width:56%}
+.ph-photo img{object-position:center right}
+.pagehead.hp .ph-txt{max-width:58%}
+.pagehead.light{background:linear-gradient(100deg,#FCE6F2 0,#F8CFE5 55%,#F4B3D6 100%);color:#3A0A28;min-height:124px}
+.pagehead.light::before{display:none}
+.pagehead.light .ph-photo{width:62%;-webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.5) 14%,#000 38%);mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.5) 14%,#000 38%)}
+.pagehead.light .ph-txt{border-left:4px solid #8A0053;padding-left:12px;max-width:52%}
+.pagehead.light h1{color:#2A1020}
+.pagehead.light .ph-intro{color:#3A1A2E}
+.pagehead.light .ph-line{display:none}
+.pagehead.light{padding-bottom:20px;border-radius:0 0 18px 18px}
+.crumbpill{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:8px 12px;border-radius:12px;background:#FBE4F1;color:#8A0053;font-weight:600;font-size:15px}
+.crumbpill a{display:flex}
+.chipbar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding:2px 1px}
+.chipbar::-webkit-scrollbar{display:none}
+.chipbar button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid #E9C7DB;background:#fff;color:#8A0053;font:inherit;font-size:15px;cursor:pointer}
+.chipbar button[aria-pressed="true"]{background:linear-gradient(135deg,#C2007A,#8A0053);border-color:transparent;color:#fff}
+.chipbar svg{flex:0 0 auto}
+.emp{text-align:center;background:#fff;border:1px solid #F0D5E5;border-radius:18px;padding:18px 14px;box-shadow:0 4px 14px rgba(138,0,83,.07);margin-bottom:12px}
+.emp .big{width:76px;height:76px;margin:0 auto 8px;border-radius:50%;background:#FBE4F1;display:flex;align-items:center;justify-content:center}
+.emp h2{margin:0 0 4px;font-size:clamp(20px,5.4vw,26px)}
+.emp p{margin:0;color:#4B3A45}
+.sech{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:clamp(19px,5vw,23px);color:#8A0053}
+.lc-ic{background:linear-gradient(145deg,#C2007A,#8A0053)}
+.lc-ic svg{stroke:#fff}
+.lc-m .mu{display:inline-flex;align-items:center;gap:6px}
+.nct{color:#B0006D}
+.ncf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 12px 10px}
+.ncf .nd{display:inline-flex;align-items:center;gap:6px;color:#6B5863;font-size:13.5px}
+.ncf .nb{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:12px;background:linear-gradient(135deg,#C2007A,#8A0053);color:#fff;font-weight:700;font-size:15px}
+.crs{display:flex;gap:12px;background:#fff;border:1px solid #F0D5E5;border-radius:16px;padding:10px;margin-bottom:10px;box-shadow:0 3px 10px rgba(138,0,83,.07);flex-wrap:wrap}
+.crs .ci{flex:0 0 104px;width:104px;height:104px;border-radius:12px;overflow:hidden;background:#F3EDF1}
+.crs .ci img,.crs .ci span{width:100%;height:100%;object-fit:cover;display:flex}
+.crs .cb{flex:1;min-width:140px}
+.crs b{display:block;font-size:clamp(17px,4.6vw,20px);line-height:1.3;color:#2A1E27}
+.crs p{margin:3px 0 0;color:#4B3A45;font-size:14.5px;line-height:1.45}
+.crs .cbtn{flex:1 1 100%;display:flex;justify-content:center;align-items:center;gap:6px;min-height:42px;border-radius:999px;background:linear-gradient(135deg,#C2007A,#8A0053);color:#fff;font-weight:700}
+.mq-root .scard{display:flex;flex-direction:row;gap:12px;align-items:flex-start}
+.mq-root .scard .mqx-tile{flex:0 0 58px;height:58px;border-radius:14px;background:#FBE4F1;display:flex;align-items:center;justify-content:center}
+.mq-root .scard .mqx-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.mq-root .mqx-meta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14.5px;color:#4B3A45;line-height:1.4}
+.mq-root .mqx-meta span{display:inline-flex;align-items:center;gap:6px}
+.mq-root .mq-chip{display:inline-flex;align-items:center;gap:6px}
+.pagehead.light h1{font-size:clamp(30px,8.4vw,42px);line-height:1.15}
+.pagehead.light .ph-intro{-webkit-line-clamp:2;font-size:clamp(14px,3.8vw,17px)}
+.pagehead.light{min-height:140px}
+@media (min-width:861px){.pagehead.light{min-height:160px}}
 `;

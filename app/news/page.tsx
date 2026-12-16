@@ -31,12 +31,15 @@ export default async function Page({ searchParams }: { searchParams?: Promise<{ 
               <Link href={`/news/${r.id}`} className="ncl">
                 <NewsImage src={r.image_url} alt={r.title} loading="lazy" fallbackClassName="ncph" />
                 <span className="ncb">
-                  <span className="mu" style={{ fontSize: 13 }}>{fmtDate(r.published_on ?? r.created_at)}</span>
                   <span className="nct font-bold">{r.title}</span>
                   {r.summary && <span className="ncs">{r.summary}</span>}
                 </span>
               </Link>
-              <div className="ncf"><ShareBar path={`/news/${r.id}`} title={r.title} variant="compact" /></div>
+              <div className="ncf">
+                <span className="nd"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B0006D" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>{fmtDate(r.published_on ?? r.created_at)}</span>
+                <ShareBar path={`/news/${r.id}`} title={r.title} variant="compact" />
+                <Link href={`/news/${r.id}`} className="nb">বিস্তারিত পড়ুন →</Link>
+              </div>
             </article>
           ))}
         </div>

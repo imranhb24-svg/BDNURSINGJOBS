@@ -25,8 +25,8 @@ const items = [
 export default function Page() {
   return (
     <SiteShell>
-      <PageHead title="ক্যারিয়ার" crumb="ক্যারিয়ার" intro="CV তৈরি, আবেদন সহায়তা ও ক্যারিয়ার গাইডলাইন।" kind="career" />
-      <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
+      <PageHead title="ক্যারিয়ার" crumb="ক্যারিয়ার" intro="CV তৈরি, আবেদন সহায়তা ও ক্যারিয়ার গাইডলাইন।" kind="career" light />
+      <section className="wrap" style={{ marginTop: 12 }}>
         <div className="xcr">
           {items.map((x) => (
             <Link key={x.href} href={x.href}>

@@ -147,6 +147,25 @@ const mmss = (ms: number) => {
 };
 const readLocal = (): Local[] => { try { const v = JSON.parse(lsGet("bnj_mcq_history") || "[]"); return Array.isArray(v) ? v.filter((x) => x && x.id && x.token) : []; } catch { return []; } };
 
+
+const IS = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
+const CHIP_IC: Record<string, React.ReactNode> = {
+  all: <svg {...IS}><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" /></svg>,
+  nursing_mcq: <svg {...IS}><path d="M5 20V10M12 20V4M19 20v-7" /></svg>,
+  medical_mcq: <svg {...IS}><path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v2a4 4 0 0 0 8 0v-1" /><circle cx="18" cy="12" r="2" /></svg>,
+  govt_job: <svg {...IS}><path d="M3 10 12 4l9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18" /></svg>,
+  previous_year: <svg {...IS}><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z" /></svg>,
+  model: <svg {...IS}><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3h6v1M9 12l2 2 4-4" /></svg>,
+  subject: <svg {...IS}><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z" /></svg>,
+  nursing_admission: <svg {...IS}><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5" /></svg>,
+};
+const TILE_IC = [
+  <svg key="a" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B0006D" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 9a5 5 0 0 1 10 0v1H7zM12 5v3M10.5 6.5h3" /><path d="M2 19c3-2 7-2 10 0 3-2 7-2 10 0V12c-3-2-7-2-10 0-3-2-7-2-10 0z" /></svg>,
+  <svg key="b" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B0006D" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7zM6 9h2M6 12h2M16 9h2M16 12h2" /></svg>,
+];
+const CAL = <svg {...IS} width="16" height="16"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>;
+const HG = <svg {...IS} width="16" height="16"><path d="M6 3h12M6 21h12M7 3c0 5 5 5 5 9s-5 4-5 9M17 3c0 5-5 5-5 9s5 4 5 9" /></svg>;
+
 export default function ExamClient() {
   const [view, setView] = useState<"loading" | "list" | "register" | "exam" | "result">("loading");
   const [exams, setExams] = useState<ExamInfo[]>([]);
@@ -422,26 +441,32 @@ export default function ExamClient() {
       <>
         {err && <div className="mq-err">{err} <button className="mq-btn o sm" style={{ marginLeft: 8 }} onClick={loadList}>আবার চেষ্টা</button></div>}
         <div className="mq-chips" role="tablist">
-          {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => setFilter(t)}>{t === "all" ? "সব পরীক্ষা" : TYPE_LABEL[t]}</button>)}
+          {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => setFilter(t)}>{CHIP_IC[t] ?? CHIP_IC.model}{t === "all" ? "সব পরীক্ষা" : TYPE_LABEL[t]}</button>)}
         </div>
         {exams.length === 0 && !err && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এখন কোনো পরীক্ষা চালু নেই। শীঘ্রই নতুন পরীক্ষা আসছে।</div>}
         {exams.length > 0 && shown.length === 0 && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এই বিভাগে এখনো কোনো পরীক্ষা যোগ হয়নি। শীঘ্রই আসছে।</div>}
         <div className="cgrid">
-          {shown.map((e) => {
+          {shown.map((e, idx) => {
             const upcoming = e.starts_at && new Date(e.starts_at).getTime() > Date.now();
             return (
               <div key={e.id} className="scard">
+                <span className="mqx-tile" aria-hidden="true">{TILE_IC[idx % 2]}</span>
+                <div className="mqx-main">
                 <p className="mqx-title">{e.title}</p>
                 {e.subject && <h3 className="mqx-sub">{e.subject}</h3>}
                 <span className="mqx-series"><span className="mq-tag">{TYPE_LABEL[e.exam_type] || "পরীক্ষা"}</span>{e.topic ? ` ${e.topic}` : ""}</span>
                 {e.description && <p>{e.description}</p>}
-                <p style={{ fontSize: 15 }}>{bn(e.question_count)}টি প্রশ্ন · {bn(e.total_marks)} নম্বর · {bn(e.duration_minutes)} মিনিট{e.negative_marking > 0 ? ` · ভুল উত্তরে ${bn(e.negative_marking)} অংশ নম্বর কাটা` : ""}</p>
+                <div className="mqx-meta">
+                  <span>{CAL}{bn(e.question_count)}টি প্রশ্ন · {bn(e.total_marks)} নম্বর · {bn(e.duration_minutes)} মিনিট</span>
+                  {e.negative_marking > 0 && <span>{HG}ভুল উত্তরে {bn(e.negative_marking)} অংশ নম্বর কাটা</span>}
+                </div>
                 {e.ends_at && <p style={{ fontSize: 14, color: "#8A4B00" }}>শেষ সময়: {fmtDT(e.ends_at)}</p>}
                 {upcoming ? <span className="soon">শুরু হবে {fmtDT(e.starts_at)}</span> :
                   <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: "auto", flexWrap: "wrap" }}>
-                    <button className="mq-btn" style={{ flex: 1 }} onClick={() => openExam(e)}>পরীক্ষা দিন</button>
+                    <button className="mq-btn" style={{ flex: "0 1 auto", minWidth: 150 }} onClick={() => openExam(e)}>পরীক্ষা দিন ▶</button>
                     <ShareBar path={`/exam-preparation?id=${e.id}`} title={e.title} variant="compact" />
                   </div>}
+                </div>
               </div>
             );
           })}
