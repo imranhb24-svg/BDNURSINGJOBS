@@ -13,6 +13,8 @@ const GROUPS: { key: string; title: string; note?: string; fields: FieldDef[] }[
   { key: "hero", title: "হোমপেজের মূল অংশ (হিরো)", fields: [
     { k: "pill", l: "ছোট ট্যাগলাইন" }, { k: "headline", l: "প্রধান শিরোনাম" }, { k: "highlight", l: "হলুদ রঙের অংশ" },
     { k: "subline", l: "শিরোনামের নিচের লাইন" }, { k: "placeholder", l: "সার্চ বক্সের নমুনা লেখা" },
+    { k: "image", l: "হিরো ব্যানারের ছবি (ডেস্কটপ/ট্যাবলেট)", img: true, hint: "লিংক দিন অথবা আপলোড করুন। চওড়া ছবি ভালো (যেমন ২০৪৮×৭৬৮)। ফাঁকা রাখলে সাইটের নিজস্ব ছবি দেখাবে। এই ছবিই লিংক শেয়ারের প্রিভিউতেও যাবে (গ্লোবাল SEO-তে আলাদা শেয়ার ছবি না দিলে)।" },
+    { k: "image_m", l: "হিরো ব্যানারের ছবি (মোবাইল, ঐচ্ছিক)", img: true, hint: "ফাঁকা রাখলে উপরের ছবিই মোবাইলে ব্যবহার হবে। প্রায় বর্গাকার ছবি ভালো (যেমন ৫৬১×৬১৪)।" },
   ] },
   { key: "general", title: "সাধারণ তথ্য ও যোগাযোগ", fields: [
     { k: "email", l: "ইমেইল" }, { k: "whatsapp", l: "হোয়াটসঅ্যাপ নম্বর", hint: "দেশের কোডসহ, + ছাড়া। যেমন 8801712345678" },
@@ -41,7 +43,7 @@ const GROUPS: { key: string; title: string; note?: string; fields: FieldDef[] }[
 ];
 const EMPTY: Record<string, Record<string, string>> = {
   announcement: { visible: "auto", text: "", link: "" },
-  hero: { pill: "", headline: "", highlight: "", subline: "", placeholder: "" },
+  hero: { pill: "", headline: "", highlight: "", subline: "", placeholder: "", image: "", image_m: "" },
   general: { email: "", whatsapp: "", phone: "", address: "" },
   social: { facebook: "", telegram: "", youtube: "" },
   footer: { about: "", copyright: "" },

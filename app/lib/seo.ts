@@ -60,11 +60,11 @@ function build(opts: { title: string; desc: string; url: string; image?: string;
 }
 
 // লিস্ট/স্ট্যাটিক পেজ: ডিফল্ট শেয়ার ছবিসহ প্রিভিউ
-export async function pageMeta(path: string, fallback: Metadata): Promise<Metadata> {
+export async function pageMeta(path: string, fallback: Metadata, opts?: { image?: string; imageSized?: boolean }): Promise<Metadata> {
   const d = await getSeoDefaults();
   const t = typeof fallback.title === "string" ? fallback.title : d.site_name;
   const desc = clip(String(fallback.description || d.description));
-  return { ...fallback, ...build({ title: t, desc, url: `${origin()}${path}`, image: absUrl(d.image) || absUrl(DEFAULT_SHARE_IMAGE), isDefaultImage: !d.image, d, fullTitle: t }) };
+  return { ...fallback, ...build({ title: t, desc, url: `${origin()}${path}`, image: absUrl(d.image) || absUrl(opts?.image) || absUrl(DEFAULT_SHARE_IMAGE), isDefaultImage: !d.image && (opts?.image ? !!opts.imageSized : true), d, fullTitle: t }) };
 }
 
 // একক আইটেম (চাকরি, পরীক্ষা, রেজাল্ট, নিউজ, আর্টিকেল, কোর্স, CV সার্ভিস, নোটিশ): প্রতিটির নিজস্ব Title/Description/Image

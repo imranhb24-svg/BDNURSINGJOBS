@@ -8,7 +8,7 @@ export type Settings = {
   general: { name: string; description: string; email: string; phone: string; whatsapp: string; address: string };
   social: { facebook: string; telegram: string; youtube: string };
   announcement: { visible: string; text: string; link: string };
-  hero: { pill: string; headline: string; highlight: string; subline: string; placeholder: string };
+  hero: { pill: string; headline: string; highlight: string; subline: string; placeholder: string; image: string; image_m: string };
   footer: { about: string; copyright: string };
   cv: { price: string };
 };
@@ -23,6 +23,7 @@ export const DEFAULTS: Settings = {
     highlight: "Bdnursingjobs",
     subline: "চাকরি খুঁজুন | CV তৈরি করুন | সর্বশেষ খবর জানুন",
     placeholder: "যেমন: স্টাফ নার্স, সরকারি চাকরি...",
+    image: "", image_m: "",
   },
   footer: { about: "বাংলাদেশের নার্সদের জন্য একটি নির্ভরযোগ্য চাকরি ও ক্যারিয়ার প্ল্যাটফর্ম।", copyright: "Bdnursingjobs. সর্বস্বত্ব সংরক্ষিত" },
   cv: { price: config.cvPrice },

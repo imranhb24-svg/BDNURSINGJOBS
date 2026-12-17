@@ -30,7 +30,7 @@ export const ITEMS: AdminItem[] = [
   { id: "advs", group: "ads", title: "বিজ্ঞাপনদাতা", desc: "বিজ্ঞাপনদাতার তথ্য ও যোগাযোগ।", href: "/admin/ads#advs", kw: "advertiser বিজ্ঞাপনদাতা client contact" },
   { id: "adsense", group: "ads", title: "Google AdSense", desc: "AdSense চালু/বন্ধ, publisher ID ও স্লট।", href: "/admin/ads#sense", kw: "adsense google ads স্লট slot" },
   { id: "announce", group: "site", title: "উপরের ঘোষণা বার (Notice)", desc: "সাইটের একদম উপরের ঘোষণা/নোটিশ বারের লেখা ও লিংক।", href: "/admin/site#announcement", kw: "announcement notice ঘোষণা নোটিশ ticker bar" },
-  { id: "hero", group: "site", title: "হোমপেজ হিরো (ব্যানার)", desc: "হোমপেজের মূল অংশের শিরোনাম, লেখা ও সার্চ প্লেসহোল্ডার।", href: "/admin/site#hero", kw: "hero homepage হোমপেজ banner ব্যানার headline" },
+  { id: "hero", group: "site", title: "হোমপেজ হিরো (ব্যানার)", desc: "হোমপেজের হিরো ব্যানারের ছবি (ডেস্কটপ/মোবাইল), শিরোনাম, লেখা ও সার্চ প্লেসহোল্ডার।", href: "/admin/site#hero", kw: "hero homepage হোমপেজ banner ব্যানার headline" },
   { id: "general", group: "site", title: "সাধারণ তথ্য ও যোগাযোগ", desc: "WhatsApp নম্বর, ইমেইল, ফোন ইত্যাদি যোগাযোগের তথ্য।", href: "/admin/site#general", kw: "contact যোগাযোগ whatsapp phone ফোন email ইমেইল settings সেটিং" },
   { id: "social", group: "site", title: "সোশ্যাল মিডিয়া লিংক", desc: "Facebook, Telegram, YouTube ইত্যাদির লিংক।", href: "/admin/site#social", kw: "social facebook telegram youtube সোশ্যাল" },
   { id: "footer", group: "site", title: "ফুটার", desc: "সাইটের ফুটারের লেখা।", href: "/admin/site#footer", kw: "footer ফুটার" },

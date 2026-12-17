@@ -502,4 +502,18 @@ html,body{max-width:100%;overflow-x:clip}
 .xcta b{flex:1 1 240px;font-size:clamp(18px,4.8vw,22px);line-height:1.35}
 .xcta a{flex:0 0 auto;gap:8px;justify-content:center;min-height:44px;padding:0 20px;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 @media (max-width:520px){.xcta a{flex:1 1 100%}}
+
+/* ---- সাবটাইটেল: "..." ছাড়াই পুরো লেখা দেখাবে ---- */
+.ph-intro,.pagehead.light .ph-intro,.pagehead.center .ph-intro{display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible;text-overflow:clip}
+
+/* ---- ফ্লোটিং বাটন: WhatsApp একটু উপরে, নিচে হোম ---- */
+.xwa{bottom:max(68px,calc(env(safe-area-inset-bottom) + 58px))}
+.xhm{position:fixed;right:max(17px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;width:42px;height:42px;border-radius:50%;background:#B0006D;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.xhm svg{width:22px;height:22px}
+.xhm:focus-visible{outline:3px solid #25D366;outline-offset:2px}
+@media (hover:hover){.xhm:hover{filter:brightness(1.08)}}
+@media (min-width:861px){.xwa{bottom:78px}.xhm{width:46px;height:46px;right:25px;bottom:22px}.xhm svg{width:24px;height:24px}}
+
+/* ---- ফুটারের কপিরাইট ও Designed by: একটু ছোট ---- */
+.xf2-copy{font-size:clamp(11px,3vw,13px);padding-bottom:12px}
 `;

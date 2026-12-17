@@ -8,7 +8,7 @@ import Ico from "./components/xicons";
 import OrgLogo from "./components/OrgLogo";
 import NewsImage from "./components/NewsImage";
 import { HeroSearch } from "./components/SearchUI";
-import { getSettings } from "./lib/settings";
+import { getSettings, safeHref } from "./lib/settings";
 import { sbGet, sbCount, fmtDate, type Row } from "./lib/supabase";
 import type { Job } from "./jobs/data";
 
@@ -19,8 +19,13 @@ const base: Metadata = {
   description: "সরকারি ও বেসরকারি নার্সিং চাকরির বিজ্ঞপ্তি, রেজাল্ট, নিউজ, CV তৈরি ও MCQ প্রস্তুতি এক জায়গায়।",
 };
 export async function generateMetadata(): Promise<Metadata> {
-  const d = await getSeoDefaults();
-  return pageMeta("/", { title: `${d.site_name} — ${d.tagline}`, description: d.description });
+  const [d, st] = await Promise.all([getSeoDefaults(), getSettings()]);
+  const h = st.hero;
+  // শেয়ার প্রিভিউ: হিরোর লেখা + হিরোর ছবি। অ্যাডমিন থেকে হিরো ছবি দিলে সেটাই, নাহলে তৈরি করা /og-home.jpg
+  const own = safeHref(h.image);
+  const title = `${h.headline} ${h.highlight}`.replace(/\s+/g, " ").trim() || `${d.site_name} — ${d.tagline}`;
+  const description = [h.pill, h.subline].map((x) => (x || "").trim()).filter(Boolean).join("। ") || d.description;
+  return pageMeta("/", { title, description }, { image: own || "/og-home.jpg", imageSized: !own });
 }
 
 const tiles = [
@@ -64,6 +69,8 @@ export default async function HomePage() {
   // চিহ্নিত (Featured) চাকরি আগে, বাকি জায়গা সর্বশেষ চাকরি দিয়ে পূরণ
   const jobs = [...feat, ...latest.filter((j) => !feat.some((f) => f.id === j.id))].slice(0, 3);
   const h = st.hero;
+  const heroD = safeHref(h.image) || "/hero-cover.jpg";
+  const heroM = safeHref(h.image_m) || safeHref(h.image) || "/hero-cover-m.jpg";
   const bn = (n: number) => n.toLocaleString("bn-BD");
   const stats = [
     { n: nJobs, l: "চাকরির বিজ্ঞপ্তি", i: "job" },
@@ -76,8 +83,8 @@ export default async function HomePage() {
     <SiteShell ad={false}>
       <section className="xhero">
         <picture>
-          <source media="(max-width: 860px)" srcSet="/hero-cover-m.jpg" />
-          <img className="xheroimg" src="/hero-cover.jpg" width={2048} height={768} alt="" fetchPriority="high" />
+          <source media="(max-width: 860px)" srcSet={heroM} />
+          <img className="xheroimg" src={heroD} width={2048} height={768} alt="" fetchPriority="high" />
         </picture>
         <div className="wrap xhgrid">
           <div>
