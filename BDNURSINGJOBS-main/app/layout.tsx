@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+import "./globals.css";
+import { sbGet } from "./lib/supabase";
+import { getSeoDefaults, pageMeta, siteJsonLd } from "./lib/seo";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const d = await getSeoDefaults();
+  const title = `${d.site_name} — ${d.tagline}`;
+  const m = await pageMeta("/", { title, description: d.description });
+  return { ...m, title, icons: undefined };
+}
+
+export default async function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  const ld = await siteJsonLd();
+  // AdSense চালু থাকলে রিভিউ ও অটো-অ্যাডের কোড সব পাতার <head>-এ যোগ হয়
+  const ad = (await sbGet<{ adsense_enabled: boolean; adsense_client: string }>("ad_settings", "id=eq.1&select=adsense_enabled,adsense_client"))?.[0];
+  const client = ad?.adsense_enabled && /^ca-pub-\d{10,20}$/.test(ad.adsense_client || "") ? ad.adsense_client : "";
+  return (
+    <html lang="bn">
+      <head>
+        <link rel="preload" href="/fonts/SolaimanLipi-Regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/SolaimanLipi-Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        {client && <meta name="google-adsense-account" content={client} />}
+        {client && <script async crossOrigin="anonymous" data-adsbygoogle-loader="1" src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`} />}
+      </head>
+      <body style={{ fontFamily: "'SolaimanLipi', sans-serif", lineHeight: 1.45 }}>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />
+        {children}
+      </body>
+    </html>
+  );
+}
