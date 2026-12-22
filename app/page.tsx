@@ -69,8 +69,8 @@ export default async function HomePage() {
   // চিহ্নিত (Featured) চাকরি আগে, বাকি জায়গা সর্বশেষ চাকরি দিয়ে পূরণ
   const jobs = [...feat, ...latest.filter((j) => !feat.some((f) => f.id === j.id))].slice(0, 3);
   const h = st.hero;
-  const heroD = safeHref(h.image) || "/hero-cover.jpg";
-  const heroM = safeHref(h.image_m) || safeHref(h.image) || "/hero-cover-m.jpg";
+  const heroD = safeHref(h.image) || "/hero-hospital.jpg";
+  const heroM = safeHref(h.image_m) || safeHref(h.image) || "/hero-hospital-m.jpg";
   const bn = (n: number) => n.toLocaleString("bn-BD");
   const stats = [
     { n: nJobs, l: "চাকরির বিজ্ঞপ্তি", i: "job" },

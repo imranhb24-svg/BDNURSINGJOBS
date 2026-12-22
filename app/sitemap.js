@@ -7,7 +7,7 @@ export default async function sitemap() {
   const pages = [
     ["", "daily", 1], ["/jobs", "daily", 0.9], ["/news", "daily", 0.9],
     ["/articles", "weekly", 0.8], ["/results", "weekly", 0.8],
-    ["/courses", "weekly", 0.7], ["/career-services", "monthly", 0.7], ["/cv-service", "monthly", 0.7],
+    ["/courses", "weekly", 0.7], ["/exam-preparation", "weekly", 0.7], ["/career-services", "monthly", 0.7], ["/cv-service", "monthly", 0.7],
     ["/about", "monthly", 0.5], ["/contact", "monthly", 0.5],
     ["/privacy", "yearly", 0.3], ["/terms", "yearly", 0.3],
     ["/cookies", "yearly", 0.2], ["/disclaimer", "yearly", 0.2],
