@@ -7,6 +7,7 @@ import { GlobalSearch } from "./SearchUI";
 import Ico from "./xicons";
 import WhatsAppButton from "./WhatsAppButton";
 import { css } from "./siteCss";
+import { LOGO_WHITE, LOGO_W, LOGO_H } from "./logoData";
 import { getSettings } from "../lib/settings";
 
 export { AdSlot };
@@ -16,6 +17,7 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
   const g = st.general;
   const so = { facebook: st.social.facebook, telegram: st.social.telegram, youtube: st.social.youtube, whatsapp: g.whatsapp };
   const phone = g.phone || (/^\d+$/.test(g.whatsapp) ? `+${g.whatsapp}` : "");
+  const arrow = <Ico name="arrow" size={14} />;
   return (
     <div className="site" lang="bn">
       <style>{css}</style>
@@ -37,30 +39,35 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
       )}
       {children}
       {ad && <div className="wrap adwrap" style={{ paddingTop: 0, paddingBottom: 0 }}><AdSlot position="footer_banner" /></div>}
-      <footer className="pf">
+      <footer className="xfoot2">
         <div className="wrap">
-          <Link href="/" className="pf-brand"><img src="/icon.png" width={34} height={34} alt="" />bdnursingjobs.com</Link>
-          <nav className="pf-links" aria-label="গুরুত্বপূর্ণ লিংক">
-            <Link href="/jobs">চাকরি</Link><Link href="/news">সংবাদ</Link><Link href="/articles">আর্টিকেল</Link><Link href="/results">ফলাফল</Link><Link href="/courses">শিক্ষা</Link><Link href="/exam-preparation">প্রস্তুতি</Link><Link href="/career-services">ক্যারিয়ার</Link><Link href="/cv-service">CV সেবা</Link>
+          <img src={LOGO_WHITE} width={LOGO_W} height={LOGO_H} alt="BDNursingJobs" className="xf2-logo" />
+          <i className="xf2-rule" aria-hidden="true" />
+          <p className="xf2-about">{st.footer.about}</p>
+          <hr className="xf2-hr" />
+          <h3 className="xf2-h">গুরুত্বপূর্ণ লিংক</h3>
+          <nav className="xf2-links" aria-label="গুরুত্বপূর্ণ লিংক">
+            <Link href="/courses">শিক্ষা</Link><Link href="/news">সংবাদ</Link><Link href="/career-services">ক্যারিয়ার</Link><Link href="/jobs">চাকরি</Link><Link href="/results">ফলাফল</Link><Link href="/exam-preparation">প্রস্তুতি</Link>
+            <span className="xf2-more" aria-hidden="true">›</span>
           </nav>
-          <div className="pf-sec">
-            <p className="pf-label">অনুসরণ করুন</p>
-            <SocialIcons big {...so} />
-          </div>
-          <div className="pf-sec">
-            <p className="pf-label">সরাসরি যোগাযোগ করুন</p>
-            <div className="pf-btns">
-              {g.email && <a href={`mailto:${g.email}`}><Ico name="mail" size={20} />ইমেইল করুন</a>}
-              {phone && <a href={`tel:${phone.replace(/[^+\d]/g, "")}`}><Ico name="phone" size={20} />কল করুন</a>}
+          <hr className="xf2-hr" />
+          <h3 className="xf2-h">যোগাযোগ</h3>
+          <div className="xf2-contact">
+            <div className="xf2-ci">
+              {phone && <a href={`tel:${phone.replace(/[^+\d]/g, "")}`}><Ico name="phone" size={20} /><span>{phone}</span></a>}
+              {g.email && <a href={`mailto:${g.email}`}><Ico name="mail" size={20} /><span>{g.email}</span></a>}
+              {g.address && <span><Ico name="pin" size={20} /><span>{g.address}</span></span>}
             </div>
+            <div className="xf2-soc"><SocialIcons big {...so} /></div>
           </div>
-          <nav className="pf-sec pf-legal" aria-label="আইনি লিংক">
-            <Link href="/about">আমাদের সম্পর্কে</Link><Link href="/privacy">প্রাইভেসি পলিসি</Link><Link href="/terms">নীতি ও শর্ত</Link><Link href="/disclaimer">ডিসক্লেইমার</Link><Link href="/cookies">কুকি পলিসি</Link><Link href="/contact">যোগাযোগ</Link>
+          <hr className="xf2-hr" />
+          <nav className="xf2-legal" aria-label="আইনি লিংক">
+            <Link href="/privacy">প্রাইভেসি পলিসি</Link><Link href="/about">আমাদের সম্পর্কে</Link><Link href="/terms">ব্যবহারের শর্তাবলি</Link><Link href="/disclaimer">ডিসক্লেইমার</Link><Link href="/cookies">কুকি পলিসি</Link><Link href="/contact">যোগাযোগ</Link>
           </nav>
-          <div className="pf-sec pf-copy">
-            <p>{st.footer.about}</p>
-            {g.address && <p>{g.address}</p>}
-            <p>স্বত্ব © {new Date().getFullYear()} {st.footer.copyright}</p>
+          <hr className="xf2-hr" />
+          <div className="xf2-copy">
+            <span>© {new Date().getFullYear()} {st.footer.copyright}</span>
+            <span className="xf2-by">Designed by <b>BDNURSINGJOBS</b></span>
           </div>
         </div>
       </footer>
