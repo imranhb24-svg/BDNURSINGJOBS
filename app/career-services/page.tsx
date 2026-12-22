@@ -17,9 +17,9 @@ const icons = {
   job: <svg width="30" height="30" viewBox="0 0 24 24" {...S}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18" /></svg>,
 };
 const items = [
-  { href: "/cv-service", ic: icons.cv, t: "CV তৈরি ও সার্ভিস", d: "প্রফেশনাল CV, কভার লেটার ও চাকরিতে আবেদন সেবা।" },
-  { href: "/articles", ic: icons.guide, t: "ক্যারিয়ার গাইডলাইন", d: "নার্সিং পেশা ও শিক্ষা বিষয়ক প্রয়োজনীয় তথ্য ও লেখা।" },
-  { href: "/jobs", ic: icons.job, t: "চাকরির বিজ্ঞপ্তি", d: "সরকারি ও বেসরকারি নার্সিং চাকরির সর্বশেষ বিজ্ঞপ্তি।" },
+  { href: "/cv-service", tag: "সার্ভিস", btn: "সার্ভিস দেখুন", ic: icons.cv, t: "CV তৈরি ও সার্ভিস", d: "প্রফেশনাল CV, কভার লেটার ও চাকরিতে আবেদন সেবা।" },
+  { href: "/articles", tag: "গাইডলাইন", btn: "লেখা পড়ুন", ic: icons.guide, t: "ক্যারিয়ার গাইডলাইন", d: "নার্সিং পেশা ও শিক্ষা বিষয়ক প্রয়োজনীয় তথ্য ও লেখা।" },
+  { href: "/jobs", tag: "চাকরি", btn: "চাকরি দেখুন", ic: icons.job, t: "চাকরির বিজ্ঞপ্তি", d: "সরকারি ও বেসরকারি নার্সিং চাকরির সর্বশেষ বিজ্ঞপ্তি।" },
 ];
 
 export default function Page() {
@@ -27,16 +27,18 @@ export default function Page() {
     <SiteShell>
       <PageHead title="ক্যারিয়ার" crumb="ক্যারিয়ার" intro="CV তৈরি, আবেদন সহায়তা ও ক্যারিয়ার গাইডলাইন।" kind="career" />
       <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
-        <div className="panel lbp">
-          <div className="xcr">
-            {items.map((x) => (
-              <Link key={x.href} href={x.href}>
-                <span className="ci">{x.ic}</span>
-                <span className="cb"><b>{x.t}</b><span>{x.d}</span></span>
-                <span className="cg" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
-              </Link>
-            ))}
-          </div>
+        <div className="crx">
+          {items.map((x) => (
+            <Link key={x.href} href={x.href} className="crx-card">
+              <span className="crx-tile" aria-hidden="true">{x.ic}</span>
+              <span className="crx-main">
+                <b>{x.t}</b>
+                <span className="crx-tag">{x.tag}</span>
+                <span className="crx-d">{x.d}</span>
+                <span className="crx-btn">{x.btn} ▶</span>
+              </span>
+            </Link>
+          ))}
         </div>
         <div className="xcta">
           <b>সঠিক ক্যারিয়ার গড়ুন, আমাদের সাথে থাকুন</b>
