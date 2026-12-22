@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { site } from "./site";
 import { getSeoDefaults, pageMeta, siteJsonLd } from "./lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,6 +17,9 @@ export default async function RootLayout({
   return (
     <html lang="bn">
       <head>
+        {site.adsenseClient && (
+          <script async crossOrigin="anonymous" src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsenseClient}`} data-adsbygoogle-loader="1" />
+        )}
         {/* গুগল সার্চের ফেভিকনের জন্য: HTML-এর <head>-এই সরাসরি লেখা (48px-এর গুণিতক, বর্গাকার) */}
         <link rel="icon" href="/favicon.ico" sizes="48x48" />
         <link rel="icon" type="image/png" href="/icon.png" sizes="512x512" />
