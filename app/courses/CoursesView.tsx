@@ -6,14 +6,16 @@ import NewsImage from "../components/NewsImage";
 export type CourseRow = { id: number | string; title: string; summary?: string | null; image_url?: string | null; category?: string | null };
 const CATS = ["কোর্স", "স্টাডি নোট", "লার্নিং ম্যাটেরিয়াল"];
 
+const ICONS = ["M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5", "M6 3h9l4 4v14H6zM9 12h7M9 16h7", "M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"];
+
 export default function CoursesView({ rows }: { rows: CourseRow[] }) {
   const [cat, setCat] = useState<string | null>(null);
   const shown = rows.filter((r) => !cat || (r.category || "কোর্স") === cat);
   return (
     <>
       <div className="chipbar" role="group" aria-label="ধরন">
-        <button type="button" aria-pressed={cat === null} onClick={() => setCat(null)}>সব কোর্স</button>
-        {CATS.map((c) => <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(cat === c ? null : c)}>{c}</button>)}
+        <button type="button" aria-pressed={cat === null} onClick={() => setCat(null)}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>সব কোর্স</button>
+        {CATS.map((c, i) => <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(cat === c ? null : c)}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[i]} /></svg>{c}</button>)}
       </div>
       {rows.length === 0 && (
         <div className="emp">

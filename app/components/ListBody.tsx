@@ -23,6 +23,7 @@ export default function ListBody({ items, ad, label, chips, heading, emptyTitle,
     <div className="lb">
       {chips && chips.length > 0 && (
         <div className="chipbar" role="group" aria-label="ফিল্টার">
+          <button type="button" aria-pressed={chip === null} onClick={() => { setChip(null); setN(STEP); }}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>সব {label}</button>
           {chips.map((c, i) => (
             <button key={c.kw} type="button" aria-pressed={chip === c.kw} onClick={() => { setChip(chip === c.kw ? null : c.kw); setN(STEP); }}>
               {i === 0

@@ -1,4 +1,3 @@
-import PageTabs from "../components/PageTabs";
 import type { Metadata } from "next";
 import { pageMeta } from "../lib/seo";
 import SiteShell from "../components/SiteShell";
@@ -18,7 +17,6 @@ export default async function Page() {
     <SiteShell>
       <PageHead title="অনলাইন কোর্স" crumb="কোর্স" intro="কোর্স, স্টাডি নোট ও লার্নিং ম্যাটেরিয়াল এক জায়গায়।" kind="course" />
       <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
-        <PageTabs active="/courses" />
         <CoursesView rows={rows} />
       </section>
     </SiteShell>
