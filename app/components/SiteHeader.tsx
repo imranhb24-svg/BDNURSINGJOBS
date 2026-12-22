@@ -23,8 +23,8 @@ export default function SiteHeader() {
   return (
     <header className="xhdr">
       <div className="wrap xbar">
-        <Link href="/" className="xlogo" aria-label="BDNursingJobs হোম">
-          <img src={LOGO} width={LOGO_W} height={LOGO_H} alt="BDNursingJobs" style={{ display: "block" }} />
+        <Link href="/" className="xlogo" aria-label="Bdnursingjobs হোম">
+          <img src={LOGO} width={LOGO_W} height={LOGO_H} alt="Bdnursingjobs" style={{ display: "block" }} />
           <small style={{ display: "block", marginTop: -6, lineHeight: 1.1 }}>Built for Your Career.</small>
         </Link>
         <nav className="xnav">

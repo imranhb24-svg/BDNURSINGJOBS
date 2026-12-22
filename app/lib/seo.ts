@@ -6,8 +6,8 @@ import { site } from "../site";
 export type SeoDefaults = { site_name: string; title_suffix: string; tagline: string; description: string; image: string; logo: string };
 export const DEFAULT_SHARE_IMAGE = "/og-default.png";
 const FALLBACK: SeoDefaults = {
-  site_name: "BD Nursing Jobs",
-  title_suffix: "BD Nursing Jobs",
+  site_name: "Bdnursingjobs",
+  title_suffix: "Bdnursingjobs",
   tagline: "Built for Your Career.",
   description: "বাংলাদেশের নার্সিং চাকরি, নিয়োগ বিজ্ঞপ্তি ও নার্সিং ক্যারিয়ার বিষয়ক প্ল্যাটফর্ম।",
   image: "",
@@ -60,11 +60,11 @@ function build(opts: { title: string; desc: string; url: string; image?: string;
 }
 
 // লিস্ট/স্ট্যাটিক পেজ: ডিফল্ট শেয়ার ছবিসহ প্রিভিউ
-export async function pageMeta(path: string, fallback: Metadata, opts?: { image?: string; imageSized?: boolean }): Promise<Metadata> {
+export async function pageMeta(path: string, fallback: Metadata): Promise<Metadata> {
   const d = await getSeoDefaults();
   const t = typeof fallback.title === "string" ? fallback.title : d.site_name;
   const desc = clip(String(fallback.description || d.description));
-  return { ...fallback, ...build({ title: t, desc, url: `${origin()}${path}`, image: absUrl(d.image) || absUrl(opts?.image) || absUrl(DEFAULT_SHARE_IMAGE), isDefaultImage: !d.image && (opts?.image ? !!opts.imageSized : true), d, fullTitle: t }) };
+  return { ...fallback, ...build({ title: t, desc, url: `${origin()}${path}`, image: absUrl(d.image) || absUrl(DEFAULT_SHARE_IMAGE), isDefaultImage: !d.image, d, fullTitle: t }) };
 }
 
 // একক আইটেম (চাকরি, পরীক্ষা, রেজাল্ট, নিউজ, আর্টিকেল, কোর্স, CV সার্ভিস, নোটিশ): প্রতিটির নিজস্ব Title/Description/Image
@@ -148,7 +148,8 @@ export async function examMeta(id: string | undefined, path: string, fallback: M
 
   const custom = absUrl(ex.share_image_url);
   const image = custom || `${origin()}/api/exam-og/${ex.id}`;
-  const url = `${origin()}${path}`;
+  // প্রতিটি পরীক্ষার ঠিকানায় ?id=N থাকতে হবে, নইলে ফেসবুক og:url ধরে সাধারণ পেজের কার্ড দেখায়
+  const url = `${origin()}${path}?id=${ex.id}`;
   const m = build({ title, desc, url, image, d, type: "website", time: ex.created_at, isDefaultImage: !custom, fullTitle: `${title} | ${d.title_suffix}` });
   if (!custom && m.openGraph) (m.openGraph as any).images = [{ url: image, alt: title, width: 1200, height: 630, type: "image/png" }];
   return m;

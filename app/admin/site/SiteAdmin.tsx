@@ -13,8 +13,6 @@ const GROUPS: { key: string; title: string; note?: string; fields: FieldDef[] }[
   { key: "hero", title: "হোমপেজের মূল অংশ (হিরো)", fields: [
     { k: "pill", l: "ছোট ট্যাগলাইন" }, { k: "headline", l: "প্রধান শিরোনাম" }, { k: "highlight", l: "হলুদ রঙের অংশ" },
     { k: "subline", l: "শিরোনামের নিচের লাইন" }, { k: "placeholder", l: "সার্চ বক্সের নমুনা লেখা" },
-    { k: "image", l: "হিরো ব্যানারের ছবি (ডেস্কটপ/ট্যাবলেট)", img: true, hint: "লিংক দিন অথবা আপলোড করুন। চওড়া ছবি ভালো (যেমন ২০৪৮×৭৬৮)। ফাঁকা রাখলে সাইটের নিজস্ব ছবি দেখাবে। এই ছবিই লিংক শেয়ারের প্রিভিউতেও যাবে (গ্লোবাল SEO-তে আলাদা শেয়ার ছবি না দিলে)।" },
-    { k: "image_m", l: "হিরো ব্যানারের ছবি (মোবাইল, ঐচ্ছিক)", img: true, hint: "ফাঁকা রাখলে উপরের ছবিই মোবাইলে ব্যবহার হবে। প্রায় বর্গাকার ছবি ভালো (যেমন ৫৬১×৬১৪)।" },
   ] },
   { key: "general", title: "সাধারণ তথ্য ও যোগাযোগ", fields: [
     { k: "email", l: "ইমেইল" }, { k: "whatsapp", l: "হোয়াটসঅ্যাপ নম্বর", hint: "দেশের কোডসহ, + ছাড়া। যেমন 8801712345678" },
@@ -27,8 +25,8 @@ const GROUPS: { key: string; title: string; note?: string; fields: FieldDef[] }[
     { k: "about", l: "সংক্ষিপ্ত পরিচিতি", area: true }, { k: "copyright", l: "কপিরাইট লেখা", hint: "বছরের আগে © চিহ্ন নিজে বসে" },
   ] },
   { key: "seo", title: "SEO ও শেয়ার প্রিভিউ (গ্লোবাল)", note: "কনটেন্টে আলাদা SEO না দিলে এই ডিফল্ট ব্যবহার হবে। ছবি ফাঁকা রাখলে সাইটের নিজস্ব ডিফল্ট ছবি (/og-default.png) দেখাবে।", fields: [
-    { k: "site_name", l: "ওয়েবসাইটের নাম", hint: "যেমন: BD Nursing Jobs" },
-    { k: "title_suffix", l: "টাইটেলের শেষে যা বসবে", hint: "যেমন: BD Nursing Jobs" },
+    { k: "site_name", l: "ওয়েবসাইটের নাম", hint: "যেমন: Bdnursingjobs" },
+    { k: "title_suffix", l: "টাইটেলের শেষে যা বসবে", hint: "যেমন: Bdnursingjobs" },
     { k: "tagline", l: "ট্যাগলাইন", hint: "যেমন: Built for Your Career." },
     { k: "description", l: "ডিফল্ট SEO ডিসক্রিপশন", area: true },
     { k: "logo", l: "ওয়েবসাইট লোগো", img: true, hint: "লিংক দিন অথবা আপলোড করুন (বর্গাকার ছবি ভালো)" },
@@ -43,7 +41,7 @@ const GROUPS: { key: string; title: string; note?: string; fields: FieldDef[] }[
 ];
 const EMPTY: Record<string, Record<string, string>> = {
   announcement: { visible: "auto", text: "", link: "" },
-  hero: { pill: "", headline: "", highlight: "", subline: "", placeholder: "", image: "", image_m: "" },
+  hero: { pill: "", headline: "", highlight: "", subline: "", placeholder: "" },
   general: { email: "", whatsapp: "", phone: "", address: "" },
   social: { facebook: "", telegram: "", youtube: "" },
   footer: { about: "", copyright: "" },

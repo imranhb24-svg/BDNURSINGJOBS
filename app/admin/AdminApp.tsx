@@ -290,7 +290,7 @@ export default function AdminApp() {
         {head}
         <div className="login">
           <div className="card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <div className="brand" style={{ color: "#B0006D" }}><span className="dot" style={{ color: "#fff" }}>B</span>BD Nursing Jobs</div>
+            <div className="brand" style={{ color: "#B0006D" }}><span className="dot" style={{ color: "#fff" }}>B</span>Bdnursingjobs</div>
             <h1 style={{ margin: "6px 0 0", fontSize: 24 }}>অ্যাডমিন লগইন</h1>
             <input className="inp" type="email" placeholder="ইমেইল" value={email} onChange={(e) => setEmail(e.target.value)} />
             <input className="inp" type="password" placeholder="পাসওয়ার্ড" value={pw} onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => e.key === "Enter" && login()} />

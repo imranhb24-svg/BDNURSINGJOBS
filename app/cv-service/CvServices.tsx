@@ -44,7 +44,7 @@ const imgOf = (d: Demo) => d.image_url || d.thumb_url || "";
 function buildMessage(s: Service, d: Demo, name: string, phone: string) {
   const img = imgOf(d);
   return [
-    "🌸 *BD Nursing Jobs — নতুন অর্ডার*",
+    "🌸 *Bdnursingjobs — নতুন অর্ডার*",
     "━━━━━━━━━━━━━━",
     `📌 সার্ভিস: ${s.name}`,
     `🎨 নির্বাচিত ডিজাইন: ${d.title}`,
@@ -58,7 +58,7 @@ function buildMessage(s: Service, d: Demo, name: string, phone: string) {
   ].filter(Boolean).join("\n");
 }
 function plainOrderLink(s: Service) {
-  return waLink(`🌸 *BD Nursing Jobs — নতুন অর্ডার*\n━━━━━━━━━━━━━━\n📌 সার্ভিস: ${s.name}\n━━━━━━━━━━━━━━\nআমি এই সার্ভিসটি অর্ডার করতে চাই।`);
+  return waLink(`🌸 *Bdnursingjobs — নতুন অর্ডার*\n━━━━━━━━━━━━━━\n📌 সার্ভিস: ${s.name}\n━━━━━━━━━━━━━━\nআমি এই সার্ভিসটি অর্ডার করতে চাই।`);
 }
 // নির্বাচিত ডিজাইনের আসল ছবি ফাইল হিসেবে আনা (Share/Download-এর জন্য)
 async function fetchImageFile(d: Demo): Promise<File | null> {
@@ -249,7 +249,7 @@ function OrderModal({ svc, demo, file, onClose }: { svc: Service; demo: Demo; fi
   const openWa = () => window.open(waLink(msg), "_blank", "noopener,noreferrer");
   async function share() {
     if (!file) return;
-    try { await navigator.share({ files: [file], text: msg, title: "BD Nursing Jobs — অর্ডার" }); setNote("শেয়ার তালিকা থেকে WhatsApp বেছে আমাদের নম্বরটি নির্বাচন করে পাঠান।"); }
+    try { await navigator.share({ files: [file], text: msg, title: "Bdnursingjobs — অর্ডার" }); setNote("শেয়ার তালিকা থেকে WhatsApp বেছে আমাদের নম্বরটি নির্বাচন করে পাঠান।"); }
     catch (e: any) { if (e?.name !== "AbortError") setNote("শেয়ার করা যায়নি। নিচের ‘ছবি ডাউনলোড + WhatsApp’ ব্যবহার করুন।"); }
   }
   function downloadAndOpen() {
