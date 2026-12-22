@@ -1,3 +1,4 @@
+import PageTabs from "../components/PageTabs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteShell from "../components/SiteShell";
@@ -24,6 +25,7 @@ export default async function Page({ searchParams }: { searchParams?: Promise<{ 
     <SiteShell>
       <PageHead title="নিউজ" crumb="নিউজ" intro="নার্সিং ও স্বাস্থ্য বিষয়ক সর্বশেষ সংবাদ।" />
       <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
+        <PageTabs active="/news" />
         {rows.length === 0 && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এখনো কিছু যোগ করা হয়নি।</div>}
         <div className="ncards">
           {rows.map((r) => (

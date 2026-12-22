@@ -1,3 +1,4 @@
+import ResultSearch from "./ResultSearch";
 import Link from "next/link";
 import SiteShell, { AdSlot } from "./SiteShell";
 import PageHead from "./PageHead";
@@ -83,6 +84,7 @@ async function NewsArticle({ row }: { row: NewsRow }) {
         <div className="artbody">
           {paras.map((p, i) => <p key={i}>{p}</p>)}
           {ext && <a className="btno" href={ext} target="_blank" rel="noopener noreferrer">মূল সূত্র দেখুন</a>}
+          {table === "results" && /^https:\/\/.+\.pdf(\?.*)?$/i.test(ext || "") && <ResultSearch results={[{ id: row.id, title: row.title, url: ext! }]} />}
         </div>
         <div style={{ margin: "16px 0 4px" }}><AdSlot position="detail_inline" /></div>
       </article>

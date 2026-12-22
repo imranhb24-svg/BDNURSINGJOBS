@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { sbUrl, sbKey } from "../lib/supabase";
 
-type Field = { k: string; l: string; t?: "date" | "area" | "select" | "image"; req?: boolean; opts?: string[]; hint?: string };
+type Field = { k: string; l: string; t?: "date" | "area" | "select" | "image" | "pdf"; req?: boolean; opts?: string[]; hint?: string };
 const TABLES: Record<string, { label: string; one: string; fields: Field[]; featured?: boolean }> = {
   jobs: {
     label: "চাকরি", one: "চাকরি",
@@ -31,7 +31,7 @@ const TABLES: Record<string, { label: string; one: string; fields: Field[]; feat
       { k: "title", l: "শিরোনাম", req: true },
       { k: "published_on", l: "প্রকাশের তারিখ", t: "date" },
       { k: "description", l: "বিবরণ", t: "area" },
-      { k: "link", l: "মূল রেজাল্টের লিংক", hint: "https:// দিয়ে শুরু" },
+      { k: "link", l: "রেজাল্ট PDF বা মূল লিংক", t: "pdf", hint: "PDF আপলোড করুন (১৫ MB পর্যন্ত), অথবা লিংক দিন" },
       { k: "seo_title", l: "SEO টাইটেল (ঐচ্ছিক)", hint: "ফাঁকা রাখলে শিরোনামই ব্যবহার হবে। ৬০ অক্ষরের মধ্যে ভালো" },
       { k: "seo_description", l: "SEO ডিসক্রিপশন (ঐচ্ছিক)", t: "area", hint: "গুগল ও ফেসবুক/হোয়াটসঅ্যাপ প্রিভিউয়ের লেখা। ১৬০ অক্ষরের মধ্যে ভালো" },
       { k: "canonical_url", l: "ক্যানোনিক্যাল URL (ঐচ্ছিক)", hint: "ফাঁকা রাখলে স্বয়ংক্রিয় লিংক ব্যবহার হবে" },
@@ -254,6 +254,24 @@ export default function AdminApp() {
     } catch { say("আপলোড হয়নি। Supabase-এ site_updates.sql চালানো হয়েছে কি? অথবা ছবির লিংক দিন।", true); }
     setBusy(false);
   }
+  async function uploadPdf(file: File | undefined, key: string) {
+    if (!file) return;
+    if (file.type !== "application/pdf") return say("শুধু PDF ফাইল দিন।", true);
+    if (file.size > 15 * 1024 * 1024) return say("PDF ১৫ MB-এর কম হতে হবে।", true);
+    setBusy(true);
+    try {
+      const name = `result-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.pdf`;
+      const r = await fetch(`${sbUrl}/storage/v1/object/news-images/${name}`, {
+        method: "POST",
+        headers: { apikey: sbKey, Authorization: `Bearer ${token}`, "Content-Type": file.type },
+        body: file,
+      });
+      if (!r.ok) throw new Error(await r.text());
+      setForm((o) => ({ ...o, [key]: `${sbUrl}/storage/v1/object/public/news-images/${name}` }));
+      say("PDF আপলোড হয়েছে। এবার সংরক্ষণ করুন।");
+    } catch { say("PDF আপলোড হয়নি। Supabase-এ PDF অনুমতির SQL চালানো হয়েছে কি দেখুন।", true); }
+    setBusy(false);
+  }
   async function toggle(r: R) {
     try {
       await api(`${tab}?id=eq.${r.id}`, token, { method: "PATCH", body: JSON.stringify({ is_published: !r.is_published }), headers: { Prefer: "return=minimal" } });
@@ -348,6 +366,11 @@ export default function AdminApp() {
                       <option value="">বেছে নিন</option>
                       {f.opts!.map((o) => <option key={o}>{o}</option>)}
                     </select>
+                  ) : f.t === "pdf" ? (
+                    <>
+                      <input className="inp" type="text" placeholder="https://..." value={form[f.k] || ""} onChange={(e) => setForm({ ...form, [f.k]: e.target.value })} />
+                      <input className="inp" style={{ paddingTop: 9 }} type="file" accept="application/pdf" disabled={busy} onChange={(e) => { uploadPdf(e.target.files?.[0], f.k); e.target.value = ""; }} />
+                    </>
                   ) : f.t === "image" ? (
                     <>
                       <input className="inp" type="text" placeholder="https://..." value={form[f.k] || ""} onChange={(e) => setForm({ ...form, [f.k]: e.target.value })} />

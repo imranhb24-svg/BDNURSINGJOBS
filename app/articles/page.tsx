@@ -17,5 +17,5 @@ export default async function Page({ searchParams }: { searchParams?: Promise<{ 
   if (sp?.id) return <DetailView table="articles" id={sp.id} crumb="আর্টিকেল" back="/articles" />;
   const rows = await sbGet<Row>("articles", "order=created_at.desc");
   const items = rows.map((r) => ({ title: r.title, date: fmtDate(r.published_on ?? r.created_at), tag: "আর্টিকেল", href: `/articles/${r.id}`, share: `/articles/${r.id}` }));
-  return <ListPage title="আর্টিকেল" crumb="আর্টিকেল" intro="নার্সিং শিক্ষা ও পেশাগত বিষয়ে প্রয়োজনীয় লেখা।" items={items} kind="article" />;
+  return <ListPage active="/articles" title="আর্টিকেল" crumb="আর্টিকেল" intro="নার্সিং শিক্ষা ও পেশাগত বিষয়ে প্রয়োজনীয় লেখা।" items={items} kind="article" />;
 }

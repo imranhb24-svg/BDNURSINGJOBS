@@ -1,3 +1,4 @@
+import PageTabs from "../components/PageTabs";
 import type { Metadata } from "next";
 import SiteShell from "../components/SiteShell";
 import PageHead from "../components/PageHead";
@@ -53,6 +54,7 @@ export default async function JobsPage({ searchParams }: { searchParams?: Promis
       <div className="jp">
         <PageHead title="নিয়োগ বিজ্ঞপ্তি" crumb="চাকরি" intro="আপনার স্বপ্নের নার্সিং চাকরি খুঁজুন এখনই!" kind="jobs" />
         <section className="wrap">
+          <div style={{ marginTop: -28, position: "relative", zIndex: 2 }}><PageTabs active="/jobs" /></div>
           <JobsList
             jobs={rows}
             total={res.total}

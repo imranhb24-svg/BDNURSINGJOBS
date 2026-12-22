@@ -1,3 +1,4 @@
+import PageTabs from "../components/PageTabs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMeta } from "../lib/seo";
@@ -27,6 +28,7 @@ export default function Page() {
     <SiteShell>
       <PageHead title="ক্যারিয়ার" crumb="ক্যারিয়ার" intro="CV তৈরি, আবেদন সহায়তা ও ক্যারিয়ার গাইডলাইন।" kind="career" />
       <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
+        <PageTabs active="/career-services" />
         <div className="crx">
           {items.map((x) => (
             <Link key={x.href} href={x.href} className="crx-card">
