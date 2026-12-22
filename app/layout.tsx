@@ -16,10 +16,6 @@ export default async function RootLayout({
   return (
     <html lang="bn">
       <head>
-        {/* গুগল সার্চের ফেভিকনের জন্য: HTML-এর <head>-এই সরাসরি লেখা (48px-এর গুণিতক, বর্গাকার) */}
-        <link rel="icon" href="/favicon.ico" sizes="48x48" />
-        <link rel="icon" type="image/png" href="/icon.png" sizes="512x512" />
-        <link rel="apple-touch-icon" href="/apple-icon.png" sizes="180x180" />
         <link rel="preload" href="/fonts/SolaimanLipi-Regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/SolaimanLipi-Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>

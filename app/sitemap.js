@@ -28,7 +28,7 @@ export default async function sitemap() {
     ...courses.map((r) => ({ url: `${baseUrl}/courses/${r.id}`, lastModified: r.updated_at || r.created_at })),
     ...articles.map((r) => ({ url: `${baseUrl}/articles/${r.id}`, lastModified: r.updated_at || r.created_at })),
     ...results.map((r) => ({ url: `${baseUrl}/results/${r.id}`, lastModified: r.updated_at || r.created_at })),
-  ].filter((r) => r.url.startsWith(`${baseUrl}/`) && /\/(jobs|news|articles|results|courses)\/\d+$/.test(r.url))
+  ].filter((r) => /^https:\/\/bdnursingjobs\.com\/(jobs|news|articles|results|courses)\/\d+$/.test(r.url))
    .map((r) => ({ ...r, changeFrequency: "weekly", priority: 0.7 }));
   return [...staticEntries, ...detailEntries];
 }

@@ -40,7 +40,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "54px 64px", background: "linear-gradient(135deg,#B0006D 0%,#7A1BA8 100%)", color: "#fff", fontFamily: "SolaimanLipi" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", fontSize: 34, fontWeight: 700 }}>Bdnursingjobs</div>
+          <div style={{ display: "flex", fontSize: 34, fontWeight: 700 }}>BD Nursing Jobs</div>
           <div style={{ display: "flex", fontSize: 26, padding: "6px 22px", borderRadius: 999, background: "rgba(255,255,255,.2)" }}>MCQ পরীক্ষা</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
@@ -54,7 +54,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
             ))}
           </div>
         </div>
-        <div style={{ display: "flex", fontSize: 26, opacity: 0.9 }}>bdnursingjobs.com</div>
+        <div style={{ display: "flex", fontSize: 26, opacity: 0.9 }}>www.bdnursingjobs.com</div>
       </div>
     ),
     {

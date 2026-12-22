@@ -41,7 +41,7 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
       {ad && <div className="wrap" style={{ paddingTop: 0, paddingBottom: 0 }}><AdSlot position="footer_banner" /></div>}
       <footer className="xfoot2">
         <div className="wrap">
-          <img src={LOGO_WHITE} width={LOGO_W} height={LOGO_H} alt="Bdnursingjobs" className="xf2-logo" />
+          <img src={LOGO_WHITE} width={LOGO_W} height={LOGO_H} alt="BDNursingJobs" className="xf2-logo" />
           <i className="xf2-rule" aria-hidden="true" />
           <p className="xf2-about">{st.footer.about}</p>
           <hr className="xf2-hr" />
@@ -67,7 +67,7 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
           <hr className="xf2-hr" />
           <div className="xf2-copy">
             <span>© {new Date().getFullYear()} {st.footer.copyright}</span>
-            <span className="xf2-by">Designed by <b>Bdnursingjobs</b></span>
+            <span className="xf2-by">Designed by <b>BDNURSINGJOBS</b></span>
           </div>
         </div>
       </footer>

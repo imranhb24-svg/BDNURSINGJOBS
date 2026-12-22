@@ -578,7 +578,7 @@ export default function ExamClient() {
             </svg>
             <div className="mq-ch">
               <div style={{ position: "relative" }}>
-                <img src={LOGO} alt="Bdnursingjobs" />
+                <img src={LOGO} alt="BDNURSINGJOBS" />
                 <div className="mq-tl">Built for Your Career.</div>
               </div>
             </div>
