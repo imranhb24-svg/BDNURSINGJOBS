@@ -47,20 +47,8 @@ export default async function JobDetailView({ id }: { id: string }) {
 
   const vac = (job.vacancies ?? "").toString().trim();
   const showDesc = !!job.description && (!!job.qualification || !!job.how_to_apply);
-  const j = job as any;
-  const ld = JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "JobPosting",
-    title: job.title,
-    description: [job.description, job.qualification, job.how_to_apply].filter(Boolean).join("\n") || job.title,
-    datePosted: String(j.published_on || j.created_at || "").slice(0, 10),
-    validThrough: job.deadline ? `${String(job.deadline).slice(0, 10)}T23:59:59+06:00` : undefined,
-    hiringOrganization: { "@type": "Organization", name: job.org },
-    jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.district || undefined, addressCountry: "BD" } },
-  }).replace(/</g, "\\u003c");
   return (
     <SiteShell>
-      {job.type !== "বিদেশে" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />}
       <PageHead title={job.title} crumb="চাকরি" />
       <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
         <div className="panel jpanel">
