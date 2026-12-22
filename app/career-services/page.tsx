@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMeta } from "../lib/seo";
+import FilterList from "../components/FilterList";
 import SiteShell from "../components/SiteShell";
 import PageHead from "../components/PageHead";
 
@@ -27,8 +28,15 @@ export default function Page() {
     <SiteShell>
       <PageHead title="ক্যারিয়ার" crumb="ক্যারিয়ার" intro="CV তৈরি, আবেদন সহায়তা ও ক্যারিয়ার গাইডলাইন।" kind="career" />
       <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
-        <div className="crx">
-          {items.map((x) => (
+        <FilterList
+          all="সব সেবা"
+          className="crx"
+          chips={[
+            { label: "CV সার্ভিস", kws: ["/cv-service"] },
+            { label: "গাইডলাইন", kws: ["/articles"] },
+            { label: "চাকরি", kws: ["/jobs"] },
+          ]}
+          items={items.map((x) => ({ key: x.href, text: x.href, node: (
             <Link key={x.href} href={x.href} className="crx-card">
               <span className="crx-tile" aria-hidden="true">{x.ic}</span>
               <span className="crx-main">
@@ -37,8 +45,8 @@ export default function Page() {
                 <span className="crx-btn">{x.btn} ▶</span>
               </span>
             </Link>
-          ))}
-        </div>
+          ) }))}
+        />
         <div className="xcta">
           <b>সঠিক ক্যারিয়ার গড়ুন, আমাদের সাথে থাকুন</b>
           <Link href="/cv-service">CV সার্ভিস দেখুন <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link>

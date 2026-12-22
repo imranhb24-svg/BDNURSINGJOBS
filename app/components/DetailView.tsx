@@ -84,7 +84,6 @@ async function NewsArticle({ row }: { row: NewsRow }) {
         <div className="artbody">
           {paras.map((p, i) => <p key={i}>{p}</p>)}
           {ext && <a className="btno" href={ext} target="_blank" rel="noopener noreferrer">মূল সূত্র দেখুন</a>}
-          {table === "results" && /^https:\/\/.+\.pdf(\?.*)?$/i.test(ext || "") && <ResultSearch results={[{ id: row.id, title: row.title, url: ext! }]} />}
         </div>
         <div style={{ margin: "16px 0 4px" }}><AdSlot position="detail_inline" /></div>
       </article>
@@ -122,6 +121,7 @@ export default async function DetailView({ table, id, crumb, back }: { table: st
           {row.summary && <p style={{ fontWeight: 600 }}>{row.summary}</p>}
           {text && <p style={{ whiteSpace: "pre-wrap" }}>{text}</p>}
           {ext && <a className="btno" href={ext} target="_blank" rel="noopener noreferrer">মূল সূত্র দেখুন</a>}
+          {table === "results" && /^https:\/\/.+\.pdf(\?.*)?$/i.test(ext || "") && <ResultSearch results={[{ id: row.id, title: row.title, url: ext! }]} />}
         </div>
         <div style={{ margin: "20px 0" }}><AdSlot position="detail_inline" /></div>
       </section>

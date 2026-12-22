@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import CardList from "../components/CardList";
 import SiteShell from "../components/SiteShell";
 import PageHead from "../components/PageHead";
 import DetailView from "../components/DetailView";
-import ShareBar from "../components/ShareBar";
-import NewsImage from "../components/NewsImage";
-import { sbGet, fmtDate, type Row } from "../lib/supabase";
+import { sbGet, type Row } from "../lib/supabase";
 import { itemMeta } from "../lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -25,24 +23,16 @@ export default async function Page({ searchParams }: { searchParams?: Promise<{ 
       <PageHead title="নিউজ" crumb="নিউজ" intro="নার্সিং ও স্বাস্থ্য বিষয়ক সর্বশেষ সংবাদ।" />
       <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
         {rows.length === 0 && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এখনো কিছু যোগ করা হয়নি।</div>}
-        <div className="ncards">
-          {rows.map((r) => (
-            <article key={r.id} className="nc">
-              <Link href={`/news/${r.id}`} className="ncl">
-                <NewsImage src={r.image_url} alt={r.title} loading="lazy" fallbackClassName="ncph" />
-                <span className="ncb">
-                  <span className="nct font-bold">{r.title}</span>
-                  {r.summary && <span className="ncs">{r.summary}</span>}
-                </span>
-              </Link>
-              <div className="ncf">
-                <span className="nd"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B0006D" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>{fmtDate(r.published_on ?? r.created_at)}</span>
-                <ShareBar path={`/news/${r.id}`} title={r.title} variant="compact" />
-                <Link href={`/news/${r.id}`} className="nb">বিস্তারিত পড়ুন →</Link>
-              </div>
-            </article>
-          ))}
-        </div>
+        <CardList
+          rows={rows}
+          path="news"
+          all="সব নিউজ"
+          chips={[
+            { label: "নিয়োগ", kws: ["নিয়োগ", "চাকরি"] },
+            { label: "শিক্ষা ও ভর্তি", kws: ["শিক্ষা", "ভর্তি", "পরীক্ষা"] },
+            { label: "স্বাস্থ্য", kws: ["স্বাস্থ্য", "হাসপাতাল"] },
+          ]}
+        />
       </section>
     </SiteShell>
   );
