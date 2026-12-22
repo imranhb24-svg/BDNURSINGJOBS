@@ -508,4 +508,5 @@ html,body{max-width:100%;overflow-x:clip}
 .pf-legal a:not(:last-child)::after{content:"•";color:#ccc;margin:0 12px}
 .pf-copy{color:#666;font-size:14px}
 .pf-copy p{margin:4px 0}
+.wrap.adwrap:empty{display:none}
 `;

@@ -31,12 +31,12 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
       <SiteHeader />
       <GlobalSearch />
       {ad && (
-        <div className="wrap" style={{ paddingTop: 10, paddingBottom: 10 }}>
+        <div className="wrap adwrap" style={{ paddingTop: 10, paddingBottom: 10 }}>
           <AdSlot position="top_banner" />
         </div>
       )}
       {children}
-      {ad && <div className="wrap" style={{ paddingTop: 0, paddingBottom: 0 }}><AdSlot position="footer_banner" /></div>}
+      {ad && <div className="wrap adwrap" style={{ paddingTop: 0, paddingBottom: 0 }}><AdSlot position="footer_banner" /></div>}
       <footer className="pf">
         <div className="wrap">
           <Link href="/" className="pf-brand"><img src="/icon.png" width={34} height={34} alt="" />bdnursingjobs.com</Link>

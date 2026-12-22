@@ -20,6 +20,8 @@ export default async function RootLayout({
   return (
     <html lang="bn">
       <head>
+        {/* CSS ফাইল আসার আগেই ফন্ট চিনিয়ে দেওয়া হয় */}
+        <style dangerouslySetInnerHTML={{ __html: `@font-face{font-family:"SolaimanLipi";src:url("/fonts/SolaimanLipi-Regular.woff2") format("woff2");font-weight:100 599;font-display:block}@font-face{font-family:"SolaimanLipi";src:url("/fonts/SolaimanLipi-Bold.woff2") format("woff2");font-weight:600 900;font-display:block}` }} />
         <link rel="preload" href="/fonts/SolaimanLipi-Regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/SolaimanLipi-Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {client && <meta name="google-adsense-account" content={client} />}

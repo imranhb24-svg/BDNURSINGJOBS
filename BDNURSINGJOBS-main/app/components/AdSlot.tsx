@@ -1,3 +1,3 @@
 export default function AdSlot() {
-  return <div className="ad">বিজ্ঞাপনের স্থান</div>;
+  return null; // বিজ্ঞাপন না থাকলে খালি বক্স দেখানো হয় না
 }
