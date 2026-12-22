@@ -33,7 +33,6 @@ export default function Page() {
               <span className="crx-tile" aria-hidden="true">{x.ic}</span>
               <span className="crx-main">
                 <b>{x.t}</b>
-                <span className="crx-tag">{x.tag}</span>
                 <span className="crx-d">{x.d}</span>
                 <span className="crx-btn">{x.btn} ▶</span>
               </span>
