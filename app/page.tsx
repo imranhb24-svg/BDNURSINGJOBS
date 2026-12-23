@@ -70,17 +70,24 @@ async function examTakers() {
 }
 
 export default async function HomePage() {
-  const [jobs, recent, st, news, nJobs, takers] = await Promise.all([
+  const [jobs, recent, st, news, nJobs, takers, articles] = await Promise.all([
     sbGet<Job>("jobs", "is_featured=eq.true&order=created_at.desc&limit=3"),
     sbGet<Job>("jobs", "order=created_at.desc&limit=30"),
     getSettings(),
     sbGet<Row>("news", "order=created_at.desc&limit=5"),
     sbCount("jobs"),
     examTakers(),
+    sbGet<Row>("articles", "order=created_at.desc&limit=3"),
   ]);
   // হোমপেজে শুধু চিহ্নিত (Featured) চাকরি দেখায়; একটাও না থাকলে অংশটি লুকানো থাকে
   const h = st.hero;
   const bn = (n: number) => n.toLocaleString("bn-BD");
+  // "নতুন আপডেট": সর্বশেষ নিউজ, চাকরি ও আর্টিকেল একসাথে
+  const updates = [
+    ...news.map((n) => ({ href: `/news/${n.id}`, title: n.title, at: n.created_at || "" })),
+    ...recent.filter((j) => !isClosed(j.deadline)).map((j) => ({ href: `/jobs/${j.id}`, title: j.org ? `${j.title}, ${j.org}` : j.title, at: j.created_at || "" })),
+    ...articles.map((a) => ({ href: `/articles/${a.id}`, title: a.title, at: a.created_at || "" })),
+  ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 4);
   // শূন্য হলে ঘরটি দেখানো হয় না
   const stats = [
     { i: "mcq", v: bn(takers), n: takers, l: "জন পরীক্ষার্থী" },
@@ -146,10 +153,10 @@ export default async function HomePage() {
           <div className="hm-col hm-side">
             <div className="xcard" style={{ background: "#FDF4F9" }}>
               <h3><span style={{ display: "flex", gap: 8, alignItems: "center" }}><Ico name="mega" size={22} />নতুন আপডেট</span><Link href="/news" style={{ color: "#B0006D" }}>সকল দেখুন →</Link></h3>
-              {news.slice(0, 5).map((n) => (
-                <Link key={n.id} href={`/news/${n.id}`} className="xli"><i /><span className="hl font-bold">{n.title}</span></Link>
+              {updates.map((u) => (
+                <Link key={u.href} href={u.href} className="xli"><i /><span className="hl font-bold">{u.title}</span></Link>
               ))}
-              {news.length === 0 && <p style={{ margin: 0, color: "#6B5863" }}>শীঘ্রই নতুন আপডেট আসছে।</p>}
+              {updates.length === 0 && <p style={{ margin: 0, color: "#6B5863" }}>শীঘ্রই নতুন আপডেট আসছে।</p>}
             </div>
             <div className="xcv">
               <CvArt />
@@ -213,6 +220,39 @@ export default async function HomePage() {
               <p>MCQ ও কুইজ দিয়ে নিয়োগ পরীক্ষার প্রস্তুতি যাচাই করুন।</p>
               <Link href="/exam-preparation" className="xgold">পরীক্ষা দিন →</Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {articles.length > 0 && (
+        <section className="wrap" style={{ paddingTop: 10 }}>
+          <div className="xcard">
+            <h3><span style={{ display: "flex", gap: 8, alignItems: "center" }}><Ico name="doc" size={20} />সর্বশেষ আর্টিকেল</span><Link href="/articles">সকল আর্টিকেল →</Link></h3>
+            <div className="hm-arts">
+              {articles.map((a) => (
+                <Link key={a.id} href={`/articles/${a.id}`}><b>{a.title}</b><span>{fmtDate(a.created_at)}</span></Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+      <section className="wrap" style={{ paddingTop: 10 }}>
+        <div className="xcard">
+          <h3><span style={{ display: "flex", gap: 8, alignItems: "center" }}><Ico name="doc" size={20} />CV ও ক্যারিয়ার সার্ভিস</span><Link href="/cv-service">সকল সার্ভিস →</Link></h3>
+          <div className="hm-tiles">
+            {[["CV তৈরি", "পেশাদার ফরম্যাটে নতুন CV"], ["CV রিভিউ", "ভুল সংশোধন ও উন্নয়ন"], ["কভার লেটার", "পদ অনুযায়ী তৈরি"], ["চাকরিতে আবেদন", "অনলাইন আবেদন সহায়তা"]].map(([t, d]) => (
+              <Link key={t} href="/cv-service"><b>{t}</b><span>{d}</span></Link>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="wrap" style={{ paddingTop: 10, paddingBottom: 14 }}>
+        <div className="xcard">
+          <h3><span style={{ display: "flex", gap: 8, alignItems: "center" }}><Ico name="check" size={20} />পরীক্ষার প্রস্তুতি</span><Link href="/exam-preparation">সকল পরীক্ষা →</Link></h3>
+          <div className="hm-chips">
+            {["নার্সিং MCQ", "মেডিকেল ও হেলথ MCQ", "সরকারি চাকরির প্রস্তুতি", "আগের বছরের প্রশ্ন", "মডেল টেস্ট", "বিষয়ভিত্তিক কুইজ", "নার্সিং ভর্তি প্রস্তুতি"].map((t) => (
+              <Link key={t} href="/exam-preparation">{t}</Link>
+            ))}
           </div>
         </div>
       </section>
