@@ -1,3 +1,4 @@
+import StatsBand from "./components/StatsBand";
 import { isClosed } from "./lib/deadline";
 import type { Metadata } from "next";
 import { pageMeta, getSeoDefaults } from "./lib/seo";
@@ -10,7 +11,7 @@ import OrgLogo from "./components/OrgLogo";
 import NewsImage from "./components/NewsImage";
 import { HeroSearch } from "./components/SearchUI";
 import { getSettings, safeHref } from "./lib/settings";
-import { sbGet, sbCount, fmtDate, type Row } from "./lib/supabase";
+import { sbGet, fmtDate, type Row } from "./lib/supabase";
 import type { Job } from "./jobs/data";
 
 export const dynamic = "force-dynamic";
@@ -60,12 +61,11 @@ function CvArt() {
 }
 
 export default async function HomePage() {
-  const [jobs, recent, st, news, nJobs, nRes, nArt] = await Promise.all([
+  const [jobs, recent, st, news] = await Promise.all([
     sbGet<Job>("jobs", "is_featured=eq.true&order=created_at.desc&limit=3"),
     sbGet<Job>("jobs", "order=created_at.desc&limit=30"),
     getSettings(),
     sbGet<Row>("news", "order=created_at.desc&limit=5"),
-    sbCount("jobs"), sbCount("results"), sbCount("articles"),
   ]);
   // হোমপেজে শুধু চিহ্নিত (Featured) চাকরি দেখায়; একটাও না থাকলে অংশটি লুকানো থাকে
   const h = st.hero;
@@ -74,11 +74,6 @@ export default async function HomePage() {
   const heroD = safeHref(h.image) || "/hero-hospital.jpg";
   const heroM = safeHref(h.image_m) || safeHref(h.image) || "/hero-hospital-m.jpg";
   const bn = (n: number) => n.toLocaleString("bn-BD");
-  const stats = [
-    { n: nJobs, l: "চাকরির বিজ্ঞপ্তি", i: "job" },
-    { n: nRes, l: "রেজাল্ট", i: "res" },
-    { n: nArt, l: "আর্টিকেল", i: "art" },
-  ];
   const top = news[0];
 
   return (
@@ -154,15 +149,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {nJobs + nRes + nArt > 0 && (
-        <section className="wrap" style={{ paddingTop: 14 }}>
-          <div className="xstats" style={{ gridTemplateColumns: `repeat(${stats.filter((x) => x.n > 0).length}, minmax(0, 1fr))` }}>
-            {stats.filter((x) => x.n > 0).map((s) => (
-              <div key={s.l} className="xstc"><span className="ic"><Icon name={s.i} /></span><b>{bn(s.n)}</b><span>{s.l}</span></div>
-            ))}
-          </div>
-        </section>
-      )}
+      <StatsBand cv={Number(st.counters.cv) || 0} />
 
       <section className="wrap" style={{ paddingTop: 14 }}>
         <div className="xg2">

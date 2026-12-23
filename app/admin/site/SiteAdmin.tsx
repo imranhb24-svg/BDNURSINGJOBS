@@ -77,6 +77,9 @@ const GROUPS: { key: string; title: string; note?: string; fields: FieldDef[] }[
     { k: "cta", l: "নিচের বক্সের লেখা" },
     { k: "cta_b", l: "নিচের বক্সের বাটন" },
   ] },
+  { key: "counters", title: "হোমপেজের সংখ্যা", note: "আসল সংখ্যা ইংরেজি অঙ্কে লিখুন। ফাঁকা রাখলে দেখাবে না। ভিজিট নিজে থেকে গোনা হয়।", fields: [
+    { k: "cv", l: "কতজন CV বানিয়েছেন" },
+  ] },
   { key: "pageimg", title: "পেজের হিরো ছবি (বাস্তব ছবি)", note: "প্রতিটি পেজের ব্যানারের ডান পাশে দেখানোর ছবি। শুধু বস্তুর ছবি (বই, নথি, হাসপাতাল ভবন, যন্ত্রপাতি) ব্যবহার করুন; আপলোডের আগে নিশ্চিত করুন ছবিটি বাণিজ্যিক ব্যবহারের জন্য লাইসেন্সপ্রাপ্ত (যেমন Unsplash/Pexels/Pixabay)। ফাঁকা রাখলে শুধু ব্র্যান্ড রঙের ব্যানার দেখাবে।", fields: [
     { k: "career", l: "ক্যারিয়ার", img: true }, { k: "cv", l: "CV সার্ভিস", img: true }, { k: "jobs", l: "চাকরির ডিটেইল/তালিকা পেজ", img: true },
     { k: "result", l: "রেজাল্ট", img: true }, { k: "exam", l: "পরীক্ষার প্রস্তুতি", img: true }, { k: "course", l: "কোর্স ও স্টাডি ম্যাটেরিয়াল", img: true },
@@ -92,6 +95,7 @@ const EMPTY: Record<string, Record<string, string>> = {
   footer: { about: "", copyright: "" },
   seo: { site_name: "", title_suffix: "", tagline: "", description: "", image: "", logo: "" },
   cv: { price: "" },
+  counters: { cv: "" },
   pages: {"news_t": "", "news_i": "", "art_t": "", "art_i": "", "res_t": "", "res_i": "", "course_t": "", "course_i": "", "career_t": "", "career_i": ""},
   tabs: {"news1": "", "news1k": "", "news2": "", "news2k": "", "news3": "", "news3k": "", "art1": "", "art1k": "", "art2": "", "art2k": "", "art3": "", "art3k": "", "res1": "", "res1k": "", "res2": "", "res2k": ""},
   career: {"cv_t": "", "cv_d": "", "cv_b": "", "guide_t": "", "guide_d": "", "guide_b": "", "job_t": "", "job_d": "", "job_b": "", "cta": "", "cta_b": ""},

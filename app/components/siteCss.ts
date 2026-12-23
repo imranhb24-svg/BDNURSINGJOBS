@@ -565,4 +565,42 @@ html,body{max-width:100%;overflow-x:clip}
 .xstats .xstc .ic{width:36px;height:36px;background:rgba(255,255,255,.14);color:#fff}
 .xstats .xstc b{color:#FFC93C;font-size:24px}
 .xstats .xstc span:last-child{color:#fff;font-size:14px}
+/* ছোট ও পরিপাটি হোমপেজ */
+.xfeat .xf{padding:8px 4px;border-radius:12px}
+.xfeat .xf .ic{width:34px;height:34px;margin-bottom:3px}
+.xfeat .xf .ic svg{width:18px;height:18px}
+.xfeat .xf .t{font-size:14.5px}
+.xfeat .xf .d{font-size:11.5px;margin:1px 0 0;min-height:2.6em}
+.xfeat .xf .go{display:none}
+.xph{padding:8px 14px;font-size:17px}
+.xpb{padding:8px 10px 12px}
+.xpb .xmore{min-height:34px;padding:0 18px;font-size:14px}
+.xg2{gap:10px}
+.hm-col{gap:10px}
+.hm-jobs{gap:0}
+.xcard{padding:10px 14px}
+.xcard h3{font-size:17px}
+.xcv{padding:12px 14px}
+.xcv .big{font-size:17px}
+.xcv .xgold,.hm-promo .xgold{min-height:32px;font-size:13.5px;padding:0 14px}
+.xg2 .xnews .ph,.xg2 .xnews img{aspect-ratio:5/2}
+.xnews .hl{font-size:17px}
+.xnews .xs{-webkit-line-clamp:2;font-size:13.5px}
+.xsvc{padding:12px 14px}
+.xsvc h3{font-size:17px;margin-bottom:2px}
+.xsvc a{padding-top:4px;padding-bottom:4px;min-height:0;font-size:14px}
+.hm-promo{gap:4px;padding:12px}
+.hm-promo b{font-size:17px}
+.hm-promo p{font-size:12.5px}
+.hm-ic{width:34px;height:34px}
+.hm-ic svg{width:18px;height:18px}
+.xstats .xstc{padding:8px 6px;gap:2px 8px}
+.xstats .xstc .ic{width:30px;height:30px}
+.xstats .xstc b{font-size:19px}
+.xstats .xstc span:last-child{font-size:12.5px}
+@media (min-width:861px){
+.xhero{padding:20px 0 48px}
+.xhero h1{font-size:clamp(28px,3.2vw,42px)}
+.xfeat{margin-top:-28px}
+}
 `;
