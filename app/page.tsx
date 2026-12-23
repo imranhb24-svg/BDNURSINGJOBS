@@ -59,15 +59,13 @@ function CvArt() {
 }
 
 export default async function HomePage() {
-  const [feat, latest, st, news, nJobs, nRes, nArt] = await Promise.all([
+  const [jobs, st, news, nJobs, nRes, nArt] = await Promise.all([
     sbGet<Job>("jobs", "is_featured=eq.true&order=created_at.desc&limit=3"),
-    sbGet<Job>("jobs", "order=created_at.desc&limit=6"),
     getSettings(),
     sbGet<Row>("news", "order=created_at.desc&limit=5"),
     sbCount("jobs"), sbCount("results"), sbCount("articles"),
   ]);
-  // চিহ্নিত (Featured) চাকরি আগে, বাকি জায়গা সর্বশেষ চাকরি দিয়ে পূরণ
-  const jobs = [...feat, ...latest.filter((j) => !feat.some((f) => f.id === j.id))].slice(0, 3);
+  // হোমপেজে শুধু চিহ্নিত (Featured) চাকরি দেখায়; একটাও না থাকলে অংশটি লুকানো থাকে
   const h = st.hero;
   const heroD = safeHref(h.image) || "/hero-hospital.jpg";
   const heroM = safeHref(h.image_m) || safeHref(h.image) || "/hero-hospital-m.jpg";
@@ -113,7 +111,8 @@ export default async function HomePage() {
       <div className="wrap" style={{ paddingTop: 16 }}><AdSlot position="home_middle" /></div>
 
       <section className="wrap" style={{ paddingTop: 16 }}>
-        <div className="xg2">
+        <div className="xg2" style={jobs.length ? undefined : { gridTemplateColumns: "1fr" }}>
+          {jobs.length > 0 && (
           <div>
             <div className="xph"><span style={{ display: "flex", gap: 10, alignItems: "center" }}><Ico name="star" size={22} fill />Featured Jobs</span><Link href="/jobs">সকল চাকরি দেখুন →</Link></div>
             <div className="xpb">
@@ -124,10 +123,10 @@ export default async function HomePage() {
                   <span className="jr"><span className="xdl">আবেদনের শেষ তারিখ:<br /><b>{fmtDate(j.deadline)}</b></span></span>
                 </Link>
               ))}
-              {jobs.length === 0 && <p style={{ textAlign: "center", color: "#6B5863" }}>শীঘ্রই নতুন বিজ্ঞপ্তি আসছে।</p>}
               <div style={{ textAlign: "center", marginTop: 8 }}><Link href="/jobs" className="xmore">আরও চাকরি দেখুন <Ico name="arrow" size={18} /></Link></div>
             </div>
           </div>
+          )}
 
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div className="xcard" style={{ background: "#FDF4F9" }}>

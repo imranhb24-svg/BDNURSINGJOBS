@@ -248,7 +248,7 @@ export default function SiteAdmin() {
             <a className="gb" href="https://www.linkedin.com/post-inspector/" target="_blank" rel="noopener noreferrer">LinkedIn Inspector</a>
             <a className="gb" href="https://t.me/webpagebot" target="_blank" rel="noopener noreferrer">Telegram (@WebpageBot)</a>
           </div></div>
-        <div id="featured" className="card" style={{ scrollMarginTop: 80 }}><h2>হোমপেজে Featured চাকরি</h2><p className="mut">তারা চিহ্নিত চাকরিগুলো হোমপেজের "Featured Jobs"-এ আগে দেখাবে (সর্বোচ্চ ৩টি)। কোনোটা চিহ্নিত না থাকলে সর্বশেষ চাকরি দেখাবে।</p>
+        <div id="featured" className="card" style={{ scrollMarginTop: 80 }}><h2>হোমপেজে Featured চাকরি</h2><p className="mut">তারা চিহ্নিত চাকরিগুলো হোমপেজের "Featured Jobs"-এ আগে দেখাবে (সর্বোচ্চ ৩টি)। কোনোটা চিহ্নিত না থাকলে হোমপেজে Featured Jobs অংশটি লুকানো থাকবে।</p>
           {jobs.map((j) => <div key={j.id} className="it"><span>{j.title} <span className="mut">· {j.org}</span></span><button className={j.is_featured ? "gb on" : "gb"} onClick={() => toggleFeat(j)}>{j.is_featured ? "★ Featured" : "☆ চিহ্নিত করুন"}</button></div>)}
           {jobs.length === 0 && <p className="mut">কোনো চাকরি নেই।</p>}</div>
       </div>{Toast}
