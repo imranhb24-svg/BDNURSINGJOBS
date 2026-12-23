@@ -224,38 +224,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {articles.length > 0 && (
-        <section className="wrap" style={{ paddingTop: 10 }}>
-          <div className="xcard">
-            <h3><span style={{ display: "flex", gap: 8, alignItems: "center" }}><Ico name="doc" size={20} />সর্বশেষ আর্টিকেল</span><Link href="/articles">সকল আর্টিকেল →</Link></h3>
-            <div className="hm-arts">
-              {articles.map((a) => (
-                <Link key={a.id} href={`/articles/${a.id}`}><b>{a.title}</b><span>{fmtDate(a.created_at)}</span></Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-      <section className="wrap" style={{ paddingTop: 10 }}>
-        <div className="xcard">
-          <h3><span style={{ display: "flex", gap: 8, alignItems: "center" }}><Ico name="doc" size={20} />CV ও ক্যারিয়ার সার্ভিস</span><Link href="/cv-service">সকল সার্ভিস →</Link></h3>
-          <div className="hm-tiles">
-            {[["CV তৈরি", "পেশাদার ফরম্যাটে নতুন CV"], ["CV রিভিউ", "ভুল সংশোধন ও উন্নয়ন"], ["কভার লেটার", "পদ অনুযায়ী তৈরি"], ["চাকরিতে আবেদন", "অনলাইন আবেদন সহায়তা"]].map(([t, d]) => (
-              <Link key={t} href="/cv-service"><b>{t}</b><span>{d}</span></Link>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="wrap" style={{ paddingTop: 10, paddingBottom: 14 }}>
-        <div className="xcard">
-          <h3><span style={{ display: "flex", gap: 8, alignItems: "center" }}><Ico name="check" size={20} />পরীক্ষার প্রস্তুতি</span><Link href="/exam-preparation">সকল পরীক্ষা →</Link></h3>
-          <div className="hm-chips">
-            {["নার্সিং MCQ", "মেডিকেল ও হেলথ MCQ", "সরকারি চাকরির প্রস্তুতি", "আগের বছরের প্রশ্ন", "মডেল টেস্ট", "বিষয়ভিত্তিক কুইজ", "নার্সিং ভর্তি প্রস্তুতি"].map((t) => (
-              <Link key={t} href="/exam-preparation">{t}</Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      <div style={{ height: 14 }} />
     </SiteShell>
   );
 }
