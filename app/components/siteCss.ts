@@ -594,6 +594,7 @@ html,body{max-width:100%;overflow-x:clip}
 .hm-promo p{font-size:12.5px}
 .hm-ic{width:34px;height:34px}
 .hm-ic svg{width:18px;height:18px}
+.xstats .xstc .ic svg{width:17px;height:17px}
 .xstats .xstc{padding:8px 6px;gap:2px 8px}
 .xstats .xstc .ic{width:30px;height:30px}
 .xstats .xstc b{font-size:19px}
@@ -603,4 +604,22 @@ html,body{max-width:100%;overflow-x:clip}
 .xhero h1{font-size:clamp(28px,3.2vw,42px)}
 .xfeat{margin-top:-28px}
 }
+/* বক্স টেনে বড় করা হয় না, তাই ভেতরে ফাঁকা থাকে না */
+.hm-jobs .xpb{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px}
+.hm-jobs .xpb>*{margin:0!important}
+.hm-jobs .xpb>div:last-child{grid-column:1/-1;padding-top:0!important}
+.hm-trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.hm-trio .hm-promo{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;text-align:left;align-content:center;column-gap:10px}
+.hm-trio .hm-promo p{width:100%}
+.hm-trio .xli:nth-of-type(n+3){display:none}
+.hm-news .xnews .ph,.hm-news .xnews img{aspect-ratio:16/9}
+.hm-news .xnews .xs{-webkit-line-clamp:3;font-size:15px}
+@media (min-width:700px){
+.hm-news .xnews{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;align-items:center}
+.hm-svc .xsvc{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+.hm-svc .xsvc h3{grid-column:1/-1}
+}
+.site{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.site>*{flex-shrink:0}
+.site>footer{flex:1 0 auto}
 `;

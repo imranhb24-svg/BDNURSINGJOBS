@@ -1,4 +1,3 @@
-import StatsBand from "./components/StatsBand";
 import { isClosed } from "./lib/deadline";
 import type { Metadata } from "next";
 import { pageMeta, getSeoDefaults } from "./lib/seo";
@@ -11,7 +10,7 @@ import OrgLogo from "./components/OrgLogo";
 import NewsImage from "./components/NewsImage";
 import { HeroSearch } from "./components/SearchUI";
 import { getSettings, safeHref } from "./lib/settings";
-import { sbGet, fmtDate, type Row } from "./lib/supabase";
+import { sbGet, fmtDate, type Row, sbCount, sbUrl, sbKey } from "./lib/supabase";
 import type { Job } from "./jobs/data";
 
 export const dynamic = "force-dynamic";
@@ -60,20 +59,38 @@ function CvArt() {
   );
 }
 
+// মোট পরীক্ষার্থী (একই মোবাইল নম্বর একবার)
+async function examTakers() {
+  try {
+    const r = await fetch(`${sbUrl}/rest/v1/rpc/count_exam_takers`, { method: "POST", headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, "Content-Type": "application/json" }, body: "{}", cache: "no-store" });
+    return r.ok ? Number(await r.json()) || 0 : 0;
+  } catch {
+    return 0;
+  }
+}
+
 export default async function HomePage() {
-  const [jobs, recent, st, news] = await Promise.all([
+  const [jobs, recent, st, news, nJobs, takers] = await Promise.all([
     sbGet<Job>("jobs", "is_featured=eq.true&order=created_at.desc&limit=3"),
     sbGet<Job>("jobs", "order=created_at.desc&limit=30"),
     getSettings(),
     sbGet<Row>("news", "order=created_at.desc&limit=5"),
+    sbCount("jobs"),
+    examTakers(),
   ]);
   // হোমপেজে শুধু চিহ্নিত (Featured) চাকরি দেখায়; একটাও না থাকলে অংশটি লুকানো থাকে
   const h = st.hero;
+  const bn = (n: number) => n.toLocaleString("bn-BD");
+  // শূন্য হলে ঘরটি দেখানো হয় না
+  const stats = [
+    { i: "mcq", v: bn(takers), n: takers, l: "জন পরীক্ষার্থী" },
+    { i: "job", v: bn(nJobs), n: nJobs, l: "চাকরির বিজ্ঞপ্তি" },
+    { i: "cv", v: `${bn(Number(st.counters.cv) || 0)}+`, n: Number(st.counters.cv) || 0, l: "জন CV তৈরি করেছেন" },
+  ].filter((x) => x.n > 0);
   // Featured চাকরির পর বাকি চলমান চাকরি দিয়ে কলামটি ভরা হয়
   const listJobs = [...jobs, ...recent.filter((j) => !isClosed(j.deadline) && !jobs.some((f) => f.id === j.id))].slice(0, 5);
   const heroD = safeHref(h.image) || "/hero-hospital.jpg";
   const heroM = safeHref(h.image_m) || safeHref(h.image) || "/hero-hospital-m.jpg";
-  const bn = (n: number) => n.toLocaleString("bn-BD");
   const top = news[0];
 
   return (
@@ -109,10 +126,8 @@ export default async function HomePage() {
 
       <div className="wrap" style={{ paddingTop: 16 }}><AdSlot position="home_middle" /></div>
 
-      <section className="wrap" style={{ paddingTop: 16 }}>
-        <div className="xg2" style={listJobs.length ? undefined : { gridTemplateColumns: "1fr" }}>
-          {listJobs.length > 0 && (
-          <div className="hm-col hm-jobs">
+      {listJobs.length > 0 && (
+        <section className="wrap hm-jobs" style={{ paddingTop: 12 }}>
             <div className="xph"><span style={{ display: "flex", gap: 10, alignItems: "center" }}><Ico name="star" size={22} fill />{jobs.length ? "Featured Jobs" : "চলমান চাকরি"}</span><Link href="/jobs">সকল চাকরি দেখুন →</Link></div>
             <div className="xpb">
               {listJobs.map((j) => (
@@ -124,10 +139,11 @@ export default async function HomePage() {
               ))}
               <div style={{ textAlign: "center", marginTop: "auto", paddingTop: 8 }}><Link href="/jobs" className="xmore">আরও চাকরি দেখুন <Ico name="arrow" size={18} /></Link></div>
             </div>
-          </div>
-          )}
+        </section>
+      )}
 
-          <div className="hm-col hm-first">
+      <section className="wrap" style={{ paddingTop: 10 }}>
+        <div className="hm-trio">
             <div className="xcard" style={{ background: "#FDF4F9" }}>
               <h3><span style={{ display: "flex", gap: 8, alignItems: "center" }}><Ico name="mega" size={22} />নতুন আপডেট</span><Link href="/news" style={{ color: "#B0006D" }}>সকল দেখুন →</Link></h3>
               {news.slice(0, 5).map((n) => (
@@ -145,14 +161,24 @@ export default async function HomePage() {
                 </div>
               </div>
             </div>
-          </div>
+            <div className="hm-promo">
+              <span className="hm-ic"><Ico name="star" size={26} fill /></span>
+              <b>ফ্রি মডেল টেস্ট</b>
+              <p>MCQ ও কুইজ দিয়ে নিয়োগ পরীক্ষার প্রস্তুতি যাচাই করুন।</p>
+              <Link href="/exam-preparation" className="xgold">পরীক্ষা দিন →</Link>
+            </div>
         </div>
       </section>
 
-      <StatsBand cv={Number(st.counters.cv) || 0} />
+      <section className="wrap" style={{ paddingTop: 10 }}>
+        <div className="xstats" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
+          {stats.map((x) => (
+            <div key={x.l} className="xstc"><span className="ic"><Icon name={x.i} /></span><b>{x.v}</b><span>{x.l}</span></div>
+          ))}
+        </div>
+      </section>
 
-      <section className="wrap" style={{ paddingTop: 14 }}>
-        <div className="xg2">
+      <section className="wrap hm-news" style={{ paddingTop: 10 }}>
           <div className="xcard" style={{ padding: 0, overflow: "hidden" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 14px 4px" }}>
               <span style={{ display: "flex", gap: 10, alignItems: "center", fontSize: "clamp(24px,3vw,30px)", fontWeight: 800, color: "#8A0053" }}><Icon name="news" />সর্বশেষ নিউজ</span>
@@ -176,22 +202,15 @@ export default async function HomePage() {
               ) : <p style={{ textAlign: "center", color: "#6B5863" }}>শীঘ্রই নিউজ যোগ হবে।</p>}
             </div>
           </div>
+      </section>
 
-          <div className="hm-col">
+      <section className="wrap hm-svc" style={{ paddingTop: 10 }}>
           <div className="xsvc">
             <h3>আমাদের সেবা সমূহ</h3>
             {services.map((s) => (
               <Link key={s.href} href={s.href} className="xchk xchl"><span className="ck"><Ico name="check" size={13} stroke={3} /></span><span>{s.t}</span><span className="xar"><Ico name="arrow" size={16} /></span></Link>
             ))}
           </div>
-            <div className="hm-promo">
-              <span className="hm-ic"><Ico name="star" size={26} fill /></span>
-              <b>ফ্রি মডেল টেস্ট</b>
-              <p>MCQ ও কুইজ দিয়ে নিয়োগ পরীক্ষার প্রস্তুতি যাচাই করুন।</p>
-              <Link href="/exam-preparation" className="xgold">পরীক্ষা দিন →</Link>
-            </div>
-          </div>
-        </div>
       </section>
     </SiteShell>
   );
