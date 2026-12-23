@@ -126,8 +126,10 @@ export default async function HomePage() {
 
       <div className="wrap" style={{ paddingTop: 16 }}><AdSlot position="home_middle" /></div>
 
-      {listJobs.length > 0 && (
-        <section className="wrap hm-jobs" style={{ paddingTop: 12 }}>
+      <section className="wrap" style={{ paddingTop: 12 }}>
+        <div className={listJobs.length ? "hm-row" : "hm-row one"}>
+          {listJobs.length > 0 && (
+          <div className="hm-col hm-jobs">
             <div className="xph"><span style={{ display: "flex", gap: 10, alignItems: "center" }}><Ico name="star" size={22} fill />চলমান চাকরি</span><Link href="/jobs">সকল চাকরি দেখুন →</Link></div>
             <div className="xpb">
               {listJobs.map((j) => (
@@ -139,19 +141,9 @@ export default async function HomePage() {
               ))}
               <div style={{ textAlign: "center", marginTop: "auto", paddingTop: 8 }}><Link href="/jobs" className="xmore">আরও চাকরি দেখুন <Ico name="arrow" size={18} /></Link></div>
             </div>
-        </section>
-      )}
-
-      <section className="wrap" style={{ paddingTop: 10 }}>
-        <div className="xstats" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
-          {stats.map((x) => (
-            <div key={x.l} className="xstc"><span className="ic"><Icon name={x.i} /></span><b>{x.v}</b><span>{x.l}</span></div>
-          ))}
-        </div>
-      </section>
-
-      <section className="wrap" style={{ paddingTop: 10 }}>
-        <div className="hm-trio">
+          </div>
+          )}
+          <div className="hm-col hm-side">
             <div className="xcard" style={{ background: "#FDF4F9" }}>
               <h3><span style={{ display: "flex", gap: 8, alignItems: "center" }}><Ico name="mega" size={22} />নতুন আপডেট</span><Link href="/news" style={{ color: "#B0006D" }}>সকল দেখুন →</Link></h3>
               {news.slice(0, 5).map((n) => (
@@ -169,17 +161,21 @@ export default async function HomePage() {
                 </div>
               </div>
             </div>
-            <div className="hm-promo">
-              <span className="hm-ic"><Ico name="star" size={26} fill /></span>
-              <b>ফ্রি মডেল টেস্ট</b>
-              <p>MCQ ও কুইজ দিয়ে নিয়োগ পরীক্ষার প্রস্তুতি যাচাই করুন।</p>
-              <Link href="/exam-preparation" className="xgold">পরীক্ষা দিন →</Link>
-            </div>
+          </div>
         </div>
       </section>
 
+      <section className="wrap" style={{ paddingTop: 10 }}>
+        <div className="xstats" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
+          {stats.map((x) => (
+            <div key={x.l} className="xstc"><span className="ic"><Icon name={x.i} /></span><b>{x.v}</b><span>{x.l}</span></div>
+          ))}
+        </div>
+      </section>
 
-      <section className="wrap hm-news" style={{ paddingTop: 10 }}>
+      <section className="wrap" style={{ paddingTop: 10 }}>
+        <div className="hm-row">
+          <div className="hm-col hm-news">
           <div className="xcard" style={{ padding: 0, overflow: "hidden" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 14px 4px" }}>
               <span style={{ display: "flex", gap: 10, alignItems: "center", fontSize: "clamp(24px,3vw,30px)", fontWeight: 800, color: "#8A0053" }}><Icon name="news" />সর্বশেষ নিউজ</span>
@@ -203,15 +199,22 @@ export default async function HomePage() {
               ) : <p style={{ textAlign: "center", color: "#6B5863" }}>শীঘ্রই নিউজ যোগ হবে।</p>}
             </div>
           </div>
-      </section>
-
-      <section className="wrap hm-svc" style={{ paddingTop: 10 }}>
+          </div>
+          <div className="hm-col">
           <div className="xsvc">
             <h3>আমাদের সেবা সমূহ</h3>
             {services.map((s) => (
               <Link key={s.href} href={s.href} className="xchk xchl"><span className="ck"><Ico name="check" size={13} stroke={3} /></span><span>{s.t}</span><span className="xar"><Ico name="arrow" size={16} /></span></Link>
             ))}
           </div>
+            <div className="hm-promo">
+              <span className="hm-ic"><Ico name="star" size={26} fill /></span>
+              <b>ফ্রি মডেল টেস্ট</b>
+              <p>MCQ ও কুইজ দিয়ে নিয়োগ পরীক্ষার প্রস্তুতি যাচাই করুন।</p>
+              <Link href="/exam-preparation" className="xgold">পরীক্ষা দিন →</Link>
+            </div>
+          </div>
+        </div>
       </section>
     </SiteShell>
   );

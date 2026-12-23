@@ -609,22 +609,26 @@ html,body{max-width:100%;overflow-x:clip}
 .hm-jobs .xpb>*{flex:1 1 420px;min-width:0}
 .hm-jobs .xpb>*{margin:0!important}
 .hm-jobs .xpb>div:last-child{flex-basis:100%;padding-top:0!important}
-.hm-trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
-.hm-trio .hm-promo{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;text-align:left;align-content:center;column-gap:10px}
-.hm-trio .hm-promo p{width:100%}
-.hm-trio .xli:nth-of-type(n+3){display:none}
-.hm-news .xnews .ph,.hm-news .xnews img{aspect-ratio:16/9}
-.hm-news .xnews .xs{-webkit-line-clamp:3;font-size:15px}
-@media (min-width:700px){
-.hm-news .xnews{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;align-items:center}
-.hm-svc .xsvc{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
-.hm-svc .xsvc h3{grid-column:1/-1}
-}
 .site{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .site>*{flex-shrink:0}
-.site>footer{flex:1 0 auto}
-/* লম্বা স্ক্রিনে বাড়তি জায়গা ফুটারের অংশগুলোর মধ্যে ভাগ হয় */
-.site>footer{display:flex;flex-direction:column}
-.site>footer>.wrap{flex:1;display:flex;flex-direction:column;justify-content:space-between}
-.site>footer .xf2-logo{align-self:flex-start}
+.site>footer{margin-top:auto}
+/* দুই কলামের পরিপাটি হোমপেজ */
+.hm-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.hm-col>:last-child{flex:1}
+.hm-jobs .xpb{flex:1}
+.hm-jobs .xpb>*{flex-basis:100%}
+.hm-jobs .xpb>div:last-child{margin-top:auto!important}
+.hm-side>:first-child{flex:1}
+.hm-side>:last-child{flex:0 0 auto}
+.hm-news>.xcard{display:flex;flex-direction:column}
+@media (min-width:760px){
+.hm-row{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.hm-row.one{grid-template-columns:minmax(0,1fr)}
+.hm-news .xnews{flex:1;display:flex;flex-direction:column}
+.hm-news .xnews>.ph{flex:1 1 200px;height:200px;min-height:0;width:100%;aspect-ratio:auto!important;object-fit:cover}
+}
+.xph,.xpb,.xcard,.xsvc,.xcv,.hm-promo,.xstats{border-radius:14px}
+.xph{border-radius:14px 14px 0 0}
+.xpb{border-radius:0 0 14px 14px}
+.site a.btnp,.site a.btnp:hover{color:#fff}
 `;

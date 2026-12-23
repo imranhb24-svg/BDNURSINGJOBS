@@ -23,6 +23,7 @@ const icons: Record<string, (p: Record<string, any>) => React.ReactNode> = {
 };
 
 function Box({ ic, label, value, cls = "" }: { ic: string; label: string; value: string; cls?: string }) {
+  if (!value || value === "—" || value === "-") return null; // ফাঁকা তথ্যের ঘর দেখানো হয় না
   const stroke = cls === "vac" ? W : cls === "dead" ? R : P;
   return (
     <div className={`jb ${cls}`.trim()}>
