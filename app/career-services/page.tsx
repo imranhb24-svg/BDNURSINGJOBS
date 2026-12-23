@@ -1,3 +1,4 @@
+import { getSettings } from "../lib/settings";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMeta } from "../lib/seo";
@@ -17,16 +18,17 @@ const icons = {
   guide: <svg width="30" height="30" viewBox="0 0 24 24" {...S}><path d="M2 9l10-5 10 5-10 5z" /><path d="M6 11v5c3 3 9 3 12 0v-5" /></svg>,
   job: <svg width="30" height="30" viewBox="0 0 24 24" {...S}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18" /></svg>,
 };
-const items = [
-  { href: "/cv-service", tag: "সার্ভিস", btn: "সার্ভিস দেখুন", ic: icons.cv, t: "CV তৈরি ও সার্ভিস", d: "প্রফেশনাল CV, কভার লেটার ও চাকরিতে আবেদন সেবা।" },
-  { href: "/articles", tag: "গাইডলাইন", btn: "লেখা পড়ুন", ic: icons.guide, t: "ক্যারিয়ার গাইডলাইন", d: "নার্সিং পেশা ও শিক্ষা বিষয়ক প্রয়োজনীয় তথ্য ও লেখা।" },
-  { href: "/jobs", tag: "চাকরি", btn: "চাকরি দেখুন", ic: icons.job, t: "চাকরির বিজ্ঞপ্তি", d: "সরকারি ও বেসরকারি নার্সিং চাকরির সর্বশেষ বিজ্ঞপ্তি।" },
-];
-
-export default function Page() {
+export default async function Page() {
+  const st = await getSettings();
+  const c = st.career;
+  const items = [
+    { href: "/cv-service", ic: icons.cv, t: c.cv_t, d: c.cv_d, btn: c.cv_b },
+    { href: "/articles", ic: icons.guide, t: c.guide_t, d: c.guide_d, btn: c.guide_b },
+    { href: "/jobs", ic: icons.job, t: c.job_t, d: c.job_d, btn: c.job_b },
+  ];
   return (
     <SiteShell>
-      <PageHead title="ক্যারিয়ার" crumb="ক্যারিয়ার" intro="CV তৈরি, আবেদন সহায়তা ও ক্যারিয়ার গাইডলাইন।" kind="career" />
+      <PageHead title={st.pages.career_t} crumb="ক্যারিয়ার" intro={st.pages.career_i} kind="career" />
       <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
         <FilterList
           all="সব সেবা"
@@ -48,8 +50,8 @@ export default function Page() {
           ) }))}
         />
         <div className="xcta">
-          <b>সঠিক ক্যারিয়ার গড়ুন, আমাদের সাথে থাকুন</b>
-          <Link href="/cv-service">CV সার্ভিস দেখুন <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link>
+          <b>{c.cta}</b>
+          <Link href="/cv-service">{c.cta_b} <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link>
         </div>
       </section>
     </SiteShell>

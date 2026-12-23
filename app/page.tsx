@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const own = safeHref(h.image);
   const title = `${h.headline} ${h.highlight}`.replace(/\s+/g, " ").trim() || `${d.site_name} — ${d.tagline}`;
   const description = [h.pill, h.subline].map((x) => (x || "").trim()).filter(Boolean).join("। ") || d.description;
-  return pageMeta("/", { title, description }, { image: own || "/og-home.jpg", imageSized: !own });
+  return pageMeta("/", { title, description }, { image: own || "/og-home-v2.jpg", imageSized: !own });
 }
 
 const tiles = [

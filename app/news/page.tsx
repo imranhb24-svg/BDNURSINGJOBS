@@ -1,3 +1,4 @@
+import { getSettings, tabChips } from "../lib/settings";
 import type { Metadata } from "next";
 import CardList from "../components/CardList";
 import SiteShell from "../components/SiteShell";
@@ -18,20 +19,17 @@ export default async function Page({ searchParams }: { searchParams?: Promise<{ 
   const sp = searchParams ? await searchParams : undefined;
   if (sp?.id) return <DetailView table="news" id={sp.id} crumb="নিউজ" back="/news" />;
   const rows = await sbGet<Row>("news", "order=created_at.desc");
+  const st = await getSettings();
   return (
     <SiteShell>
-      <PageHead title="নিউজ" crumb="নিউজ" intro="নার্সিং ও স্বাস্থ্য বিষয়ক সর্বশেষ সংবাদ।" />
+      <PageHead title={st.pages.news_t} crumb="নিউজ" intro={st.pages.news_i} />
       <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
         {rows.length === 0 && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এখনো কিছু যোগ করা হয়নি।</div>}
         <CardList
           rows={rows}
           path="news"
           all="সব নিউজ"
-          chips={[
-            { label: "নিয়োগ", kws: ["নিয়োগ", "চাকরি"] },
-            { label: "শিক্ষা ও ভর্তি", kws: ["শিক্ষা", "ভর্তি", "পরীক্ষা"] },
-            { label: "স্বাস্থ্য", kws: ["স্বাস্থ্য", "হাসপাতাল"] },
-          ]}
+          chips={tabChips(st.tabs, "news")}
         />
       </section>
     </SiteShell>

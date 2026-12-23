@@ -113,7 +113,7 @@ export default async function DetailView({ table, id, crumb, back }: { table: st
       <PageHead title={row.title} crumb={crumb} />
       <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
         <div className="panel prose" style={{ padding: 28 }}>
-          {row.image_url && <NewsImage src={row.image_url} alt={row.title} style={{ width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: 14, marginBottom: 12, display: "block" }} markWidth={90} />}
+          <NewsImage src={row.image_url} alt={row.title} style={{ width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: 14, marginBottom: 12, display: "block" }} markWidth={90} />
           <div className="shrow">
             <p style={{ color: "#6B5863", fontSize: 15, margin: 0 }}>{fmtDate(row.published_on ?? row.created_at)}</p>
             <ShareBar path={`${back}/${row.id}`} title={row.title} />

@@ -1,3 +1,4 @@
+import { getSettings, tabChips } from "../lib/settings";
 import ResultSearch from "../components/ResultSearch";
 import type { Metadata } from "next";
 import ListPage from "../components/ListPage";
@@ -21,7 +22,8 @@ export default async function Page({ searchParams }: { searchParams?: Promise<{ 
   const pdfs = rows
     .filter((r) => /^https:\/\/.+\.pdf(\?.*)?$/i.test(r.link || ""))
     .map((r) => ({ id: r.id, title: r.title, url: r.link! }));
-  return <ListPage top={<ResultSearch results={pdfs} />} title="ফলাফল" crumb="ফলাফল" intro="নিয়োগ ও ভর্তি পরীক্ষার ফলাফল এক জায়গায়।" items={items} kind="result"
-    chips={[{ label: "নিয়োগ ফলাফল", kw: "নিয়োগ" }, { label: "ভর্তি পরীক্ষার ফলাফল", kw: "ভর্তি" }]}
+  const st = await getSettings();
+  return <ListPage top={<ResultSearch results={pdfs} />} title={st.pages.res_t} crumb="ফলাফল" intro={st.pages.res_i} items={items} kind="result"
+    chips={tabChips(st.tabs, "res").map((c) => ({ label: c.label, kw: c.kws[0] }))}
     heading="সাম্প্রতিক ফলাফল" emptyTitle="ফলাফল প্রকাশিত হয়নি" emptyText="বর্তমানে কোনো ফলাফল প্রকাশিত হয়নি। পরবর্তীতে আবার চেষ্টা করুন।" />;
 }

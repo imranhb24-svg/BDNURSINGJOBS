@@ -1,3 +1,4 @@
+import { getSettings, tabChips } from "../lib/settings";
 import type { Metadata } from "next";
 import { pageMeta } from "../lib/seo";
 import SiteShell from "../components/SiteShell";
@@ -13,9 +14,10 @@ type C = Row & { category?: string | null; is_featured?: boolean };
 
 export default async function Page() {
   const rows = await sbGet<C>("courses", "is_published=eq.true&order=is_featured.desc,created_at.desc");
+  const st = await getSettings();
   return (
     <SiteShell>
-      <PageHead title="অনলাইন কোর্স" crumb="কোর্স" intro="কোর্স, স্টাডি নোট ও লার্নিং ম্যাটেরিয়াল এক জায়গায়।" kind="course" />
+      <PageHead title={st.pages.course_t} crumb="কোর্স" intro={st.pages.course_i} kind="course" />
       <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
         <CoursesView rows={rows} />
       </section>

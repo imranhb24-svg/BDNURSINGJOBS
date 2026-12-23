@@ -34,6 +34,49 @@ const GROUPS: { key: string; title: string; note?: string; fields: FieldDef[] }[
     { k: "logo", l: "ওয়েবসাইট লোগো", img: true, hint: "লিংক দিন অথবা আপলোড করুন (বর্গাকার ছবি ভালো)" },
     { k: "image", l: "ডিফল্ট সোশ্যাল শেয়ার ছবি", img: true, hint: "১২০০×৬৩০ ছবি ভালো। https:// লিংক অথবা আপলোড" },
   ] },
+  { key: "pages", title: "পেজের শিরোনাম ও বিবরণ", note: "ঘর ফাঁকা রাখলে আগের লেখা থাকবে।", fields: [
+    { k: "news_t", l: "নিউজ: শিরোনাম" },
+    { k: "news_i", l: "নিউজ: ছোট বিবরণ" },
+    { k: "art_t", l: "আর্টিকেল: শিরোনাম" },
+    { k: "art_i", l: "আর্টিকেল: ছোট বিবরণ" },
+    { k: "res_t", l: "ফলাফল: শিরোনাম" },
+    { k: "res_i", l: "ফলাফল: ছোট বিবরণ" },
+    { k: "course_t", l: "কোর্স: শিরোনাম" },
+    { k: "course_i", l: "কোর্স: ছোট বিবরণ" },
+    { k: "career_t", l: "ক্যারিয়ার: শিরোনাম" },
+    { k: "career_i", l: "ক্যারিয়ার: ছোট বিবরণ" },
+  ] },
+  { key: "tabs", title: "ফিল্টার ট্যাব", note: "শব্দগুলো কমা দিয়ে লিখুন। শিরোনামে শব্দ মিললে পোস্টটি ওই ট্যাবে আসবে।", fields: [
+    { k: "news1", l: "নিউজ ট্যাব 1: নাম" },
+    { k: "news1k", l: "নিউজ ট্যাব 1: শব্দ" },
+    { k: "news2", l: "নিউজ ট্যাব 2: নাম" },
+    { k: "news2k", l: "নিউজ ট্যাব 2: শব্দ" },
+    { k: "news3", l: "নিউজ ট্যাব 3: নাম" },
+    { k: "news3k", l: "নিউজ ট্যাব 3: শব্দ" },
+    { k: "art1", l: "আর্টিকেল ট্যাব 1: নাম" },
+    { k: "art1k", l: "আর্টিকেল ট্যাব 1: শব্দ" },
+    { k: "art2", l: "আর্টিকেল ট্যাব 2: নাম" },
+    { k: "art2k", l: "আর্টিকেল ট্যাব 2: শব্দ" },
+    { k: "art3", l: "আর্টিকেল ট্যাব 3: নাম" },
+    { k: "art3k", l: "আর্টিকেল ট্যাব 3: শব্দ" },
+    { k: "res1", l: "ফলাফল ট্যাব 1: নাম" },
+    { k: "res1k", l: "ফলাফল ট্যাব 1: শব্দ" },
+    { k: "res2", l: "ফলাফল ট্যাব 2: নাম" },
+    { k: "res2k", l: "ফলাফল ট্যাব 2: শব্দ" },
+  ] },
+  { key: "career", title: "ক্যারিয়ার পেজের কার্ড", note: "ঘর ফাঁকা রাখলে আগের লেখা থাকবে।", fields: [
+    { k: "cv_t", l: "কার্ড ১ (CV): নাম" },
+    { k: "cv_d", l: "কার্ড ১ (CV): বিবরণ" },
+    { k: "cv_b", l: "কার্ড ১ (CV): বাটন" },
+    { k: "guide_t", l: "কার্ড ২ (গাইডলাইন): নাম" },
+    { k: "guide_d", l: "কার্ড ২ (গাইডলাইন): বিবরণ" },
+    { k: "guide_b", l: "কার্ড ২ (গাইডলাইন): বাটন" },
+    { k: "job_t", l: "কার্ড ৩ (চাকরি): নাম" },
+    { k: "job_d", l: "কার্ড ৩ (চাকরি): বিবরণ" },
+    { k: "job_b", l: "কার্ড ৩ (চাকরি): বাটন" },
+    { k: "cta", l: "নিচের বক্সের লেখা" },
+    { k: "cta_b", l: "নিচের বক্সের বাটন" },
+  ] },
   { key: "pageimg", title: "পেজের হিরো ছবি (বাস্তব ছবি)", note: "প্রতিটি পেজের ব্যানারের ডান পাশে দেখানোর ছবি। শুধু বস্তুর ছবি (বই, নথি, হাসপাতাল ভবন, যন্ত্রপাতি) ব্যবহার করুন; আপলোডের আগে নিশ্চিত করুন ছবিটি বাণিজ্যিক ব্যবহারের জন্য লাইসেন্সপ্রাপ্ত (যেমন Unsplash/Pexels/Pixabay)। ফাঁকা রাখলে শুধু ব্র্যান্ড রঙের ব্যানার দেখাবে।", fields: [
     { k: "career", l: "ক্যারিয়ার", img: true }, { k: "cv", l: "CV সার্ভিস", img: true }, { k: "jobs", l: "চাকরির ডিটেইল/তালিকা পেজ", img: true },
     { k: "result", l: "রেজাল্ট", img: true }, { k: "exam", l: "পরীক্ষার প্রস্তুতি", img: true }, { k: "course", l: "কোর্স ও স্টাডি ম্যাটেরিয়াল", img: true },
@@ -49,6 +92,9 @@ const EMPTY: Record<string, Record<string, string>> = {
   footer: { about: "", copyright: "" },
   seo: { site_name: "", title_suffix: "", tagline: "", description: "", image: "", logo: "" },
   cv: { price: "" },
+  pages: {"news_t": "", "news_i": "", "art_t": "", "art_i": "", "res_t": "", "res_i": "", "course_t": "", "course_i": "", "career_t": "", "career_i": ""},
+  tabs: {"news1": "", "news1k": "", "news2": "", "news2k": "", "news3": "", "news3k": "", "art1": "", "art1k": "", "art2": "", "art2k": "", "art3": "", "art3k": "", "res1": "", "res1k": "", "res2": "", "res2k": ""},
+  career: {"cv_t": "", "cv_d": "", "cv_b": "", "guide_t": "", "guide_d": "", "guide_b": "", "job_t": "", "job_d": "", "job_b": "", "cta": "", "cta_b": ""},
   pageimg: { career: "", cv: "", jobs: "", result: "", exam: "", course: "", news: "", article: "", info: "" },
 };
 
@@ -145,7 +191,7 @@ export default function SiteAdmin() {
       const value: Record<string, string> = {};
       for (const [k, v] of Object.entries(vals[key])) value[k] = String(v ?? "").trim().slice(0, 600);
       await api("site_settings?on_conflict=key", token, { method: "POST", body: JSON.stringify({ key, value, updated_at: new Date().toISOString() }), headers: { Prefer: "resolution=merge-duplicates,return=minimal" } });
-      say("সংরক্ষণ হয়েছে। সাইটে কয়েক সেকেন্ডের মধ্যে দেখা যাবে।");
+      say("সংরক্ষণ হয়েছে। সাইটে প্রায় ১ মিনিটের মধ্যে দেখা যাবে।");
     } catch { say("সংরক্ষণ করা যায়নি। SQL চালানো হয়েছে কি না দেখুন।", true); }
     setBusy("");
   }
