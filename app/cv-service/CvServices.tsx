@@ -110,6 +110,25 @@ export default function CvServices({ services }: { services: Service[] }) {
       .catch(() => { reqRef.current[cat] = false; setCache((c) => ({ ...c, [cat]: { status: "error", items: [] } })); });
   }, []);
 
+  // ফোনের ব্যাক বাটন: পাতা ছেড়ে না গিয়ে সবচেয়ে উপরের খোলা জানালাটি বন্ধ হবে
+  const depth = (openCat ? 1 : 0) + (viewIdx !== null ? 1 : 0) + (orderFor ? 1 : 0);
+  const pushed = useRef(0);
+  const skip = useRef(false);
+  const closeTop = useRef(() => {});
+  closeTop.current = () => { if (orderFor) setOrderFor(null); else if (viewIdx !== null) setViewIdx(null); else setOpenCat(null); };
+  useEffect(() => {
+    while (pushed.current < depth) { window.history.pushState({ ...window.history.state, layer: ++pushed.current }, ""); }
+    if (pushed.current > depth) { skip.current = true; window.history.go(depth - pushed.current); pushed.current = depth; }
+  }, [depth]);
+  useEffect(() => {
+    const back = () => {
+      if (skip.current) { skip.current = false; return; }
+      if (pushed.current > 0) { pushed.current--; closeTop.current(); }
+    };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
+
   const openGallery = (cat: DemoCategory) => { setOpenCat(cat); setViewIdx(null); load(cat); };
   const closeAll = () => { setViewIdx(null); setOpenCat(null); };
 

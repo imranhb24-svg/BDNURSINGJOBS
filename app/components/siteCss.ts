@@ -538,4 +538,10 @@ html,body{max-width:100%;overflow-x:clip}
 .chipbar svg{flex:0 0 auto}
 .dl-on,.dl-on *{color:#C62828!important}
 .dl-off,.dl-off *{color:#7A7078!important}
+.crx-card{position:relative}
+.crx-act{display:flex;align-items:center;gap:12px;margin-top:6px}
+.crx-act .crx-btn{margin-top:0}
+.crx-act .crx-btn::after{content:"";position:absolute;inset:0}
+.crx-act .shc{z-index:2}
+.crx-card:has(.shpop){z-index:5}
 `;

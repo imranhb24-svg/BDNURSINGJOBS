@@ -1,3 +1,4 @@
+import ShareBar from "../components/ShareBar";
 import { getSettings } from "../lib/settings";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -39,14 +40,17 @@ export default async function Page() {
             { label: "চাকরি", kws: ["/jobs"] },
           ]}
           items={items.map((x) => ({ key: x.href, text: x.href, node: (
-            <Link key={x.href} href={x.href} className="crx-card">
+            <div key={x.href} className="crx-card">
               <span className="crx-tile" aria-hidden="true">{x.ic}</span>
               <span className="crx-main">
                 <b>{x.t}</b>
                 <span className="crx-d">{x.d}</span>
-                <span className="crx-btn">{x.btn} ▶</span>
+                <span className="crx-act">
+                  <Link href={x.href} className="crx-btn">{x.btn} ▶</Link>
+                  <ShareBar path={x.href} title={x.t} variant="compact" />
+                </span>
               </span>
-            </Link>
+            </div>
           ) }))}
         />
         <div className="xcta">

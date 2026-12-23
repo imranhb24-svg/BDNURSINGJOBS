@@ -60,7 +60,14 @@ export default function ShareBar({ path, title = "", variant = "bar" }: P) {
       else pop(`https://www.facebook.com/dialog/send?link=${u()}&redirect_uri=${u()}&app_id=966242223397117`);
     }
   };
-  const toggle = (e: React.MouseEvent) => { stop(e); setOpen((v) => !v); };
+  // ফোনে নিজস্ব শেয়ার মেনু খোলে; না থাকলে আইকনের ছোট বক্স
+  async function toggle(e: React.MouseEvent) {
+    stop(e);
+    if (typeof navigator !== "undefined" && (navigator as any).share && window.matchMedia("(max-width:700px)").matches) {
+      try { await (navigator as any).share({ title, url: url() }); return; } catch (err: any) { if (err?.name === "AbortError") return; }
+    }
+    setOpen((v) => !v);
+  }
 
   const btns = (
     <>
