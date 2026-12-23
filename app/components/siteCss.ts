@@ -536,4 +536,6 @@ html,body{max-width:100%;overflow-x:clip}
 .chipbar button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid #E0CCD8;background:#fff;color:#4B3A45;font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
 .chipbar button[aria-pressed="true"]{background:#B0006D;border-color:#B0006D;color:#fff}
 .chipbar svg{flex:0 0 auto}
+.dl-on,.dl-on *{color:#C62828!important}
+.dl-off,.dl-off *{color:#7A7078!important}
 `;

@@ -8,7 +8,7 @@ import OrgLogo from "../components/OrgLogo";
 import type { Job } from "./data";
 import { TYPES, SORTS } from "./consts";
 
-export type JobRow = Job & { isNew: boolean; pubText: string; dlText: string };
+export type JobRow = Job & { isNew: boolean; pubText: string; closed?: boolean; dlText: string };
 type Props = { jobs: JobRow[]; total: number; page: number; pages: number; districts: string[]; q: string; type: string; district: string; sort: string; error: boolean };
 
 const S = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -117,7 +117,7 @@ export default function JobsList({ jobs, total, page, pages, districts, q: q0, t
                   <div className="jp-dates">
                     {j.pubText && <span><svg width="17" height="17" viewBox="0 0 24 24" {...S} style={{ color: M }}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>প্রকাশিত: {j.pubText}</span>}
                     {j.pubText && j.dlText && <i className="jp-sep" />}
-                    {j.dlText && <span><svg width="17" height="17" viewBox="0 0 24 24" {...S} style={{ color: M }}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>আবেদনের শেষ তারিখ: {j.dlText}</span>}
+                    {j.dlText && <span className={j.closed ? "dl-off" : "dl-on"}><svg width="17" height="17" viewBox="0 0 24 24" {...S} style={{ color: "currentColor" }}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{j.closed ? "আবেদনের সময় শেষ" : `আবেদনের শেষ তারিখ: ${j.dlText}`}</span>}
                   </div>
                   <div className="jp-act">
                     <ShareBar path={`/jobs/${j.id}`} title={j.title} variant="compact" />

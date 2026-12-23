@@ -1,3 +1,4 @@
+import { isClosed } from "../lib/deadline";
 import type { Metadata } from "next";
 import SiteShell from "../components/SiteShell";
 import PageHead from "../components/PageHead";
@@ -44,6 +45,7 @@ export default async function JobsPage({ searchParams }: { searchParams?: Promis
     isNew: !!j.created_at && now - new Date(j.created_at).getTime() < 3 * 86400e3,
     pubText: fmt(j.created_at),
     dlText: fmt(j.deadline),
+    closed: isClosed(j.deadline),
   }));
   const pages = Math.max(1, Math.ceil(res.total / PAGE_SIZE));
 

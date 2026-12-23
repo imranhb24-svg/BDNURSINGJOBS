@@ -1,3 +1,4 @@
+import { isClosed } from "./lib/deadline";
 import type { Metadata } from "next";
 import { pageMeta, getSeoDefaults } from "./lib/seo";
 import Link from "next/link";
@@ -120,7 +121,7 @@ export default async function HomePage() {
                 <Link key={j.id} href={`/jobs/${j.id}`} className="job">
                   <OrgLogo src={j.logo_url} org={j.org} />
                   <span className="jm"><span className="jt font-bold">{j.title}</span><span className="jo font-bold">{j.org}{j.district ? <span className="jd"> · {j.district}</span> : null}</span></span>
-                  <span className="jr"><span className="xdl">আবেদনের শেষ তারিখ:<br /><b>{fmtDate(j.deadline)}</b></span></span>
+                  <span className="jr">{isClosed(j.deadline) ? <span className="xdl dl-off">আবেদনের সময় শেষ</span> : <span className="xdl dl-on">আবেদনের শেষ তারিখ:<br /><b>{fmtDate(j.deadline)}</b></span>}</span>
                 </Link>
               ))}
               <div style={{ textAlign: "center", marginTop: 8 }}><Link href="/jobs" className="xmore">আরও চাকরি দেখুন <Ico name="arrow" size={18} /></Link></div>

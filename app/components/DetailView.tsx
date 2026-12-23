@@ -73,7 +73,7 @@ async function NewsArticle({ row }: { row: NewsRow }) {
           <i aria-hidden="true" />
           <span>{author}</span>
         </p>
-        <ShareBar path={path} title={row.title} variant="round" />
+        <ShareBar path={path} title={row.title} />
 
         <figure className="artfig">
           <NewsImage src={row.image_url} alt={row.title} loading="eager" className="artimg" fallbackClassName="artimg" markWidth={90} />

@@ -1,3 +1,4 @@
+import { isClosed } from "../lib/deadline";
 import Link from "next/link";
 import SiteShell, { AdSlot } from "../components/SiteShell";
 import PageHead from "../components/PageHead";
@@ -62,7 +63,7 @@ export default async function JobDetailView({ id }: { id: string }) {
             <Box ic="pin" label="জেলা" value={job.district || "—"} />
             <Box ic="money" label="বেতন" value={job.salary || "—"} />
             {vac && <Box ic="users" label="পদসংখ্যা" value={vac} cls="vac" />}
-            <Box ic="cal" label="আবেদনের শেষ তারিখ" value={fmtDate(job.deadline)} cls="dead" />
+            <Box ic="cal" label="আবেদনের শেষ তারিখ" value={isClosed(job.deadline) ? "আবেদনের সময় শেষ" : fmtDate(job.deadline)} cls={isClosed(job.deadline) ? "dead dl-off" : "dead dl-on"} />
           </div>
 
           {job.qualification && (

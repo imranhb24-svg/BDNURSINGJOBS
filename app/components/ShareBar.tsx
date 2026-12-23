@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-type P = { path: string; title?: string; variant?: "bar" | "compact" | "round" };
+type P = { path: string; title?: string; variant?: "bar" | "compact" };
 
 const S = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const F = { fill: "currentColor" } as const;
@@ -60,13 +60,7 @@ export default function ShareBar({ path, title = "", variant = "bar" }: P) {
       else pop(`https://www.facebook.com/dialog/send?link=${u()}&redirect_uri=${u()}&app_id=966242223397117`);
     }
   };
-  async function native(e: React.MouseEvent) {
-    stop(e);
-    if (typeof navigator !== "undefined" && (navigator as any).share && window.matchMedia("(max-width:700px)").matches) {
-      try { await (navigator as any).share({ title, url: url() }); return; } catch (err: any) { if (err?.name === "AbortError") return; }
-    }
-    setOpen((v) => !v);
-  }
+  const toggle = (e: React.MouseEvent) => { stop(e); setOpen((v) => !v); };
 
   const btns = (
     <>
@@ -78,24 +72,13 @@ export default function ShareBar({ path, title = "", variant = "bar" }: P) {
     </>
   );
 
-  const round = (
-    <>
-      <button type="button" className="shb fb" onClick={go("fb")} aria-label="Facebook-এ শেয়ার" title="Facebook">{I.fb}</button>
-      <button type="button" className="shb tw" onClick={go("x")} aria-label="Twitter/X-এ শেয়ার" title="Twitter / X">{I.tw}</button>
-      <button type="button" className="shb li" onClick={go("li")} aria-label="LinkedIn-এ শেয়ার" title="LinkedIn">{I.li}</button>
-      <button type="button" className="shb wa" onClick={go("wa")} aria-label="WhatsApp-এ শেয়ার" title="WhatsApp">{I.wa}</button>
-    </>
-  );
-
   return (
     <>
-      {variant === "round" ? (
-        <span className="shround" role="group" aria-label="শেয়ার করুন">{round}</span>
-      ) : variant === "bar" ? (
+      {variant === "bar" ? (
         <span className="shbar" role="group" aria-label="শেয়ার করুন"><span className="shl">শেয়ার</span>{btns}</span>
       ) : (
         <span className="shc" ref={root}>
-          <button type="button" className="shb ci" onClick={native} aria-label="শেয়ার করুন" title="শেয়ার" aria-expanded={open}>{I.share}</button>
+          <button type="button" className="shb ci" onClick={toggle} aria-label="শেয়ার করুন" title="শেয়ার" aria-expanded={open}>{I.share}</button>
           {open && <span className="shpop" onClick={(e) => e.stopPropagation()}>{btns}</span>}
         </span>
       )}
