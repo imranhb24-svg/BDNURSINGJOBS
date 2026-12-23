@@ -605,9 +605,10 @@ html,body{max-width:100%;overflow-x:clip}
 .xfeat{margin-top:-28px}
 }
 /* বক্স টেনে বড় করা হয় না, তাই ভেতরে ফাঁকা থাকে না */
-.hm-jobs .xpb{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px}
+.hm-jobs .xpb{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px}
+.hm-jobs .xpb>*{flex:1 1 420px;min-width:0}
 .hm-jobs .xpb>*{margin:0!important}
-.hm-jobs .xpb>div:last-child{grid-column:1/-1;padding-top:0!important}
+.hm-jobs .xpb>div:last-child{flex-basis:100%;padding-top:0!important}
 .hm-trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .hm-trio .hm-promo{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;text-align:left;align-content:center;column-gap:10px}
 .hm-trio .hm-promo p{width:100%}
@@ -622,4 +623,8 @@ html,body{max-width:100%;overflow-x:clip}
 .site{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .site>*{flex-shrink:0}
 .site>footer{flex:1 0 auto}
+/* লম্বা স্ক্রিনে বাড়তি জায়গা ফুটারের অংশগুলোর মধ্যে ভাগ হয় */
+.site>footer{display:flex;flex-direction:column}
+.site>footer>.wrap{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.site>footer .xf2-logo{align-self:flex-start}
 `;

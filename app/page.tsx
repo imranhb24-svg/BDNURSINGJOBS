@@ -88,7 +88,7 @@ export default async function HomePage() {
     { i: "cv", v: `${bn(Number(st.counters.cv) || 0)}+`, n: Number(st.counters.cv) || 0, l: "জন CV তৈরি করেছেন" },
   ].filter((x) => x.n > 0);
   // Featured চাকরির পর বাকি চলমান চাকরি দিয়ে কলামটি ভরা হয়
-  const listJobs = [...jobs, ...recent.filter((j) => !isClosed(j.deadline) && !jobs.some((f) => f.id === j.id))].slice(0, 5);
+  const listJobs = [...jobs.filter((j) => !isClosed(j.deadline)), ...recent.filter((j) => !isClosed(j.deadline) && !jobs.some((f) => f.id === j.id))].slice(0, 5);
   const heroD = safeHref(h.image) || "/hero-hospital.jpg";
   const heroM = safeHref(h.image_m) || safeHref(h.image) || "/hero-hospital-m.jpg";
   const top = news[0];
@@ -128,7 +128,7 @@ export default async function HomePage() {
 
       {listJobs.length > 0 && (
         <section className="wrap hm-jobs" style={{ paddingTop: 12 }}>
-            <div className="xph"><span style={{ display: "flex", gap: 10, alignItems: "center" }}><Ico name="star" size={22} fill />{jobs.length ? "Featured Jobs" : "চলমান চাকরি"}</span><Link href="/jobs">সকল চাকরি দেখুন →</Link></div>
+            <div className="xph"><span style={{ display: "flex", gap: 10, alignItems: "center" }}><Ico name="star" size={22} fill />চলমান চাকরি</span><Link href="/jobs">সকল চাকরি দেখুন →</Link></div>
             <div className="xpb">
               {listJobs.map((j) => (
                 <Link key={j.id} href={`/jobs/${j.id}`} className="job">
@@ -141,6 +141,14 @@ export default async function HomePage() {
             </div>
         </section>
       )}
+
+      <section className="wrap" style={{ paddingTop: 10 }}>
+        <div className="xstats" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
+          {stats.map((x) => (
+            <div key={x.l} className="xstc"><span className="ic"><Icon name={x.i} /></span><b>{x.v}</b><span>{x.l}</span></div>
+          ))}
+        </div>
+      </section>
 
       <section className="wrap" style={{ paddingTop: 10 }}>
         <div className="hm-trio">
@@ -170,13 +178,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="wrap" style={{ paddingTop: 10 }}>
-        <div className="xstats" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
-          {stats.map((x) => (
-            <div key={x.l} className="xstc"><span className="ic"><Icon name={x.i} /></span><b>{x.v}</b><span>{x.l}</span></div>
-          ))}
-        </div>
-      </section>
 
       <section className="wrap hm-news" style={{ paddingTop: 10 }}>
           <div className="xcard" style={{ padding: 0, overflow: "hidden" }}>
