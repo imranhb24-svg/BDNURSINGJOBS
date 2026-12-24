@@ -11,7 +11,7 @@ import OrgLogo from "./components/OrgLogo";
 import NewsImage from "./components/NewsImage";
 import { HeroSearch } from "./components/SearchUI";
 import { getSettings, safeHref } from "./lib/settings";
-import { sbGet, fmtDate, type Row, sbCount, sbUrl, sbKey } from "./lib/supabase";
+import { sbGet, fmtDate, type Row, sbUrl, sbKey } from "./lib/supabase";
 import type { Job } from "./jobs/data";
 
 export const dynamic = "force-dynamic";
@@ -71,12 +71,11 @@ async function examTakers() {
 }
 
 export default async function HomePage() {
-  const [jobs, recent, st, news, nJobs, takers, articles] = await Promise.all([
+  const [jobs, recent, st, news, takers, articles] = await Promise.all([
     sbGet<Job>("jobs", "is_featured=eq.true&order=created_at.desc&limit=3"),
     sbGet<Job>("jobs", "order=created_at.desc&limit=30"),
     getSettings(),
     sbGet<Row>("news", "order=created_at.desc&limit=5"),
-    sbCount("jobs"),
     examTakers(),
     sbGet<Row>("articles", "order=created_at.desc&limit=3"),
   ]);
@@ -91,9 +90,9 @@ export default async function HomePage() {
   ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 4);
   // শূন্য হলে ঘরটি দেখানো হয় না
   const stats = [
-    { i: "mcq", v: bn(takers), n: takers, l: "জন পরীক্ষার্থী" },
-    { i: "job", v: bn(nJobs), n: nJobs, l: "চাকরির বিজ্ঞপ্তি" },
-    { i: "cv", v: `${bn(Number(st.counters.cv) || 0)}+`, n: Number(st.counters.cv) || 0, l: "জন CV তৈরি করেছেন" },
+    { i: "M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15.5c3-1 8 .5 8 4.5", v: bn(takers), n: takers, l: "পরীক্ষায় অংশগ্রহণ" },
+    { i: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", v: `${bn(Number(st.counters.visitors) || 0)}+`, n: Number(st.counters.visitors) || 0, l: "মোট ভিজিটর" },
+    { i: "M6 3h9l4 4v14H6zM9 12h7M9 16h7", v: `${bn(Number(st.counters.cv) || 0)}+`, n: Number(st.counters.cv) || 0, l: "জন CV তৈরি করেছেন" },
   ].filter((x) => x.n > 0);
   // Featured চাকরির পর বাকি চলমান চাকরি দিয়ে কলামটি ভরা হয়
   const listJobs = [...jobs.filter((j) => !isClosed(j.deadline)), ...recent.filter((j) => !isClosed(j.deadline) && !jobs.some((f) => f.id === j.id))].slice(0, 5);
@@ -101,9 +100,9 @@ export default async function HomePage() {
   const heroM = safeHref(h.image_m) || safeHref(h.image) || "/hero-hospital-m.jpg";
   const slides = [
     { pill: h.pill, title: h.headline, gold: h.highlight, sub: h.subline, img: heroD, imgM: heroM },
-    { pill: "নার্সিং চাকরি", title: "সরকারি ও বেসরকারি", gold: "নিয়োগ বিজ্ঞপ্তি", sub: "সর্বশেষ চাকরির খবর ও আবেদনের শেষ তারিখ", img: "/slides/care.jpg", imgM: "/slides/care-m.jpg" },
-    { pill: "পরীক্ষার প্রস্তুতি", title: "ঘরে বসে", gold: "মডেল টেস্ট দিন", sub: "MCQ ও কুইজ দিয়ে নিজেকে যাচাই করুন", img: "/slides/exam.jpg", imgM: "/slides/exam-m.jpg" },
-    { pill: "CV সার্ভিস", title: "আপনার স্বপ্নের চাকরির জন্য", gold: "প্রফেশনাল CV", sub: "CV, কভার লেটার ও আবেদন সহায়তা", img: "/slides/cv.jpg", imgM: "/slides/cv-m.jpg" },
+    { pill: "নার্সিং চাকরি", title: "সরকারি ও বেসরকারি", gold: "নিয়োগ বিজ্ঞপ্তি", sub: "সর্বশেষ চাকরি ও আবেদনের তারিখ", img: "/slides/care.jpg", imgM: "/slides/care-m.jpg" },
+    { pill: "পরীক্ষার প্রস্তুতি", title: "ঘরে বসে", gold: "মডেল টেস্ট দিন", sub: "MCQ ও কুইজে নিজেকে যাচাই করুন", img: "/slides/exam.jpg", imgM: "/slides/exam-m.jpg" },
+    { pill: "CV সার্ভিস", title: "চাকরির আবেদনে", gold: "প্রফেশনাল CV", sub: "CV, কভার লেটার ও আবেদন সহায়তা", img: "/slides/cv.jpg", imgM: "/slides/cv-m.jpg" },
   ];
   const top = news[0];
 
@@ -177,7 +176,7 @@ export default async function HomePage() {
       <section className="wrap" style={{ paddingTop: 10 }}>
         <div className="xstats" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
           {stats.map((x) => (
-            <div key={x.l} className="xstc"><span className="ic"><Icon name={x.i} /></span><b>{x.v}</b><span>{x.l}</span></div>
+            <div key={x.l} className="xstc"><span className="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={x.i} /></svg></span><b>{x.v}</b><span>{x.l}</span></div>
           ))}
         </div>
       </section>

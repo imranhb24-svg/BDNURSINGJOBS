@@ -650,4 +650,12 @@ html,body{max-width:100%;overflow-x:clip}
 .hs-slide,.hs-img{animation:none}
 .hs-slide:first-child,.xhero picture:first-of-type .hs-img{opacity:1}
 }
+.hs-slide{justify-content:flex-start}
+.hs-h .gold{display:block}
+@media (max-width:860px){
+.xhero{grid-template-columns:minmax(0,1.2fr) minmax(0,.6fr);padding-bottom:30px}
+.hs-h{font-size:clamp(19px,5.4vw,32px);line-height:1.3;text-wrap:balance}
+.hs-slide .xsub{font-size:clamp(12.5px,3.4vw,16px);margin-bottom:6px;text-wrap:balance}
+}
+.art .shbar{margin-top:-6px;margin-bottom:16px}
 `;

@@ -42,6 +42,7 @@ const TABLES: Record<string, { label: string; one: string; fields: Field[]; feat
     label: "নিউজ", one: "নিউজ",
     fields: [
       { k: "title", l: "শিরোনাম", req: true },
+      { k: "author", l: "প্রতিবেদকের নাম (ঐচ্ছিক)", hint: "ফাঁকা রাখলে 'প্রতিবেদক' দেখাবে" },
       { k: "summary", l: "সংক্ষেপ", t: "area" },
       { k: "body", l: "পুরো লেখা", t: "area" },
       { k: "image_url", l: "ফিচার্ড ছবি (ঐচ্ছিক)", t: "image", hint: "ছবির লিংক দিন অথবা ফোন/কম্পিউটার থেকে আপলোড করুন" },
@@ -56,6 +57,7 @@ const TABLES: Record<string, { label: string; one: string; fields: Field[]; feat
     label: "আর্টিকেল", one: "আর্টিকেল",
     fields: [
       { k: "title", l: "শিরোনাম", req: true },
+      { k: "author", l: "প্রতিবেদকের নাম (ঐচ্ছিক)", hint: "ফাঁকা রাখলে 'প্রতিবেদক' দেখাবে" },
       { k: "summary", l: "সংক্ষেপ", t: "area" },
       { k: "body", l: "পুরো লেখা", t: "area" },
       { k: "seo_title", l: "SEO টাইটেল (ঐচ্ছিক)", hint: "ফাঁকা রাখলে শিরোনামই ব্যবহার হবে। ৬০ অক্ষরের মধ্যে ভালো" },
