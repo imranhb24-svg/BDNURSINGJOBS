@@ -12,6 +12,7 @@ export type Settings = {
   footer: { about: string; copyright: string };
   cv: { price: string };
   counters: Record<string, string>;
+  slides: Record<string, string>;
   pages: Record<string, string>;
   tabs: Record<string, string>;
   career: Record<string, string>;
@@ -31,8 +32,9 @@ export const DEFAULTS: Settings = {
   },
   footer: { about: "বাংলাদেশের নার্সদের জন্য একটি নির্ভরযোগ্য চাকরি ও ক্যারিয়ার প্ল্যাটফর্ম।", copyright: "Bdnursingjobs. সর্বস্বত্ব সংরক্ষিত" },
   cv: { price: config.cvPrice },
+  slides: {"s2_pill": "নার্সিং চাকরি", "s2_title": "সরকারি ও বেসরকারি", "s2_gold": "নিয়োগ বিজ্ঞপ্তি", "s2_sub": "সর্বশেষ চাকরি ও আবেদনের তারিখ", "s2_img": "", "s3_pill": "পরীক্ষার প্রস্তুতি", "s3_title": "ঘরে বসে", "s3_gold": "মডেল টেস্ট দিন", "s3_sub": "MCQ ও কুইজে নিজেকে যাচাই করুন", "s3_img": "", "s4_pill": "CV সার্ভিস", "s4_title": "চাকরির আবেদনে", "s4_gold": "প্রফেশনাল CV", "s4_sub": "CV, কভার লেটার ও আবেদন সহায়তা", "s4_img": ""},
   counters: { cv: "360", visitors: "5000" },
-  pages: {"news_t": "নিউজ", "news_i": "নার্সিং ও স্বাস্থ্য বিষয়ক সর্বশেষ সংবাদ।", "art_t": "আর্টিকেল", "art_i": "নার্সিং শিক্ষা ও পেশাগত বিষয়ে প্রয়োজনীয় লেখা।", "res_t": "ফলাফল", "res_i": "নিয়োগ ও ভর্তি পরীক্ষার ফলাফল এক জায়গায়।", "course_t": "অনলাইন কোর্স", "course_i": "কোর্স, স্টাডি নোট ও লার্নিং ম্যাটেরিয়াল এক জায়গায়।", "career_t": "ক্যারিয়ার", "career_i": "CV তৈরি, আবেদন সহায়তা ও ক্যারিয়ার গাইডলাইন।"},
+  pages: {"news_t": "নিউজ", "news_i": "নার্সিং ও স্বাস্থ্য বিষয়ক সর্বশেষ সংবাদ।", "art_t": "আর্টিকেল", "art_i": "নার্সিং শিক্ষা ও পেশাগত বিষয়ে প্রয়োজনীয় লেখা।", "res_t": "ফলাফল", "res_i": "নিয়োগ ও ভর্তি পরীক্ষার ফলাফল এক জায়গায়।", "course_t": "কোর্সসমূহ", "course_i": "আপনার দক্ষতা বাড়ান, ক্যারিয়ার গড়ুন", "career_t": "ক্যারিয়ার", "career_i": "CV তৈরি, আবেদন সহায়তা ও ক্যারিয়ার গাইডলাইন।"},
   tabs: {"news1": "নিয়োগ", "news1k": "নিয়োগ, চাকরি", "news2": "শিক্ষা ও ভর্তি", "news2k": "শিক্ষা, ভর্তি, পরীক্ষা", "news3": "স্বাস্থ্য", "news3k": "স্বাস্থ্য, হাসপাতাল", "art1": "নার্সিং শিক্ষা", "art1k": "শিক্ষা, ভর্তি, কোর্স", "art2": "ক্যারিয়ার", "art2k": "ক্যারিয়ার, চাকরি, নিয়োগ", "art3": "পরীক্ষা প্রস্তুতি", "art3k": "পরীক্ষা, প্রস্তুতি", "res1": "নিয়োগ ফলাফল", "res1k": "নিয়োগ", "res2": "ভর্তি পরীক্ষার ফলাফল", "res2k": "ভর্তি"},
   career: {"cv_t": "CV তৈরি ও সার্ভিস", "cv_d": "প্রফেশনাল CV, কভার লেটার ও চাকরিতে আবেদন সেবা।", "cv_b": "সার্ভিস দেখুন", "guide_t": "ক্যারিয়ার গাইডলাইন", "guide_d": "নার্সিং পেশা ও শিক্ষা বিষয়ক প্রয়োজনীয় তথ্য ও লেখা।", "guide_b": "লেখা পড়ুন", "job_t": "চাকরির বিজ্ঞপ্তি", "job_d": "সরকারি ও বেসরকারি নার্সিং চাকরির সর্বশেষ বিজ্ঞপ্তি।", "job_b": "চাকরি দেখুন", "cta": "সঠিক ক্যারিয়ার গড়ুন, আমাদের সাথে থাকুন", "cta_b": "CV সার্ভিস দেখুন"},
 };
@@ -45,7 +47,7 @@ export async function getSettings(): Promise<Settings> {
     if (!g || !r.value || typeof r.value !== "object") continue;
     for (const k of Object.keys(g)) {
       const v = (r.value as any)[k];
-      if (typeof v === "string" && (v || (r.key !== "pages" && r.key !== "career"))) g[k] = v; // শুধু লেখা নেওয়া হয়, HTML নয়
+      if (typeof v === "string" && (v || (r.key !== "pages" && r.key !== "career" && r.key !== "slides"))) g[k] = v; // শুধু লেখা নেওয়া হয়, HTML নয়
     }
   }
   return out;

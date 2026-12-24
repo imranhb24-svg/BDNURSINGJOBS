@@ -1,7 +1,10 @@
 import { getSettings, tabChips } from "../lib/settings";
 import ResultSearch from "../components/ResultSearch";
 import type { Metadata } from "next";
-import ListPage from "../components/ListPage";
+import SiteShell from "../components/SiteShell";
+import PageHead from "../components/PageHead";
+import FilterList from "../components/FilterList";
+import MediaCard, { EndBanner } from "../components/MediaCard";
 import DetailView from "../components/DetailView";
 import { sbGet, fmtDate, type Row } from "../lib/supabase";
 import { itemMeta } from "../lib/seo";
@@ -23,7 +26,20 @@ export default async function Page({ searchParams }: { searchParams?: Promise<{ 
     .filter((r) => /^https:\/\/.+\.pdf(\?.*)?$/i.test(r.link || ""))
     .map((r) => ({ id: r.id, title: r.title, url: r.link! }));
   const st = await getSettings();
-  return <ListPage top={<ResultSearch results={pdfs} />} title={st.pages.res_t} crumb="ফলাফল" intro={st.pages.res_i} items={items} kind="result"
-    chips={tabChips(st.tabs, "res").map((c) => ({ label: c.label, kw: c.kws[0] }))}
-    heading="সাম্প্রতিক ফলাফল" emptyTitle="ফলাফল প্রকাশিত হয়নি" emptyText="বর্তমানে কোনো ফলাফল প্রকাশিত হয়নি। পরবর্তীতে আবার চেষ্টা করুন।" />;
+  return (
+    <SiteShell>
+      <PageHead title={st.pages.res_t} crumb="ফলাফল" intro={st.pages.res_i} />
+      <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
+        <ResultSearch results={pdfs} />
+        <FilterList
+          all="সব ফলাফল"
+          className="mc-list"
+          chips={tabChips(st.tabs, "res")}
+          items={rows.map((r) => ({ key: String(r.id), text: r.title, node: <MediaCard href={`/results/${r.id}`} img={(r as any).image_url} title={r.title} badges={(r as any).badges || fmtDate(r.published_on ?? r.created_at).replace(",", "")} desc={(r as any).summary} btn="ফলাফল দেখুন" /> }))}
+        />
+        {rows.length === 0 && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এখনো কোনো ফলাফল প্রকাশ করা হয়নি।</div>}
+        <EndBanner href="/jobs" btn="চাকরি দেখুন" />
+      </section>
+    </SiteShell>
+  );
 }

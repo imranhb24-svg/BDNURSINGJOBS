@@ -1,16 +1,15 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
-import NewsImage from "../components/NewsImage";
+import MediaCard, { EndBanner } from "../components/MediaCard";
 
-export type CourseRow = { id: number | string; title: string; summary?: string | null; image_url?: string | null; category?: string | null };
-const CATS = ["কোর্স", "স্টাডি নোট", "লার্নিং ম্যাটেরিয়াল"];
+export type CourseRow = { id: number | string; title: string; summary?: string | null; image_url?: string | null; category?: string | null; badges?: string | null };
+const CATS = ["নার্সিং কোর্স", "MCQ", "স্টাডি নোট", "অনলাইন কোর্স"];
 
-const ICONS = ["M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5", "M6 3h9l4 4v14H6zM9 12h7M9 16h7", "M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"];
+const ICONS = ["M6 3v6a4 4 0 0 0 8 0V3M10 13v3a5 5 0 0 0 10 0v-2M20 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "M4 4h16v16H4zM8 12l3 3 5-6", "M6 3h9l4 4v14H6zM9 12h7M9 16h7", "M3 5h18v14H3zM10 9l5 3-5 3z"];
 
 export default function CoursesView({ rows }: { rows: CourseRow[] }) {
   const [cat, setCat] = useState<string | null>(null);
-  const shown = rows.filter((r) => !cat || (r.category || "কোর্স") === cat);
+  const shown = rows.filter((r) => !cat || (r.category || CATS[0]) === cat);
   return (
     <>
       <div className="chipbar" role="group" aria-label="ধরন">
@@ -28,13 +27,10 @@ export default function CoursesView({ rows }: { rows: CourseRow[] }) {
       {shown.length > 0 && (
         <>
           <h2 className="sech hl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B0006D" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z" /></svg>জনপ্রিয় কোর্স</h2>
-          {shown.map((r) => (
-            <Link key={r.id} href={`/courses/${r.id}`} className="crs">
-              <span className="ci"><NewsImage src={r.image_url} alt={r.title} loading="lazy" fallbackClassName="ncph" markWidth={36} /></span>
-              <span className="cb"><b className="hl">{r.title}</b>{r.summary && <p>{r.summary}</p>}</span>
-              <span className="cbtn">বিস্তারিত দেখুন →</span>
-            </Link>
-          ))}
+          <div className="mc-list">
+            {shown.map((r) => <MediaCard key={r.id} href={`/courses/${r.id}`} img={r.image_url} title={r.title} badges={r.badges} desc={r.summary} btn="বিস্তারিত দেখুন" />)}
+          </div>
+          <EndBanner href="/exam-preparation" btn="পরীক্ষা দিন" />
         </>
       )}
     </>

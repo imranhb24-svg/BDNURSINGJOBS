@@ -100,9 +100,10 @@ export default async function HomePage() {
   const heroM = safeHref(h.image_m) || safeHref(h.image) || "/hero-hospital-m.jpg";
   const slides = [
     { pill: h.pill, title: h.headline, gold: h.highlight, sub: h.subline, img: heroD, imgM: heroM },
-    { pill: "নার্সিং চাকরি", title: "সরকারি ও বেসরকারি", gold: "নিয়োগ বিজ্ঞপ্তি", sub: "সর্বশেষ চাকরি ও আবেদনের তারিখ", img: "/slides/care.jpg", imgM: "/slides/care-m.jpg" },
-    { pill: "পরীক্ষার প্রস্তুতি", title: "ঘরে বসে", gold: "মডেল টেস্ট দিন", sub: "MCQ ও কুইজে নিজেকে যাচাই করুন", img: "/slides/exam.jpg", imgM: "/slides/exam-m.jpg" },
-    { pill: "CV সার্ভিস", title: "চাকরির আবেদনে", gold: "প্রফেশনাল CV", sub: "CV, কভার লেটার ও আবেদন সহায়তা", img: "/slides/cv.jpg", imgM: "/slides/cv-m.jpg" },
+    ...["care", "exam", "cv"].map((name, i) => {
+      const v = (k: string) => st.slides[`s${i + 2}_${k}`] || "";
+      return { pill: v("pill"), title: v("title"), gold: v("gold"), sub: v("sub"), img: v("img") || `/slides/${name}.jpg`, imgM: v("img") || `/slides/${name}-m.jpg` };
+    }),
   ];
   const top = news[0];
 
@@ -201,7 +202,7 @@ export default async function HomePage() {
                     </span>
                   </Link>
                   {news.slice(1, 4).map((n) => (
-                    <Link key={n.id} href={`/news/${n.id}`} className="rw"><span className="hl font-bold">{n.title}</span><span className="mu">{fmtDate(n.created_at)}</span></Link>
+                    <Link key={n.id} href={`/news/${n.id}`} className="hm-nw"><span className="hm-th"><NewsImage src={n.image_url} alt={n.title} loading="lazy" markWidth={30} /></span><span><b>{n.title}</b><small>{fmtDate(n.created_at)}</small></span></Link>
                   ))}
                 </>
               ) : <p style={{ textAlign: "center", color: "#6B5863" }}>শীঘ্রই নিউজ যোগ হবে।</p>}

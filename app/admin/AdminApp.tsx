@@ -29,6 +29,8 @@ const TABLES: Record<string, { label: string; one: string; fields: Field[]; feat
     label: "রেজাল্ট", one: "রেজাল্ট",
     fields: [
       { k: "title", l: "শিরোনাম", req: true },
+      { k: "badges", l: "ব্যাজ (কমা দিয়ে)", hint: "যেমন: Popular, ১২ পৃষ্ঠা, ৬টি ভিডিও" },
+      { k: "image_url", l: "কার্ডের ছবি (ঐচ্ছিক)", t: "image" },
       { k: "published_on", l: "প্রকাশের তারিখ", t: "date" },
       { k: "description", l: "বিবরণ", t: "area" },
       { k: "link", l: "রেজাল্ট PDF বা মূল লিংক", t: "pdf", hint: "PDF আপলোড করুন (১৫ MB পর্যন্ত), অথবা লিংক দিন" },
@@ -57,6 +59,8 @@ const TABLES: Record<string, { label: string; one: string; fields: Field[]; feat
     label: "আর্টিকেল", one: "আর্টিকেল",
     fields: [
       { k: "title", l: "শিরোনাম", req: true },
+      { k: "badges", l: "ব্যাজ (কমা দিয়ে)", hint: "যেমন: Popular, ১২ পৃষ্ঠা, ৬টি ভিডিও" },
+      { k: "image_url", l: "কার্ডের ছবি (ঐচ্ছিক)", t: "image" },
       { k: "author", l: "প্রতিবেদকের নাম (ঐচ্ছিক)", hint: "ফাঁকা রাখলে 'প্রতিবেদক' দেখাবে" },
       { k: "summary", l: "সংক্ষেপ", t: "area" },
       { k: "body", l: "পুরো লেখা", t: "area" },
@@ -70,7 +74,8 @@ const TABLES: Record<string, { label: string; one: string; fields: Field[]; feat
     label: "কোর্স ও স্টাডি", one: "কোর্স/স্টাডি ম্যাটেরিয়াল", featured: true,
     fields: [
       { k: "title", l: "শিরোনাম", req: true },
-      { k: "category", l: "ধরন", t: "select", opts: ["কোর্স", "স্টাডি নোট", "লার্নিং ম্যাটেরিয়াল"] },
+      { k: "badges", l: "ব্যাজ (কমা দিয়ে)", hint: "যেমন: Popular, ১২ পৃষ্ঠা, ৬টি ভিডিও" },
+      { k: "category", l: "ধরন", t: "select", opts: ["নার্সিং কোর্স", "MCQ", "স্টাডি নোট", "অনলাইন কোর্স"] },
       { k: "summary", l: "সংক্ষেপ", t: "area" },
       { k: "body", l: "পুরো বিবরণ", t: "area" },
       { k: "image_url", l: "কভার ছবি (ঐচ্ছিক)", t: "image", hint: "ছবির লিংক দিন অথবা ফোন/কম্পিউটার থেকে আপলোড করুন" },

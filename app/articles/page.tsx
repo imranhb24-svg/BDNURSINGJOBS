@@ -2,6 +2,7 @@ import { getSettings, tabChips } from "../lib/settings";
 import type { Metadata } from "next";
 import SiteShell from "../components/SiteShell";
 import PageHead from "../components/PageHead";
+import { EndBanner } from "../components/MediaCard";
 import CardList from "../components/CardList";
 import DetailView from "../components/DetailView";
 import { sbGet, type Row } from "../lib/supabase";
@@ -31,6 +32,7 @@ export default async function Page({ searchParams }: { searchParams?: Promise<{ 
           all="সব আর্টিকেল"
           chips={tabChips(st.tabs, "art")}
         />
+        <EndBanner href="/courses" btn="কোর্স দেখুন" />
       </section>
     </SiteShell>
   );

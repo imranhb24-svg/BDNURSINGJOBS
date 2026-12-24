@@ -1,3 +1,4 @@
+import MediaCard from "./MediaCard";
 import Link from "next/link";
 import FilterList, { type FilterChip } from "./FilterList";
 import ShareBar from "./ShareBar";
@@ -11,7 +12,7 @@ export default function CardList({ rows, path, all, chips }: { rows: Row[]; path
       all={all}
       className="ncards"
       chips={chips}
-      items={rows.map((r) => ({ key: String(r.id), text: `${r.title} ${r.summary || ""}`, node: (
+      items={rows.map((r) => ({ key: String(r.id), text: `${r.title} ${r.summary || ""}`, node: path === "articles" ? <MediaCard href={`/articles/${r.id}`} img={r.image_url} title={r.title} badges={(r as any).badges} desc={r.summary} btn="বিস্তারিত পড়ুন" /> : (
             <article key={r.id} className="nc">
               <Link href={`/${path}/${r.id}`} className="ncl">
                 <NewsImage src={r.image_url} alt={r.title} loading="lazy" fallbackClassName="ncph" />
