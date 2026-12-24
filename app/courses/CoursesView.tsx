@@ -28,7 +28,7 @@ export default function CoursesView({ rows }: { rows: CourseRow[] }) {
         <>
           <h2 className="sech hl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B0006D" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z" /></svg>জনপ্রিয় কোর্স</h2>
           <div className="mc-list">
-            {shown.map((r) => <MediaCard key={r.id} href={`/courses/${r.id}`} img={r.image_url} title={r.title} badges={r.badges} desc={r.summary} btn="বিস্তারিত দেখুন" />)}
+            {shown.map((r) => <MediaCard key={r.id} href={`/courses/${r.id}`} img={r.image_url} title={r.title} badges={r.badges} desc={r.summary} btn="এনরোল করুন" />)}
           </div>
           <EndBanner href="/exam-preparation" btn="পরীক্ষা দিন" />
         </>

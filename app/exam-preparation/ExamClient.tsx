@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { rpc, errText, bn, fmtDT, fmtDur, TYPE_LABEL, MAIN_TYPES } from "../lib/mcq";
 import { EndBanner } from "../components/MediaCard";
+import { subjectImage } from "../lib/subjectImage";
 import ShareBar from "../components/ShareBar";
 import { LOGO } from "../components/logoData";
 
@@ -127,6 +128,7 @@ const CSS = `
 
 const KEYS = ["A", "B", "C", "D"] as const;
 const TYPE_RESULT: Record<string, string> = { subject: "বিষয়ভিত্তিক ফলাফল", topic: "টপিকভিত্তিক ফলাফল", model: "মডেল টেস্ট ফলাফল", nursing_mcq: "নার্সিং MCQ ফলাফল", medical_mcq: "মেডিকেল ও হেলথ MCQ ফলাফল", govt_job: "সরকারি চাকরির প্রস্তুতি ফলাফল", previous_year: "আগের বছরের প্রশ্নের ফলাফল", nursing_admission: "নার্সিং ভর্তি প্রস্তুতি ফলাফল" };
+// html2canvas-এ লেখা নিচে নেমে যাওয়া ঠেকাতে img-কে ছবি তোলার সময় inline রাখা হয়
 const H2C = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
 async function loadH2C(): Promise<any> {
   const w = window as any;
@@ -402,7 +404,10 @@ export default function ExamClient() {
     try {
       const h2c = await loadH2C();
       try { await (document as any).fonts?.ready; } catch {}
-      const canvas: HTMLCanvasElement = await h2c(el, { scale: Math.max(3, Math.min(4, window.devicePixelRatio || 1)), backgroundColor: "#ffffff", useCORS: true, logging: false });
+      const fix = document.createElement("style");
+      fix.textContent = "body > div:last-child img{display:inline-block!important}";
+      document.head.appendChild(fix);
+      const canvas: HTMLCanvasElement = await h2c(el, { scale: Math.max(3, Math.min(4, window.devicePixelRatio || 1)), backgroundColor: "#ffffff", useCORS: true, logging: false }).finally(() => fix.remove());
       const blob: Blob | null = await new Promise((res) => canvas.toBlob(res, "image/png"));
       if (!blob) throw new Error("blob");
       const url = URL.createObjectURL(blob);
@@ -451,7 +456,7 @@ export default function ExamClient() {
             const upcoming = e.starts_at && new Date(e.starts_at).getTime() > Date.now();
             return (
               <div key={e.id} className="mc">
-                <span className="mc-img" aria-hidden="true"><img src={(e as any).image_url || ["/slides/exam-m.jpg", "/slides/care-m.jpg"][idx % 2]} alt="" loading="lazy" /></span>
+                <span className="mc-img" aria-hidden="true"><img src={(e as any).image_url || subjectImage(e.subject, e.title)} alt="" loading="lazy" /></span>
                 <div className="mc-main">
                   <b className="mc-t">{e.title}{e.subject ? ` : ${e.subject}` : ""}</b>
                   <span className="mc-badges">
