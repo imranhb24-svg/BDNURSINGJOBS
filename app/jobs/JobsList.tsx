@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import AdSlot from "../components/ManagedAdSlot";
 import ShareBar from "../components/ShareBar";
-import OrgLogo from "../components/OrgLogo";
 import type { Job } from "./data";
 import { TYPES, SORTS } from "./consts";
 
@@ -101,33 +100,31 @@ export default function JobsList({ jobs, total, page, pages, districts, q: q0, t
         </label>
       </div>
 
-      <div className="jp-list">
+      <div className="jp-list mc-list">
         {jobs.map((j, i) => (
           <div key={j.id}>
-            <article className="jp-card">
-              <OrgLogo src={j.logo_url} org={j.org} size={52} />
-              <div className="jp-body">
-                {j.isNew && <span className="jp-new">নতুন</span>}
-                <h2 className="jp-t"><Link href={`/jobs/${j.id}`}>{j.title}</Link></h2>
-                <div className="jp-org">
-                  <svg width="18" height="18" viewBox="0 0 24 24" {...S} style={{ color: M }}><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
-                  <span>{j.org}{j.district ? <span className="loc"> · {j.district}</span> : null}</span>
-                </div>
-                <div className="jp-foot">
-                  <div className="jp-dates">
-                    {j.pubText && <span><svg width="17" height="17" viewBox="0 0 24 24" {...S} style={{ color: M }}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>প্রকাশিত: {j.pubText}</span>}
-                    {j.pubText && j.dlText && <i className="jp-sep" />}
-                    {j.dlText && <span className={j.closed ? "dl-off" : "dl-on"}><svg width="17" height="17" viewBox="0 0 24 24" {...S} style={{ color: "currentColor" }}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{j.closed ? "আবেদনের সময় শেষ" : `আবেদনের শেষ তারিখ: ${j.dlText}`}</span>}
-                  </div>
-                  <div className="jp-act">
-                    <ShareBar path={`/jobs/${j.id}`} title={j.title} variant="compact" />
-                    <Link href={`/jobs/${j.id}`} className="jp-more">বিস্তারিত দেখুন <svg width="18" height="18" viewBox="0 0 24 24" {...S}><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link>
-                  </div>
-                </div>
-              </div>
-              <button type="button" className="jp-bm" aria-pressed={saved.includes(j.id)} aria-label={saved.includes(j.id) ? "সংরক্ষণ বাতিল" : "সংরক্ষণ করুন"} onClick={() => toggleSave(j.id)}>
+            <article className="mc">
+              <Link href={`/jobs/${j.id}`} className={j.logo_url ? "mc-img logo" : "mc-img"} tabIndex={-1} aria-hidden="true">
+                <img src={j.logo_url || "/slides/care-m.jpg"} alt="" loading="lazy" />
+                {j.isNew && <span className="mc-pop">নতুন ★</span>}
+              </Link>
+              <div className="mc-main">
+                <div className="mc-head">
+                  <Link href={`/jobs/${j.id}`} className="mc-t">{j.title}</Link>
+                  <button type="button" className="jp-bm" aria-pressed={saved.includes(j.id)} aria-label={saved.includes(j.id) ? "সংরক্ষণ বাতিল" : "সংরক্ষণ করুন"} onClick={() => toggleSave(j.id)}>
                 <svg width="26" height="26" viewBox="0 0 24 24" {...S} fill={saved.includes(j.id) ? "currentColor" : "none"}><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" /></svg>
               </button>
+                </div>
+                <p>{j.org}{j.district ? ` · ${j.district}` : ""}</p>
+                <span className="mc-badges">
+                  {j.pubText && <span>প্রকাশ: {j.pubText}</span>}
+                  {j.dlText && <span className={j.closed ? "dl-off" : "dl-on"}>{j.closed ? "আবেদনের সময় শেষ" : `শেষ তারিখ: ${j.dlText}`}</span>}
+                </span>
+                <span className="mc-act">
+                  <Link href={`/jobs/${j.id}`} className="mc-btn">বিস্তারিত দেখুন →</Link>
+                  <ShareBar path={`/jobs/${j.id}`} title={j.title} variant="compact" />
+                </span>
+              </div>
             </article>
             {i === 2 && <div style={{ margin: "6px 0 18px" }}><AdSlot position="list_inline" /></div>}
           </div>

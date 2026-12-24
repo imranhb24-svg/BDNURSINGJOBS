@@ -678,7 +678,7 @@ html,body{max-width:100%;overflow-x:clip}
 .mc-act{display:flex;align-items:center;gap:8px;margin-top:auto}
 .mc-btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:36px;border-radius:999px;background:#B0006D;color:#fff!important;font-size:14px;font-weight:700}
 .mc:has(.shpop){position:relative;z-index:5}
-.mc-end{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:10px;padding:16px;border-radius:14px;color:#fff;font-weight:700;font-size:15px;background:linear-gradient(100deg,#5A0036,#B0006D)}
+.mc-end{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:10px 0 14px;padding:16px;border-radius:14px;color:#fff;font-weight:700;font-size:15px;background:linear-gradient(100deg,#5A0036,#B0006D)}
 .mc-end a{padding:7px 18px;border-radius:999px;border:1.5px solid rgba(255,255,255,.8);color:#fff;font-size:14px}
 .hm-nw{display:flex;gap:10px;align-items:center;padding:10px 0 0;margin-top:10px;border-top:1px solid #EBDDE6}
 .hm-th{position:relative;flex:0 0 92px;height:64px;border-radius:8px;overflow:hidden}
@@ -686,4 +686,17 @@ html,body{max-width:100%;overflow-x:clip}
 .hm-nw>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
 .hm-nw b{font-size:14.5px;line-height:1.4;color:#2A1E27}
 .hm-nw small{font-size:12px;color:#6B5863}
+/* স্ক্রিনশটের ডিজাইন: ব্যাজ ও ব্যানারে আইকন */
+.mc-img>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mc-img.logo{background:#fff;border:1px solid #EBDDE6}
+.mc-img.logo>img{object-fit:contain;padding:8px}
+.mc-head{display:flex;gap:6px;align-items:flex-start;justify-content:space-between}
+.mc .mc-head .jp-bm{position:static;width:auto;height:auto;margin:0}
+.mc-head button{flex:0 0 auto;background:none;border:0;padding:0;color:#B0006D;cursor:pointer}
+.mc-head button svg{width:22px;height:22px}
+button.mc-btn{border:0;font-family:inherit;cursor:pointer}
+.mc-badges span{display:inline-flex;align-items:center;gap:4px}
+.mc-badges span::before{content:"";width:11px;height:11px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2h10l5 5v15H5zM8 12v2h8v-2zm0 4v2h8v-2z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2h10l5 5v15H5zM8 12v2h8v-2zm0 4v2h8v-2z'/%3E%3C/svg%3E") center/contain no-repeat}
+.mc-end>span{display:flex;align-items:center;gap:12px}
+.mc-end>span::before{content:"";flex:0 0 36px;height:36px;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 1 9l11 6 9-4.9V17h2V9zM5 13.2v4L12 21l7-3.8v-4L12 17z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 1 9l11 6 9-4.9V17h2V9zM5 13.2v4L12 21l7-3.8v-4L12 17z'/%3E%3C/svg%3E") center/contain no-repeat}
 `;

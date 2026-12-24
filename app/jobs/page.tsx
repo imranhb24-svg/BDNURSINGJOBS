@@ -1,3 +1,4 @@
+import { EndBanner } from "../components/MediaCard";
 import { isClosed } from "../lib/deadline";
 import type { Metadata } from "next";
 import SiteShell from "../components/SiteShell";
@@ -67,6 +68,7 @@ export default async function JobsPage({ searchParams }: { searchParams?: Promis
             sort={sort}
             error={res.error}
           />
+          <EndBanner href="/exam-preparation" btn="পরীক্ষা দিন" />
         </section>
       </div>
     </SiteShell>

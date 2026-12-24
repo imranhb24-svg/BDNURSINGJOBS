@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { rpc, errText, bn, fmtDT, fmtDur, TYPE_LABEL, MAIN_TYPES } from "../lib/mcq";
+import { EndBanner } from "../components/MediaCard";
 import ShareBar from "../components/ShareBar";
 import { LOGO } from "../components/logoData";
 
@@ -445,32 +446,33 @@ export default function ExamClient() {
         </div>
         {exams.length === 0 && !err && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এখন কোনো পরীক্ষা চালু নেই। শীঘ্রই নতুন পরীক্ষা আসছে।</div>}
         {exams.length > 0 && shown.length === 0 && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এই বিভাগে এখনো কোনো পরীক্ষা যোগ হয়নি। শীঘ্রই আসছে।</div>}
-        <div className="cgrid">
+        <div className="mc-list">
           {shown.map((e, idx) => {
             const upcoming = e.starts_at && new Date(e.starts_at).getTime() > Date.now();
             return (
-              <div key={e.id} className="scard">
-                <span className="mqx-tile" aria-hidden="true">{TILE_IC[idx % 2]}</span>
-                <div className="mqx-main">
-                <p className="mqx-title">{e.title}</p>
-                {e.subject && <h3 className="mqx-sub">{e.subject}</h3>}
-                <span className="mqx-series"><span className="mq-tag">{TYPE_LABEL[e.exam_type] || "পরীক্ষা"}</span>{e.topic ? ` ${e.topic}` : ""}</span>
-                {e.description && <p>{e.description}</p>}
-                <div className="mqx-meta">
-                  <span>{CAL}{bn(e.question_count)}টি প্রশ্ন · {bn(e.total_marks)} নম্বর · {bn(e.duration_minutes)} মিনিট</span>
-                  {e.negative_marking > 0 && <span>{HG}ভুল উত্তরে {bn(e.negative_marking)} অংশ নম্বর কাটা</span>}
-                </div>
-                {e.ends_at && <p style={{ fontSize: 14, color: "#8A4B00" }}>শেষ সময়: {fmtDT(e.ends_at)}</p>}
-                {upcoming ? <span className="soon">শুরু হবে {fmtDT(e.starts_at)}</span> :
-                  <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: "auto", flexWrap: "wrap" }}>
-                    <button className="mq-btn" style={{ flex: "0 1 auto", minWidth: 150 }} onClick={() => openExam(e)}>পরীক্ষা দিন ▶</button>
+              <div key={e.id} className="mc">
+                <span className="mc-img" aria-hidden="true"><img src={(e as any).image_url || ["/slides/exam-m.jpg", "/slides/care-m.jpg"][idx % 2]} alt="" loading="lazy" /></span>
+                <div className="mc-main">
+                  <b className="mc-t">{e.title}{e.subject ? ` : ${e.subject}` : ""}</b>
+                  <span className="mc-badges">
+                    <span>{TYPE_LABEL[e.exam_type] || "পরীক্ষা"}</span>
+                    <span>{bn(e.question_count)}টি প্রশ্ন</span>
+                    <span>{bn(e.total_marks)} নম্বর</span>
+                    <span>{bn(e.duration_minutes)} মিনিট</span>
+                    {e.negative_marking > 0 && <span>ভুলে −{bn(e.negative_marking)}</span>}
+                  </span>
+                  {(e.topic || e.description) && <p>{[e.topic, e.description].filter(Boolean).join(" · ")}</p>}
+                  {e.ends_at && <p style={{ color: "#8A4B00" }}>শেষ সময়: {fmtDT(e.ends_at)}</p>}
+                  <span className="mc-act">
+                    {upcoming ? <span className="soon">শুরু হবে {fmtDT(e.starts_at)}</span> : <button type="button" className="mc-btn" onClick={() => openExam(e)}>পরীক্ষা দিন →</button>}
                     <ShareBar path={`/exam-preparation?id=${e.id}`} title={e.title} variant="compact" />
-                  </div>}
+                  </span>
                 </div>
               </div>
             );
           })}
         </div>
+        <EndBanner href="/courses" btn="কোর্স দেখুন" />
       </>
     );
   }
