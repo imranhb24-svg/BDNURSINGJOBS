@@ -1,3 +1,4 @@
+import { HeroImages, HeroText } from "./components/HeroSlides";
 import { isClosed } from "./lib/deadline";
 import type { Metadata } from "next";
 import { pageMeta, getSeoDefaults } from "./lib/seo";
@@ -26,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const own = safeHref(h.image);
   const title = `${h.headline} ${h.highlight}`.replace(/\s+/g, " ").trim() || `${d.site_name} — ${d.tagline}`;
   const description = [h.pill, h.subline].map((x) => (x || "").trim()).filter(Boolean).join("। ") || d.description;
-  return pageMeta("/", { title, description }, { image: own || "/og-home-v2.jpg", imageSized: !own });
+  return pageMeta("/", { title, description }, { image: own || "/og/home-v1.jpg", imageSized: !own });
 }
 
 const tiles = [
@@ -98,20 +99,21 @@ export default async function HomePage() {
   const listJobs = [...jobs.filter((j) => !isClosed(j.deadline)), ...recent.filter((j) => !isClosed(j.deadline) && !jobs.some((f) => f.id === j.id))].slice(0, 5);
   const heroD = safeHref(h.image) || "/hero-hospital.jpg";
   const heroM = safeHref(h.image_m) || safeHref(h.image) || "/hero-hospital-m.jpg";
+  const slides = [
+    { pill: h.pill, title: h.headline, gold: h.highlight, sub: h.subline, img: heroD, imgM: heroM },
+    { pill: "নার্সিং চাকরি", title: "সরকারি ও বেসরকারি", gold: "নিয়োগ বিজ্ঞপ্তি", sub: "সর্বশেষ চাকরির খবর ও আবেদনের শেষ তারিখ", img: "/slides/care.jpg", imgM: "/slides/care-m.jpg" },
+    { pill: "পরীক্ষার প্রস্তুতি", title: "ঘরে বসে", gold: "মডেল টেস্ট দিন", sub: "MCQ ও কুইজ দিয়ে নিজেকে যাচাই করুন", img: "/slides/exam.jpg", imgM: "/slides/exam-m.jpg" },
+    { pill: "CV সার্ভিস", title: "আপনার স্বপ্নের চাকরির জন্য", gold: "প্রফেশনাল CV", sub: "CV, কভার লেটার ও আবেদন সহায়তা", img: "/slides/cv.jpg", imgM: "/slides/cv-m.jpg" },
+  ];
   const top = news[0];
 
   return (
     <SiteShell ad={false}>
       <section className="xhero">
-        <picture>
-          <source media="(max-width: 860px)" srcSet={heroM} />
-          <img className="xheroimg" src={heroD} width={2048} height={768} alt="" fetchPriority="high" />
-        </picture>
+        <HeroImages slides={slides} />
         <div className="wrap xhgrid">
           <div>
-            <span className="xpill">{h.pill}</span>
-            <h1>{h.headline} <span className="gold">{h.highlight}</span></h1>
-            <p className="xsub">{h.subline}</p>
+            <HeroText slides={slides} />
             <HeroSearch placeholder={h.placeholder} />
           </div>
           <div />

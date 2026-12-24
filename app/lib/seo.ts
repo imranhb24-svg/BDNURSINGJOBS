@@ -59,12 +59,19 @@ function build(opts: { title: string; desc: string; url: string; image?: string;
   };
 }
 
+// বিভাগভিত্তিক শেয়ার প্রিভিউ ছবি
+const SECTION_IMAGE: Record<string, string> = {
+  "/jobs": "/og/jobs-v1.jpg", "/news": "/og/news-v1.jpg", "/articles": "/og/articles-v1.jpg", "/results": "/og/results-v1.jpg",
+  "/courses": "/og/courses-v1.jpg", "/exam-preparation": "/og/exam-v1.jpg", "/career-services": "/og/career-v1.jpg", "/cv-service": "/og/cv-v1.jpg",
+};
+const sectionImage = (path: string) => SECTION_IMAGE["/" + (path.split(/[/?]/)[1] || "")];
+
 // লিস্ট/স্ট্যাটিক পেজ: ডিফল্ট শেয়ার ছবিসহ প্রিভিউ
 export async function pageMeta(path: string, fallback: Metadata, opts?: { image?: string; imageSized?: boolean }): Promise<Metadata> {
   const d = await getSeoDefaults();
   const t = typeof fallback.title === "string" ? fallback.title : d.site_name;
   const desc = clip(String(fallback.description || d.description));
-  return { ...fallback, ...build({ title: t, desc, url: `${origin()}${path}`, image: absUrl(d.image) || absUrl(opts?.image) || absUrl(DEFAULT_SHARE_IMAGE), isDefaultImage: !d.image && (opts?.image ? !!opts.imageSized : true), d, fullTitle: t }) };
+  return { ...fallback, ...build({ title: t, desc, url: `${origin()}${path}`, image: absUrl(opts?.image || sectionImage(path)) || absUrl(d.image) || absUrl(DEFAULT_SHARE_IMAGE), isDefaultImage: opts?.image ? !!opts.imageSized : !!sectionImage(path) || !d.image, d, fullTitle: t }) };
 }
 
 // একক আইটেম (চাকরি, পরীক্ষা, রেজাল্ট, নিউজ, আর্টিকেল, কোর্স, CV সার্ভিস, নোটিশ): প্রতিটির নিজস্ব Title/Description/Image
@@ -77,11 +84,11 @@ export async function itemMeta(table: string, id: string | undefined, path: stri
   const title = clip(String(row.seo_title || row.title || row.name || d.site_name), 90);
   const desc = clip(String(row.seo_description || row.summary || row.description || row.body || (row.org ? `${row.org}${row.district ? ` — ${row.district}` : ""}` : "") || fallback.description || d.description));
   const own = absUrl(row.share_image_url || row.image_url);
-  const image = own || absUrl(d.image) || absUrl(DEFAULT_SHARE_IMAGE);
+  const image = own || absUrl(sectionImage(path)) || absUrl(d.image) || absUrl(DEFAULT_SHARE_IMAGE);
   const canonicalPath = /^\/(jobs|news|articles|results)\/\d+$/.test(path) ? path : `${path.replace(/\/$/, "")}/${row.id}`;
   const customCanonical = absUrl(row.canonical_url);
   const url = customCanonical && customCanonical.startsWith(`${origin()}/`) ? customCanonical : `${origin()}${canonicalPath}`;
-  return build({ title, desc, url, image, d, type: TYPE_BY_TABLE[table] || "article", time: row.published_on || row.created_at, modified: row.updated_at || undefined, isDefaultImage: !own && !d.image, fullTitle: `${title} | ${d.title_suffix}` });
+  return build({ title, desc, url, image, d, type: TYPE_BY_TABLE[table] || "article", time: row.published_on || row.created_at, modified: row.updated_at || undefined, isDefaultImage: !own && (!!sectionImage(path) || !d.image), fullTitle: `${title} | ${d.title_suffix}` });
 }
 
 // সাইট/সংস্থার JSON-LD (সার্চ ইঞ্জিনের জন্য লোগোসহ)

@@ -10,3 +10,7 @@
   Cache-Control: public, max-age=604800
 /hero-hospital-m.jpg
   Cache-Control: public, max-age=604800
+/og/*
+  Cache-Control: public, max-age=604800
+/slides/*
+  Cache-Control: public, max-age=604800

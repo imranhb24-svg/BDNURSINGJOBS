@@ -635,4 +635,19 @@ html,body{max-width:100%;overflow-x:clip}
 @media (min-width:760px){
 .xhero{padding:14px 0 40px}
 }
+/* হিরো স্লাইডার: ৪টি স্লাইড, প্রতিটি ৫ সেকেন্ড */
+.hs-text{display:grid;min-width:0}
+.hs-slide{grid-area:1/1;display:flex;flex-direction:column;align-items:flex-start;opacity:0;animation:hsText 20s infinite both}
+.hs-h{margin:0 0 8px;font-size:clamp(28px,3.2vw,42px);line-height:1.18;font-weight:700}
+.hs-img{opacity:0;animation:hsImg 20s infinite both}
+@keyframes hsText{0%{opacity:0;transform:translateY(14px)}5%,24%{opacity:1;transform:none}28%,100%{opacity:0;transform:translateY(-8px)}}
+@keyframes hsImg{0%{opacity:0}5%,25%{opacity:1}30%,100%{opacity:0}}
+@media (max-width:860px){
+.hs-text{grid-column:1}
+.hs-h{font-size:clamp(21px,5.8vw,34px);line-height:1.22;margin:0 0 6px}
+}
+@media (prefers-reduced-motion:reduce){
+.hs-slide,.hs-img{animation:none}
+.hs-slide:first-child,.xhero picture:first-of-type .hs-img{opacity:1}
+}
 `;
