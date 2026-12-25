@@ -1,4 +1,5 @@
 "use client";
+import NewsImage from "../components/NewsImage";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -105,7 +106,7 @@ export default function JobsList({ jobs, total, page, pages, districts, q: q0, t
           <div key={j.id}>
             <article className="mc">
               <Link href={`/jobs/${j.id}`} className={j.logo_url ? "mc-img logo" : "mc-img"} tabIndex={-1} aria-hidden="true">
-                <img src={j.logo_url || "/slides/care-m.jpg"} alt="" loading="lazy" />
+                <NewsImage src={j.logo_url} alt={`${j.title} ${j.org || ""}`} loading="lazy" fallbackClassName="ncph" markWidth={40} />
                 {j.isNew && <span className="mc-pop">নতুন ★</span>}
               </Link>
               <div className="mc-main">
