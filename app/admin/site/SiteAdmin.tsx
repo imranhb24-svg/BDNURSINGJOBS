@@ -130,7 +130,7 @@ async function api(path: string, token: string, init: RequestInit = {}) {
 
 const CSS = `
 .sa *{box-sizing:border-box}
-.sa{font-family:'SolaimanLipi',sans-serif;background:#F6F1F5;min-height:100vh;color:#2A1E27;padding-bottom:60px}
+.sa{font-family:'BNJ Digits','SolaimanLipi','Hind Siliguri',sans-serif;background:#F6F1F5;min-height:100vh;color:#2A1E27;padding-bottom:60px}
 .sa a{color:inherit;text-decoration:none}
 .sa .top{background:#4A0029;color:#fff;position:sticky;top:0;z-index:10}
 .sa .top .in{max-width:900px;margin:0 auto;padding:0 20px;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}

@@ -14,7 +14,7 @@ type Local = { id: string; token: string };
 type Hist = { attempt_id: string; exam_title: string; exam_type: string; status: string; started_at: string; submitted_at: string | null; obtained_marks: number | null; total_marks: number | null; percentage: number | null; passed: boolean | null };
 
 const CSS = `
-.mq-root,.mq-root *{font-family:'SolaimanLipi',sans-serif;box-sizing:border-box}
+.mq-root,.mq-root *{font-family:'BNJ Digits','SolaimanLipi','Hind Siliguri',sans-serif;box-sizing:border-box}
 .mq-root{max-width:100%;overflow-x:clip;word-break:break-word;overflow-wrap:anywhere}
 .mq-root .panel{padding:16px;border-radius:16px}
 .mq-in{width:100%;min-height:48px;border:1px solid #E0CCD8;border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:#fff;color:#2A1E27}

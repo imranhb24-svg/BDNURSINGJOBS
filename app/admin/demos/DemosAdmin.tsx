@@ -74,7 +74,7 @@ const blank = (): Form => ({ id: uid(), isNew: true, title: "", category: "cv_cr
 
 const CSS = `
 .dm *{box-sizing:border-box}
-.dm{font-family:'SolaimanLipi',sans-serif;background:#F6F1F5;min-height:100vh;color:#2A1E27;padding-bottom:70px}
+.dm{font-family:'BNJ Digits','SolaimanLipi','Hind Siliguri',sans-serif;background:#F6F1F5;min-height:100vh;color:#2A1E27;padding-bottom:70px}
 .dm .top{background:#4A0029;color:#fff;position:sticky;top:0;z-index:10}
 .dm .top .in{max-width:1100px;margin:0 auto;padding:6px 16px;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .dm .top b{font-size:18px}

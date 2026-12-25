@@ -68,7 +68,7 @@ function csv(name: string, rows: (string | number)[][]) {
 // ---------- স্টাইল ----------
 const CSS = `
 .ad *{box-sizing:border-box}
-.ad{font-family:'SolaimanLipi',sans-serif;background:#F6F1F5;min-height:100vh;color:#2A1E27;padding-bottom:70px}
+.ad{font-family:'BNJ Digits','SolaimanLipi','Hind Siliguri',sans-serif;background:#F6F1F5;min-height:100vh;color:#2A1E27;padding-bottom:70px}
 .ad a{color:inherit;text-decoration:none}
 .ad .top{background:#4A0029;color:#fff;position:sticky;top:0;z-index:10}
 .ad .top .in{max-width:1100px;margin:0 auto;padding:6px 16px;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}

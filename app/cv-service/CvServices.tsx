@@ -437,6 +437,14 @@ const CSS = `
 .cvs .scard .sbtns>*{flex:1 1 0;min-width:0;box-sizing:border-box;min-height:42px;padding:0 4px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:4px;font:inherit;font-weight:700;font-size:clamp(12.5px,3.3vw,15px);line-height:1.1;text-align:center;cursor:pointer;text-decoration:none;white-space:nowrap}
 .cvs .scard .sbtns svg{flex:0 0 auto;width:15px;height:15px}
 @media (min-width:700px){.cvs .scard{padding:18px 18px 18px 22px}.cvs .scard .sbtns>*{min-height:48px;gap:6px}.cvs .scard .sbtns svg{width:18px;height:18px}}
+.cvs .scard{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);column-gap:10px}
+.cvs .scard .stxt{grid-column:2}
+.cvs .scard .sart{grid-column:1;grid-row:1 / span 3;justify-self:start;margin:0}
+.cvs .scard .sfeat,.cvs .scard .sbtns{grid-column:2}
+.cvs .scard .sbtns{justify-content:flex-end;flex-wrap:wrap}
+.cvs .scard .sbtns>*{flex:1 1 92px;white-space:normal}
+.cvs .scard .stxt h3,.cvs .scard .stxt p{overflow-wrap:anywhere}
+@media (min-width:700px){.cvs .scard{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:22px}.cvs .scard .stxt h3{font-size:26px}}
 .cvs .scard .sb-demo{background:#fff;color:#B0006D;border:1.5px solid #B0006D}
 .cvs .scard .sb-demo:hover{background:#FCEFF7}
 .cvs .scard .sb-order,.sb-order{background:#B0006D;color:#fff;border:1.5px solid #B0006D}

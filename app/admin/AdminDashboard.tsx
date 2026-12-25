@@ -39,7 +39,7 @@ async function recent(table: string, kind: string, href: string, token: string):
 // সব ক্লাসের নাম ash- প্রিফিক্সে — ভেতরে বসানো পুরোনো অ্যাডমিন পেজের CSS-এর সাথে যেন না মেশে
 const CSS = `
 .ash,.ash *{box-sizing:border-box}
-.ash{font-family:'SolaimanLipi',sans-serif;background:#F6F1F5;min-height:100vh;color:#2A1E27;display:flex}
+.ash{font-family:'BNJ Digits','SolaimanLipi','Hind Siliguri',sans-serif;background:#F6F1F5;min-height:100vh;color:#2A1E27;display:flex}
 .ash-side{width:286px;flex:0 0 286px;background:#4A0029;color:#fff;position:sticky;top:0;height:100vh;overflow-y:auto;padding:14px 10px 30px;z-index:40}
 .ash-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;padding:4px 8px 14px}
 .ash-dot{width:36px;height:36px;border-radius:10px;background:#B0006D;display:inline-flex;align-items:center;justify-content:center}

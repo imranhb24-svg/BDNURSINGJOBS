@@ -15,11 +15,25 @@ const DEFAULT_IMG: Partial<Record<HeadKind, string>> = {
   result: "/hero/result.jpg", course: "/hero/course.jpg", career: "/hero/career.jpg",
 };
 
-async function heroPhoto(k: HeadKind): Promise<string> {
+// যে পাতার আলাদা ছবি নেই, তার নিজস্ব ইলাস্ট্রেশন
+const PAGE_ART: Record<string, string> = {
+  "CV সার্ভিস": "cv",
+  "আর্টিকেল": "article",
+  "সার্চ": "search",
+  "আমাদের সম্পর্কে": "about",
+  "যোগাযোগ": "contact",
+  "প্রাইভেসি পলিসি": "privacy",
+  "শর্তাবলী": "terms",
+  "ডিসক্লেইমার": "disclaimer",
+  "কুকি নীতি": "cookies",
+};
+
+async function heroPhoto(k: HeadKind, crumb: string): Promise<string> {
   const rows = await sbGet<{ value: Record<string, unknown> }>("site_settings", "key=eq.pageimg&select=value");
   const v = rows[0]?.value?.[k];
   const uploaded = typeof v === "string" ? safeHref(v) : "";
-  return uploaded || DEFAULT_IMG[k] || "";
+  const art = PAGE_ART[crumb] ? `/art/${PAGE_ART[crumb]}.svg` : "";
+  return uploaded || art || DEFAULT_IMG[k] || "";
 }
 
 const NewsIc = () => (
@@ -28,7 +42,7 @@ const NewsIc = () => (
 
 export default async function PageHead({ title, crumb, intro, kind, light, center }: { title: string; crumb: string; intro?: string; kind?: HeadKind; light?: boolean; center?: boolean }) {
   const k: HeadKind = kind ?? BY_CRUMB[crumb] ?? "info";
-  const photo = await heroPhoto(k);
+  const photo = await heroPhoto(k, crumb);
   return (
     <>
       <section className={`pagehead${photo ? " hp" : ""}${light ? " light" : ""}${center ? " center" : ""}`}>

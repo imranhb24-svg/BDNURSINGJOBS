@@ -8,6 +8,8 @@ type Ques = { id: number; exam_id: number; position: number; question: string; o
 type Bank = Omit<Ques, "exam_id" | "position"> & { created_at?: string };
 type Att = { id: string; candidate_name: string; mobile: string; email: string | null; started_at: string; submitted_at: string | null; status: string; total_questions: number | null; correct_count: number | null; wrong_count: number | null; unanswered_count: number | null; total_marks: number | null; obtained_marks: number | null; percentage: number | null; passed: boolean | null };
 
+import Payments from "./Payments";
+
 async function api(path: string, token: string, init: RequestInit = {}) {
   const r = await fetch(`${sbUrl}/rest/v1/${path}`, { ...init, headers: { apikey: sbKey, Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(init.headers || {}) } });
   const t = await r.text();
@@ -103,7 +105,7 @@ function analyze(rows: string[][], existing: Set<string>): { items: PRow[]; fata
 
 const CSS = `
 .ma *{box-sizing:border-box}
-.ma{font-family:'SolaimanLipi',sans-serif;background:#F6F1F5;min-height:100vh;color:#2A1E27;padding-bottom:60px}
+.ma{font-family:'BNJ Digits','SolaimanLipi','Hind Siliguri',sans-serif;background:#F6F1F5;min-height:100vh;color:#2A1E27;padding-bottom:60px}
 .ma a{color:inherit;text-decoration:none}
 .ma .top{background:#4A0029;color:#fff;position:sticky;top:0;z-index:10}
 .ma .top .in{max-width:1000px;margin:0 auto;padding:0 20px;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -139,8 +141,8 @@ const toLocal = (d: string | null) => { if (!d) return ""; const x = new Date(d)
 export default function McqAdmin() {
   const [token, setToken] = useState("");
   const [email, setEmail] = useState(""); const [pw, setPw] = useState("");
-  const [tab, setTab] = useState<"exams" | "questions" | "bank" | "results">("exams");
-  useEffect(() => { const h = location.hash.slice(1); if (["exams", "questions", "bank", "results"].includes(h)) setTab(h as any); }, []);
+  const [tab, setTab] = useState<"exams" | "questions" | "bank" | "results" | "pay">("exams");
+  useEffect(() => { const h = location.hash.slice(1); if (["exams", "questions", "bank", "results", "pay"].includes(h)) setTab(h as any); }, []);
   const [exams, setExams] = useState<Exam[]>([]);
   const [qc, setQc] = useState<Record<number, number>>({});
   const [toast, setToast] = useState<{ m: string; e?: boolean } | null>(null);
@@ -428,8 +430,10 @@ export default function McqAdmin() {
         <div className="row"><a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B", display: "inline-flex", alignItems: "center" }} href="/admin">ড্যাশবোর্ড</a><a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B", display: "inline-flex", alignItems: "center" }} href="/admin/content">কনটেন্ট প্যানেল</a><a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B", display: "inline-flex", alignItems: "center" }} href="/admin/ads">বিজ্ঞাপন</a><a className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B", display: "inline-flex", alignItems: "center" }} href="/admin/demos">ডেমো</a><button className="gb" style={{ background: "transparent", color: "#fff", borderColor: "#7A2D5B" }} onClick={() => logout()}>লগআউট</button></div></div></div>
       <div className="c">
         <div className="row" style={{ marginBottom: 14 }}>
-          {([["exams", "পরীক্ষা"], ["questions", "প্রশ্ন"], ["bank", "প্রশ্নব্যাংক"], ["results", "ফলাফল ও মেধা তালিকা"]] as const).map(([k, l]) => <button key={k} className={tab === k ? "gb on" : "gb"} onClick={() => setTab(k)}>{l}</button>)}
+          {([["exams", "পরীক্ষা"], ["questions", "প্রশ্ন"], ["bank", "প্রশ্নব্যাংক"], ["results", "ফলাফল ও মেধা তালিকা"], ["pay", "পেমেন্ট"]] as const).map(([k, l]) => <button key={k} className={tab === k ? "gb on" : "gb"} onClick={() => setTab(k)}>{l}</button>)}
         </div>
+
+        {tab === "pay" && <Payments token={token} />}
 
         {tab === "exams" && (<>
           <button className="pb" style={{ marginBottom: 14 }} onClick={() => editExam(null)}>+ নতুন পরীক্ষা</button>
@@ -442,7 +446,7 @@ export default function McqAdmin() {
               {F("starts_at", "শুরুর সময় (ঐচ্ছিক)", { t: "datetime-local" })}{F("ends_at", "শেষ সময় (ঐচ্ছিক)", { t: "datetime-local", hint: "এই সময়ের পর কেউ শুরু বা চালিয়ে যেতে পারবে না" })}
               {F("max_attempts", "প্রতি মোবাইলে কতবার দিতে পারবে", { t: "number", hint: "ফাঁকা = যতবার খুশি" })}
               <label className="f"><span>উত্তর ও ব্যাখ্যা কখন দেখাবে</span><select className="inp" value={ef.show_answers} onChange={(e) => setEf({ ...ef, show_answers: e.target.value })}><option value="after_submit">জমা দেওয়ার সঙ্গে সঙ্গে</option><option value="after_close">পরীক্ষার শেষ সময়ের পর</option><option value="never">দেখাবে না</option></select></label>
-              <label className="f"><span>ধরন (ভবিষ্যতের জন্য)</span><select className="inp" value={ef.access} onChange={(e) => setEf({ ...ef, access: e.target.value })}><option value="free">বিনামূল্যে</option><option value="paid">পেইড (এখন চালু নেই)</option></select></label>
+              <label className="f"><span>ফ্রি / পেইড</span><select className="inp" value={ef.access} onChange={(e) => setEf({ ...ef, access: e.target.value })}><option value="free">বিনামূল্যে</option><option value="paid">পেইড (এখন চালু নেই)</option></select></label>
               {ef.access === "paid" && F("price", "মূল্য (টাকা)", { t: "number" })}
             </div>
             <div className="row"><button className="pb" disabled={busy} onClick={saveExam}>{busy ? "..." : "সংরক্ষণ করুন"}</button><button className="gb" onClick={() => setEOpen(false)}>বাতিল</button></div></div>}

@@ -20,14 +20,15 @@ export default async function RootLayout({
   return (
     <html lang="bn">
       <head>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" />
         {/* CSS ফাইল আসার আগেই ফন্ট চিনিয়ে দেওয়া হয় */}
-        <style dangerouslySetInnerHTML={{ __html: `@font-face{font-family:"SolaimanLipi";src:url("/fonts/SolaimanLipi-Regular.woff2") format("woff2");font-weight:100 599;font-display:block}@font-face{font-family:"SolaimanLipi";src:url("/fonts/SolaimanLipi-Bold.woff2") format("woff2");font-weight:600 900;font-display:block}` }} />
+        <style dangerouslySetInnerHTML={{ __html: `@font-face{font-family:"SolaimanLipi";unicode-range:U+0000-05FF,U+2000-2BFF;src:url("/fonts/SolaimanLipi-Regular.woff2") format("woff2");font-weight:100 599;font-display:block}@font-face{font-family:"SolaimanLipi";unicode-range:U+0000-05FF,U+2000-2BFF;src:url("/fonts/SolaimanLipi-Bold.woff2") format("woff2");font-weight:600 900;font-display:block}` }} />
         <link rel="preload" href="/fonts/SolaimanLipi-Regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/SolaimanLipi-Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {client && <meta name="google-adsense-account" content={client} />}
         {client && <script async crossOrigin="anonymous" data-adsbygoogle-loader="1" src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`} />}
       </head>
-      <body style={{ fontFamily: "'SolaimanLipi', sans-serif", lineHeight: 1.45 }}>
+      <body style={{ fontFamily: "'BNJ Digits','SolaimanLipi','Hind Siliguri',sans-serif", lineHeight: 1.45 }}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />
         {children}
       </body>

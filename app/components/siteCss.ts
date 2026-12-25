@@ -2,7 +2,7 @@ export const css = `
 *{box-sizing:border-box}
 body{margin:0}
 a{color:inherit;text-decoration:none}
-.site{font-family:'SolaimanLipi',sans-serif;line-height:1.5;background:#FBF7FA;color:#2A1E27;min-height:100vh;overflow-x:clip;text-rendering:optimizeLegibility;font-kerning:normal;font-feature-settings:'kern' 1,'liga' 1;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.site{font-family:'BNJ Digits','SolaimanLipi','Hind Siliguri',sans-serif;line-height:1.5;background:#FBF7FA;color:#2A1E27;min-height:100vh;overflow-x:clip;text-rendering:optimizeLegibility;font-kerning:normal;font-feature-settings:'kern' 1,'liga' 1;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 .site :is(h1,h2,h3,h4):where(:not(.mq-card *)){font-weight:700;line-height:1.2}
 .site :is(h1,h2):where(:not(.mq-card *)){font-weight:700}
 .hl,.jt,.nct,.xcard h3,.sh h2,.jsec h2,.scard h3,.prose h2,.pagehead h1,.xph,.xcv .big,.xsvc h3,.xf .t{font-weight:700;line-height:1.25}
@@ -24,7 +24,7 @@ a{color:inherit;text-decoration:none}
 .xbar{display:flex;align-items:center;justify-content:space-between;height:76px;gap:12px}
 .xlogo{display:flex;flex-direction:column;gap:3px;flex:0 0 auto}
 .xlogo img{height:clamp(30px,9vw,44px);width:auto;display:block}
-.xlogo small{display:block;width:74%;margin-left:26%;margin-top:-2px;font-family:'SolaimanLipi',sans-serif;font-size:11.5px;font-weight:700;font-style:italic;color:#222;letter-spacing:.35px;line-height:1.15;white-space:nowrap;text-align:center}
+.xlogo small{display:block;width:74%;margin-left:26%;margin-top:-2px;font-family:'BNJ Digits','SolaimanLipi','Hind Siliguri',sans-serif;font-size:11.5px;font-weight:700;font-style:italic;color:#222;letter-spacing:.35px;line-height:1.15;white-space:nowrap;text-align:center}
 @media (max-width:520px){.xlogo small{font-size:10px;letter-spacing:.6px}}
 @media (max-width:399px){.xlogo small{display:none}}
 .xnav{display:flex;align-items:center;gap:2px;font-size:16px;font-weight:500}
@@ -282,7 +282,7 @@ html,body{max-width:100%;overflow-x:clip}
 .prose h2{font-size:clamp(22px,2.6vw,28px);font-weight:700;margin:16px 0 6px}
 
 .mq-root .mq-card{line-height:1.5}
-.mq-root .mq-card,.mq-root .mq-card *{font-family:'SolaimanLipi',sans-serif}
+.mq-root .mq-card,.mq-root .mq-card *{font-family:'BNJ Digits','SolaimanLipi','Hind Siliguri',sans-serif}
 .ncl,.ncb,.nct{background:#fff}
 .nct{color:#2A1E27}
 .ncph{background:#F3EDF1;color:#B0006D}

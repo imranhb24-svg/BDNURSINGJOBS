@@ -6,6 +6,7 @@ import { subjectImage } from "../lib/subjectImage";
 import ShareBar from "../components/ShareBar";
 import { LOGO } from "../components/logoData";
 
+import PayBox from "./PayBox";
 type ExamInfo = { id: number; title: string; subject: string | null; topic: string | null; exam_type: string; description: string | null; duration_minutes: number; negative_marking: number; pass_marks: number | null; starts_at: string | null; ends_at: string | null; question_count: number; total_marks: number };
 type Q = { id: number; question: string; a: string; b: string; c: string; d: string; marks: number; subject: string | null; topic: string | null };
 type Session = { status: "in_progress"; attempt_id: string; token: string; candidate_name: string; deadline: string; server_now: string; answers: Record<string, string>; marked: number[]; exam: { title: string; negative_marking: number; exam_type: string }; questions: Q[] };
@@ -16,7 +17,7 @@ type Local = { id: string; token: string };
 type Hist = { attempt_id: string; exam_title: string; exam_type: string; status: string; started_at: string; submitted_at: string | null; obtained_marks: number | null; total_marks: number | null; percentage: number | null; passed: boolean | null };
 
 const CSS = `
-.mq-root,.mq-root *{font-family:'SolaimanLipi',sans-serif;box-sizing:border-box}
+.mq-root,.mq-root *{font-family:'BNJ Digits','SolaimanLipi','Hind Siliguri',sans-serif;box-sizing:border-box}
 .mq-root{max-width:100%;overflow-x:clip;word-break:break-word;overflow-wrap:anywhere}
 .mq-root .panel{padding:16px;border-radius:16px}
 .mq-in{width:100%;min-height:48px;border:1px solid #E0CCD8;border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:#fff;color:#2A1E27}
@@ -174,6 +175,7 @@ export default function ExamClient() {
   const [exams, setExams] = useState<ExamInfo[]>([]);
   const [filter, setFilter] = useState("all");
   const [sel, setSel] = useState<ExamInfo | null>(null);
+  const [trx, setTrx] = useState("");
   const [form, setForm] = useState({ name: "", mobile: "", email: "" });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -327,7 +329,7 @@ export default function ExamClient() {
     if (!/^(\+?88)?01[3-9]\d{8}$/.test(form.mobile.replace(/[\s-]/g, "").replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c))))) return setErr("সঠিক মোবাইল নম্বর দিন (যেমন 01XXXXXXXXX)।");
     setBusy(true);
     try {
-      const d = await rpc<Session>("start_mcq_exam", { p_exam_id: sel.id, p_name: form.name, p_mobile: form.mobile, p_email: form.email || null });
+      const d = await rpc<Session>(trx.trim() ? "start_paid_mcq_exam" : "start_mcq_exam", { p_exam_id: sel.id, p_name: form.name, p_mobile: form.mobile, p_email: form.email || null, ...(trx.trim() ? { p_trx: trx } : {}) });
       lsSet("bnj_mcq_profile", JSON.stringify(form));
       remember(d.attempt_id, d.token);
       begin(d);
@@ -464,7 +466,7 @@ export default function ExamClient() {
                     <span>{bn(e.question_count)}টি প্রশ্ন</span>
                     <span>{bn(e.total_marks)} নম্বর</span>
                     <span>{bn(e.duration_minutes)} মিনিট</span>
-                    {e.negative_marking > 0 && <span>ভুলে −{bn(e.negative_marking)}</span>}
+                    {e.negative_marking > 0 && <span>ভুল উত্তরে −{bn(e.negative_marking)}</span>}
                   </span>
                   {(e.topic || e.description) && <p>{[e.topic, e.description].filter(Boolean).join(" · ")}</p>}
                   {e.ends_at && <p style={{ color: "#8A4B00" }}>শেষ সময়: {fmtDT(e.ends_at)}</p>}
@@ -495,6 +497,7 @@ export default function ExamClient() {
         </div>
         <p style={{ fontSize: 14, color: "#6B5863", lineHeight: 1.5 }}>আপনার তথ্য শুধু পরীক্ষার ফল ও মেধা তালিকার জন্য ব্যবহার হবে, প্রকাশ্যে দেখানো হবে না। শুরু করলেই সময় গণনা শুরু হবে। পাতা রিফ্রেশ করলেও সময় থামবে না এবং সময় শেষ হলে উত্তর নিজে থেকে জমা হবে।</p>
         {err && <div className="mq-err">{err}</div>}
+        <PayBox examId={sel.id} name={form.name} mobile={form.mobile} trx={trx} setTrx={setTrx} />
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <button className="mq-btn" disabled={busy} onClick={start}>{busy ? "অপেক্ষা করুন..." : "পরীক্ষা শুরু করুন"}</button>
           <button className="mq-btn o" disabled={busy} onClick={backToList}>ফিরে যান</button>
