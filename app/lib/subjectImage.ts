@@ -15,7 +15,7 @@ export function subjectImage(subject?: string | null, title?: string | null) {
   // আগে বিষয়, বিষয়ে না মিললে শিরোনাম
   for (const text of [subject, title]) {
     const hit = text ? MAP.find(([, re]) => re.test(text)) : undefined;
-    if (hit) return `/subjects/${hit[0]}.jpg`;
+    if (hit) return `/subjects/${hit[0]}.jpg?v=2`;
   }
-  return /নার্স|nurs/i.test(`${subject || ""} ${title || ""}`) ? "/subjects/nursing.jpg" : "/subjects/mcq.jpg";
+  return /নার্স|nurs/i.test(`${subject || ""} ${title || ""}`) ? "/subjects/nursing.jpg?v=2" : "/subjects/mcq.jpg?v=2";
 }

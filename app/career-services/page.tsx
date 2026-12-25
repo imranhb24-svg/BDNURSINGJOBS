@@ -34,7 +34,7 @@ export default async function Page() {
             { label: "গাইডলাইন", kws: ["/articles"] },
             { label: "চাকরি", kws: ["/jobs"] },
           ]}
-          items={items.map((x) => ({ key: x.href, text: x.href, node: <MediaCard href={x.href} img={x.href === "/cv-service" ? "/slides/cv-m.jpg" : x.href === "/jobs" ? "/hero/jobs.jpg" : "/slides/care-m.jpg"} title={x.t} desc={x.d} btn={x.btn} /> }))}
+          items={items.map((x) => ({ key: x.href, text: x.href, node: <MediaCard href={x.href} img={x.href === "/cv-service" ? "/art/card-cv.jpg" : x.href === "/jobs" ? "/art/card-jobs.jpg" : "/art/card-guide.jpg"} title={x.t} desc={x.d} btn={x.btn} /> }))}
         />
         <div className="xcta">
           <b>{c.cta}</b>
