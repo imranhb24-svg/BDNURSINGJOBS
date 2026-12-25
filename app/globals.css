@@ -54,6 +54,22 @@ a {
   color: inherit;
 }
 
-/* বাংলা সংখ্যা: আগের SolaimanLipi */
-@font-face{font-family:"BNJ Digits";src:url("/fonts/SolaimanLipi-Regular.woff2") format("woff2");font-weight:100 599;font-display:swap;unicode-range:U+09E6-09EF}
-@font-face{font-family:"BNJ Digits";src:url("/fonts/SolaimanLipi-Bold.woff2") format("woff2");font-weight:600 900;font-display:swap;unicode-range:U+09E6-09EF}
+/* সংখ্যা Hind Siliguri-তে; ভাঙা ১ ঠিক করা ফন্ট থেকে */
+
+/* হিরোর সাব-লাইন এক লাইনে */
+.hs-slide .xsub.xsub{white-space:nowrap;font-size:clamp(10.5px,3.1vw,16px)}
+/* মোবাইলে ভাসমান বাটন ছোট, যাতে লেখা কম ঢাকে */
+@media (max-width:700px){a.xwa.xwa,a.xhm.xhm{width:42px;height:42px;right:8px}a.xwa.xwa svg,a.xhm.xhm svg{width:22px;height:22px}}
+
+/* চলমান চাকরির নিচে সাফল্যের সংখ্যা */
+.hm-jobs.hm-jobs>.xpb{flex:1}
+.hm-jobs.hm-jobs>.hm-stats{flex:0 0 auto}
+.xstats.hm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.xstats.hm-stats .xstc:nth-child(odd){border-left:0}
+.xstats.hm-stats .xstc:nth-child(n+3){border-top:1px solid rgba(255,255,255,.18)}
+@media (min-width:900px){.xstats.hm-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.xstats.hm-stats .xstc:nth-child(n){border-top:0}.xstats.hm-stats .xstc+.xstc{border-left:1px solid rgba(255,255,255,.18)}}
+
+@font-face{font-family:"BNJ Digits";src:url("/fonts/one-regular.ttf") format("truetype");font-weight:100 449;font-display:swap;unicode-range:U+09E7}
+@font-face{font-family:"BNJ Digits";src:url("/fonts/one-medium.ttf") format("truetype");font-weight:450 549;font-display:swap;unicode-range:U+09E7}
+@font-face{font-family:"BNJ Digits";src:url("/fonts/one-semibold.ttf") format("truetype");font-weight:550 649;font-display:swap;unicode-range:U+09E7}
+@font-face{font-family:"BNJ Digits";src:url("/fonts/one-bold.ttf") format("truetype");font-weight:650 900;font-display:swap;unicode-range:U+09E7}

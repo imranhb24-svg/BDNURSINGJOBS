@@ -29,7 +29,7 @@ export default function NewsImage({
     const big = markWidth >= 50;
     return (
       <span className={fallbackClassName ?? className} style={{ ...style, ...fallbackStyle, position: "relative", display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: big ? 8 : 0, padding: big ? 14 : 4, boxSizing: "border-box", overflow: "hidden", textAlign: "center", background: `linear-gradient(135deg, ${topic.from}, ${topic.to})`, color: "#fff" }} role="img" aria-label={alt || "BD Nursing Jobs"}>
-        <svg width={big ? 44 : 24} height={big ? 44 : 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "0 0 auto" }}><path d={topic.d} /></svg>
+        <svg width={big ? 44 : "72%"} height={big ? 44 : "72%"} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={big ? 1.6 : 1} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "0 0 auto" }}><path d={big ? topic.d : "M12 7C9 5 6 5 3 6v13c3-1 6-1 9 1 3-2 6-2 9-1V6c-3-1-6-1-9 1zM12 7v13M6 10h3M6 13h3M16.5 9v5M14 11.5h5"} /></svg>
         {big && <span aria-hidden="true" style={{ position: "absolute", right: -30, bottom: -40, width: 150, height: 150, borderRadius: "50%", border: "22px solid rgba(255,255,255,.09)" }} />}
         {big && <span style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.35, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{alt}</span>}
         {big && <img src={MARK_WHITE} alt="" style={{ width: 22, height: "auto" }} />}

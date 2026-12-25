@@ -89,7 +89,9 @@ export default async function HomePage() {
     ...articles.map((a) => ({ href: `/articles/${a.id}`, title: a.title, at: a.created_at || "" })),
   ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 4);
   // শূন্য হলে ঘরটি দেখানো হয় না
+  const mcq = Number(st.counters.mcq) || 0;
   const stats = [
+    { i: "M9 11l3 3 8-8M20 12v7H4V5h11", v: `${bn(mcq)}+`, n: mcq, l: "MCQ প্রশ্ন" },
     { i: "M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15.5c3-1 8 .5 8 4.5", v: bn(takers), n: takers, l: "পরীক্ষায় অংশগ্রহণ" },
     { i: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", v: `${bn(Number(st.counters.visitors) || 0)}+`, n: Number(st.counters.visitors) || 0, l: "মোট ভিজিটর" },
     { i: "M6 3h9l4 4v14H6zM9 12h7M9 16h7", v: `${bn(Number(st.counters.cv) || 0)}+`, n: Number(st.counters.cv) || 0, l: "জন CV তৈরি করেছেন" },
@@ -106,6 +108,13 @@ export default async function HomePage() {
     }),
   ];
   const top = news[0];
+  const statsBand = stats.length > 0 && (
+        <div className="xstats hm-stats">
+          {stats.map((x) => (
+            <div key={x.l} className="xstc"><span className="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={x.i} /></svg></span><b>{x.v}</b><span>{x.l}</span></div>
+          ))}
+        </div>
+  );
 
   return (
     <SiteShell ad={false}>
@@ -135,6 +144,8 @@ export default async function HomePage() {
 
       <div className="wrap" style={{ paddingTop: 16 }}><AdSlot position="home_middle" /></div>
 
+      {!listJobs.length && <section className="wrap" style={{ paddingTop: 10 }}>{statsBand}</section>}
+
       <section className="wrap" style={{ paddingTop: 12 }}>
         <div className={listJobs.length ? "hm-row" : "hm-row one"}>
           {listJobs.length > 0 && (
@@ -150,6 +161,7 @@ export default async function HomePage() {
               ))}
               <div style={{ textAlign: "center", marginTop: "auto", paddingTop: 8 }}><Link href="/jobs" className="xmore">আরও চাকরি দেখুন <Ico name="arrow" size={18} /></Link></div>
             </div>
+            {statsBand}
           </div>
           )}
           <div className="hm-col hm-side">
@@ -174,13 +186,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="wrap" style={{ paddingTop: 10 }}>
-        <div className="xstats" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
-          {stats.map((x) => (
-            <div key={x.l} className="xstc"><span className="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={x.i} /></svg></span><b>{x.v}</b><span>{x.l}</span></div>
-          ))}
-        </div>
-      </section>
 
       <section className="wrap" style={{ paddingTop: 10 }}>
         <div className="hm-row">

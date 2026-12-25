@@ -79,7 +79,7 @@ const GROUPS: { key: string; title: string; note?: string; fields: FieldDef[] }[
   ] },
   { key: "counters", title: "হোমপেজের সংখ্যা", note: "আসল সংখ্যা ইংরেজি অঙ্কে লিখুন। ফাঁকা রাখলে দেখাবে না। পরীক্ষায় অংশগ্রহণ নিজে থেকে গোনা হয়।", fields: [
     { k: "cv", l: "কতজন CV বানিয়েছেন" },
-    { k: "visitors", l: "মোট ভিজিটর" },
+    { k: "visitors", l: "মোট ভিজিটর" }, { k: "mcq", l: "মোট MCQ প্রশ্ন" },
   ] },
   { key: "slides", title: "হিরো স্লাইড ২, ৩, ৪", note: "স্লাইড ১ উপরের হিরো বক্সে। ঘর ফাঁকা রাখলে আগের লেখা ও ছবি থাকবে।", fields: [
     { k: "s2_pill", l: "স্লাইড 2: উপরের ছোট লেখা" },
@@ -114,7 +114,7 @@ const EMPTY: Record<string, Record<string, string>> = {
   seo: { site_name: "", title_suffix: "", tagline: "", description: "", image: "", logo: "" },
   cv: { price: "" },
   slides: {"s2_pill": "", "s2_title": "", "s2_gold": "", "s2_sub": "", "s2_img": "", "s3_pill": "", "s3_title": "", "s3_gold": "", "s3_sub": "", "s3_img": "", "s4_pill": "", "s4_title": "", "s4_gold": "", "s4_sub": "", "s4_img": ""},
-  counters: { cv: "", visitors: "" },
+  counters: { cv: "", visitors: "", mcq: "" },
   pages: {"news_t": "", "news_i": "", "art_t": "", "art_i": "", "res_t": "", "res_i": "", "course_t": "", "course_i": "", "career_t": "", "career_i": ""},
   tabs: {"news1": "", "news1k": "", "news2": "", "news2k": "", "news3": "", "news3k": "", "art1": "", "art1k": "", "art2": "", "art2k": "", "art3": "", "art3k": "", "res1": "", "res1k": "", "res2": "", "res2k": ""},
   career: {"cv_t": "", "cv_d": "", "cv_b": "", "guide_t": "", "guide_d": "", "guide_b": "", "job_t": "", "job_d": "", "job_b": "", "cta": "", "cta_b": ""},
