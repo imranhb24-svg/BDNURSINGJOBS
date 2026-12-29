@@ -66,8 +66,8 @@ a{color:inherit;text-decoration:none}
 .xhero::before{background:none}
 .xhs{grid-column:1/-1;max-width:none;margin-top:6px;position:relative;z-index:2}
 }
-.mcqbar{position:relative;z-index:3;margin:-22px auto 0;max-width:500px;display:flex;align-items:center;gap:8px;padding:9px 8px 9px 12px;background:linear-gradient(135deg,#FFF4FA 0%,#FFD9EE 55%,#FFC4E4 100%);border:1px solid #F3A9D3;border-radius:16px;box-shadow:0 8px 20px rgba(76,2,49,.22),inset 0 1px 0 #fff}
-.mcqbar>b{flex:1 1 auto;min-width:0;font-size:clamp(16px,4.8vw,21px);line-height:1.2;color:#A10064}
+.mcqbar{position:relative;z-index:3;margin:-22px auto 0;max-width:500px;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 8px;background:linear-gradient(135deg,#FFF4FA 0%,#FFD9EE 55%,#FFC4E4 100%);border:1px solid #F3A9D3;border-radius:16px;box-shadow:0 8px 20px rgba(76,2,49,.22),inset 0 1px 0 #fff}
+.mcqbar>b{flex:0 1 auto;min-width:0;font-size:clamp(16px,4.8vw,21px);line-height:1.2;color:#A10064}
 .mcqbar>b span{color:#4C0231}
 .mcqbar>b small{display:block;margin-top:2px;font-size:clamp(10.5px,2.9vw,12.5px);font-weight:600;color:#5a2b47}
 .mcqbar>div{display:flex;gap:6px;flex:none}
