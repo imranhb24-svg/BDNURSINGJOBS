@@ -66,13 +66,13 @@ a{color:inherit;text-decoration:none}
 .xhero::before{background:none}
 .xhs{grid-column:1/-1;max-width:none;margin-top:6px;position:relative;z-index:2}
 }
-.mcqbar{position:relative;z-index:3;margin:-20px auto 0;max-width:480px;display:flex;align-items:center;gap:6px;padding:3px 6px;background:#fff;border:1px solid #f3c6e0;border-radius:10px;box-shadow:0 4px 12px rgba(76,2,49,.18)}
-.mcqbar>b{flex:1;min-width:0;font-size:clamp(14px,4.2vw,18px);line-height:1.2;color:#B0006D}
+.mcqbar{position:relative;z-index:3;margin:-22px auto 0;max-width:500px;display:flex;align-items:center;gap:8px;padding:9px 8px 9px 12px;background:linear-gradient(135deg,#FFF4FA 0%,#FFD9EE 55%,#FFC4E4 100%);border:1px solid #F3A9D3;border-radius:16px;box-shadow:0 8px 20px rgba(76,2,49,.22),inset 0 1px 0 #fff}
+.mcqbar>b{flex:1 1 auto;min-width:0;font-size:clamp(16px,4.8vw,21px);line-height:1.2;color:#A10064}
 .mcqbar>b span{color:#4C0231}
-.mcqbar>b small{display:block;font-size:clamp(10px,2.7vw,12px);font-weight:600;color:#5a3a4e}
+.mcqbar>b small{display:block;margin-top:2px;font-size:clamp(10.5px,2.9vw,12.5px);font-weight:600;color:#5a2b47}
 .mcqbar>div{display:flex;gap:6px;flex:none}
-.mcqbar a{display:block;padding:4px 10px;border-radius:999px;border:1px solid #B0006D;color:#B0006D;font-size:12px;font-weight:700;text-decoration:none;line-height:1.5;white-space:nowrap}
-.mcqbar a.go{background:#B0006D;color:#fff}
+.mcqbar a{display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 11px;border-radius:12px;border:1.5px solid #B0006D;background:#fff;color:#B0006D;font-size:clamp(12px,3.5vw,14px);font-weight:700;text-decoration:none;white-space:nowrap}
+.mcqbar a.go{background:linear-gradient(135deg,#C2007A,#8E0057);border-color:#8E0057;color:#fff;box-shadow:0 3px 8px rgba(142,0,87,.35)}
 .xfeat{position:relative;margin-top:-44px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .xf{background:#fff;border-radius:14px;padding:12px 8px 11px;display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;box-shadow:0 4px 14px rgba(61,10,42,.10);transition:transform .2s}
 @media (hover:hover){.xf:hover{transform:translateY(-2px)}}
