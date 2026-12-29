@@ -238,8 +238,15 @@ export default function ExamClient() {
     setView("register");
   }
 
+  // বেছে নেওয়া বিভাগ লিংকে থাকে, তাই রিফ্রেশ বা ফিরে এলেও একই বিভাগ খোলে
+  const tabUrl = (t: string) => (t === "all" ? "/exam-preparation" : `/exam-preparation?tab=${encodeURIComponent(t)}`);
+  function chooseTab(t: string) {
+    setFilter(t);
+    try { window.history.replaceState(null, "", tabUrl(t)); } catch {}
+  }
+
   function showList() {
-    try { window.history.replaceState(null, "", "/exam-preparation"); } catch {}
+    try { window.history.replaceState(null, "", tabUrl(filter)); } catch {}
     setSel(null); loadList();
   }
 
@@ -456,7 +463,7 @@ export default function ExamClient() {
       <>
         {err && <div className="mq-err">{err} <button className="mq-btn o sm" style={{ marginLeft: 8 }} onClick={loadList}>আবার চেষ্টা</button></div>}
         <div className="mq-chips" role="tablist">
-          {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => setFilter(t)}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "সব পরীক্ষা" : t}</button>)}
+          {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => chooseTab(t)}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "সব পরীক্ষা" : t}</button>)}
         </div>
         <div className="xs">
           <div><i>?</i><span><b>১০,০০০+</b>মোট প্রশ্ন</span></div>

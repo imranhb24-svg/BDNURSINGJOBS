@@ -44,11 +44,20 @@ const BN: Record<string, string> = {
   "Community Health Nursing": "কমিউনিটি হেলথ নার্সিং", "Psychiatric Nursing": "সাইকিয়াট্রিক (মানসিক স্বাস্থ্য) নার্সিং",
   "Anatomy & Physiology": "অ্যানাটমি ও ফিজিওলজি", "Pharmacology": "ফার্মাকোলজি", "Nursing Management": "নার্সিং ম্যানেজমেন্ট",
   "Research & Statistics": "গবেষণা ও পরিসংখ্যান",
+  "Fundamentals of Nursing and Nursing Procedures": "ফান্ডামেন্টালস অব নার্সিং ও নার্সিং প্রসিডিউর",
+  "Medical-Surgical Nursing": "মেডিকেল-সার্জিক্যাল নার্সিং",
+  "Anatomy, Physiology and Pathology": "অ্যানাটমি, ফিজিওলজি ও প্যাথলজি",
+  "Maternal, Obstetric and Reproductive Health Nursing": "মাতৃ, প্রসূতি ও প্রজনন স্বাস্থ্য নার্সিং",
+  "Child Health and Pediatric Nursing": "শিশু স্বাস্থ্য ও পেডিয়াট্রিক নার্সিং",
+  "Community Health and Public Health Nursing": "কমিউনিটি হেলথ ও জনস্বাস্থ্য নার্সিং",
+  "Mental Health and Psychiatric Nursing": "মানসিক স্বাস্থ্য ও সাইকিয়াট্রিক নার্সিং",
+  "Emergency, Critical Care and First Aid Nursing": "ইমার্জেন্সি, ক্রিটিক্যাল কেয়ার ও প্রাথমিক চিকিৎসা নার্সিং",
+  "Nursing Management, Education, Research, Ethics and Professional Practice": "নার্সিং ম্যানেজমেন্ট, শিক্ষা, গবেষণা, নৈতিকতা ও পেশাগত চর্চা",
 };
 const bnName = (n: string) => BN[n] || n;
-const PARTS: Record<string, [string, string]> = { "বাংলা": ["বাংলা ব্যাকরণ", "বাংলা সাহিত্য"], "ইংরেজি": ["English Grammar", "English Literature"] };
-// নির্ধারিত কাঠামোর প্রথম ১০টি টপিক ব্যাকরণ, বাকিগুলো সাহিত্য
-const GRAMMAR = 10;
+const PARTS: Record<string, string[]> = { "বাংলা": ["বাংলা ব্যাকরণ", "বাংলা সাহিত্য"], "ইংরেজি": ["English Grammar", "English Literature"], "সাধারণ জ্ঞান": ["বাংলাদেশ", "আন্তর্জাতিক", "বিজ্ঞান ও ICT"] };
+// নির্ধারিত টপিক তালিকার কোথায় পরের ভাগ শুরু
+const CUTS: Record<string, number[]> = { "বাংলা": [10], "ইংরেজি": [10], "সাধারণ জ্ঞান": [5, 10] };
 // বিষয়ের ক্রম; তালিকায় নেই এমন নাম শেষে যাবে
 const rank = (n: string) => { const i = SUBJECTS.indexOf(n); return i < 0 ? SUBJECTS.length : i; };
 const MIX = ["বাংলা", "ইংরেজি", "সাধারণ জ্ঞান", "নার্সিং টেকনিক্যাল"];
@@ -94,6 +103,16 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
     }
   }, [list]);
 
+  // ফোনের ব্যাক বাটন চাপলে একই বিভাগের টপিক তালিকায় ফিরবে
+  const deep = !!(study || exam || sub);
+  useEffect(() => {
+    if (!deep) return;
+    if (!window.history.state?.bank) window.history.pushState({ ...window.history.state, bank: true }, "");
+    const pop = () => { setErr(""); setStudy(null); setExam(null); setSub(""); };
+    window.addEventListener("popstate", pop);
+    return () => window.removeEventListener("popstate", pop);
+  }, [deep]);
+
   if (!list) return null;
 
   async function share() {
@@ -123,14 +142,14 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
     catch (e) { setErr(errText(e)); }
     setBusy(false);
   }
-  const back = () => { setErr(""); if (exam) setExam(null); else if (study) setStudy(null); else setSub(""); };
+  const back = () => { setErr(""); if (exam && study) setExam(null); else if (window.history.state?.bank) window.history.back(); else { setExam(null); setStudy(null); setSub(""); } };
 
   const field = { width: "100%", padding: "9px 12px", border: "1px solid #E5D5DE", borderRadius: 10, font: "inherit", background: "#fff", color: "inherit" } as const;
   const row = (p: Pick, label: string, open?: () => void) => (
     <SubjectRow key={label} name={label} total={p.total} onTitle={open} onRead={() => read(p, 0)} onExam={() => { setErr(""); setExam(p); }} />
   );
   const subs = list.filter((s) => s.grp === grp);
-  const cur = list.find((s) => s.subject === (subs.length === 1 ? subs[0].subject : sub));
+  const cur = list.find((s) => s.subject === (grp === "সাধারণ জ্ঞান" ? "General Knowledge" : subs.length === 1 ? subs[0].subject : sub));
   const whole: Pick = { subject: null, topic: null, group: model ? undefined : grp, total: model ? list.filter((s) => mix.includes(s.grp)).reduce((n, s) => n + Number(s.total), 0) : subs.reduce((n, s) => n + Number(s.total), 0) };
   const shownExam = model ? whole : exam;
   const two = PARTS[grp];
@@ -176,7 +195,7 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
         {cur ? <>
           {(TAXONOMY[cur.subject]
             // নির্ধারিত বিষয়ে শুধু নির্ধারিত মূল টপিক, নির্দিষ্ট ক্রমে
-            ? TAXONOMY[cur.subject].filter((_, i) => !two || Number(i >= GRAMMAR) === part).map((x) => ({ topic: x.name, total: cur.topics.find((t) => t.topic === x.name)?.total || 0 }))
+            ? TAXONOMY[cur.subject].filter((_, i) => !two || (CUTS[grp] || []).filter((c) => i >= c).length === part).map((x) => ({ topic: x.name, total: cur.topics.find((t) => t.topic === x.name)?.total || 0 }))
             : cur.topics
           ).map((t) => row({ subject: cur.subject, topic: t.topic, total: Number(t.total) }, t.topic))}
           {!TAXONOMY[cur.subject] && !cur.topics.length && row({ subject: cur.subject, topic: null, total: Number(cur.total) }, cur.subject)}
