@@ -66,6 +66,12 @@ a{color:inherit;text-decoration:none}
 .xhero::before{background:none}
 .xhs{grid-column:1/-1;max-width:none;margin-top:6px;position:relative;z-index:2}
 }
+.mcqbar{position:relative;z-index:3;margin:-24px auto 0;max-width:520px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 8px 7px 16px;background:#fff;border:1px solid #f3c6e0;border-radius:16px;box-shadow:0 8px 22px rgba(76,2,49,.22)}
+.mcqbar>b{flex:1;text-align:center;font-size:clamp(21px,6.4vw,28px);line-height:1.2;color:#B0006D;white-space:nowrap}
+.mcqbar>b span{color:#4C0231}
+.mcqbar>div{display:grid;gap:5px;min-width:116px;padding-left:12px;border-left:2px solid #f0b4d6}
+.mcqbar a{display:block;text-align:center;padding:5px 10px;border-radius:999px;border:1.5px solid #B0006D;color:#B0006D;font-size:13px;font-weight:700;text-decoration:none;line-height:1.3}
+.mcqbar a.go{background:#B0006D;color:#fff}
 .xfeat{position:relative;margin-top:-44px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .xf{background:#fff;border-radius:14px;padding:12px 8px 11px;display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;box-shadow:0 4px 14px rgba(61,10,42,.10);transition:transform .2s}
 @media (hover:hover){.xf:hover{transform:translateY(-2px)}}

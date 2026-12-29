@@ -174,6 +174,11 @@ export default function ExamClient() {
   const [view, setView] = useState<"loading" | "list" | "register" | "exam" | "result">("loading");
   const [exams, setExams] = useState<ExamInfo[]>([]);
   const [filter, setFilter] = useState("all");
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    if (tab === "read") setFilter("বাংলা");
+    if (tab === "exam") setFilter("মডেল টেস্ট");
+  }, []);
   const [sel, setSel] = useState<ExamInfo | null>(null);
   const [trx, setTrx] = useState("");
   const [form, setForm] = useState({ name: "", mobile: "", email: "" });
