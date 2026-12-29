@@ -16,11 +16,39 @@ export function groupsOf(e: { exam_type: string; subject: string | null; title: 
   else if (!g.length) g.push("নার্সিং টেকনিক্যাল");
   return g;
 }
+const PATHS: [RegExp, string][] = [
+  [/মেডিকেল|সার্জিক|medical|surg/i, "M6 3v6a5 5 0 0 0 10 0V3M11 14v2a5 5 0 0 0 10 0v-2M21 12a2 2 0 1 1 0-.1"],
+  [/ফান্ডা|ফাডা|fundament/i, "M3 9q9-6 18 0l-3 10H6zM12 10v6M9 13h6"],
+  [/পেডিয়া|শিশু|pedia|paedia|child/i, "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM9 11h.1M15 11h.1M9 15q3 2 6 0M12 4q3 1 1 3"],
+  [/অবস|গাইনি|গাইনে|মিডওয়াই|obs|gyn|midwif/i, "M10 3a2.5 2.5 0 1 0 .1 0M9 10q-2 3-1 7v4h5v-5q4 0 3-4t-5-3"],
+  [/কমিউনিটি|community/i, "M12 5a3 3 0 1 0 .1 0M5 9a2 2 0 1 0 .1 0M19 9a2 2 0 1 0 .1 0M7 20q0-7 5-7t5 7M2 19q0-5 4-5M22 19q0-5-4-5"],
+];
+const BOOK = "M12 6Q8 3 3 5v14q5-2 9 1 4-3 9-1V5q-5-2-9 1zM12 6v14";
+export type Auto = { mode: "read" | "exam"; subject: string; total: number };
+
+function SubjectRow({ name, total, onTitle, onRead, onExam }: { name: string; total: number; onTitle?: () => void; onRead: () => void; onExam: () => void }) {
+  const d = PATHS.find(([r]) => r.test(name))?.[1] || BOOK;
+  return (
+    <div className="xr">
+      <span className="xr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={d} /></svg></span>
+      <span className="xr-main" onClick={onTitle}><b>{name} <em>({bn(total)})</em></b><small>{onTitle ? "টপিক দেখতে চাপুন" : `${name} বিষয়ক প্রশ্ন`}</small></span>
+      <button type="button" className="xr-read" disabled={!total} onClick={onRead}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={BOOK} /></svg>পড়ুন</button>
+      <button type="button" className="xr-go" disabled={!total} onClick={onExam}>▶ পরীক্ষা দিন</button>
+    </div>
+  );
+}
+
+export function NursingSubjects({ onPick }: { onPick: (a: Auto) => void }) {
+  const [list, setList] = useState<Subj[]>([]);
+  useEffect(() => { rpc<Subj[]>("mcq_study_index", {}).then((d) => setList((d || []).filter((s) => s.grp === "নার্সিং টেকনিক্যাল"))).catch(() => {}); }, []);
+  return <div className="xl">{list.map((s) => <SubjectRow key={s.subject} name={s.subject} total={Number(s.total)} onRead={() => onPick({ mode: "read", subject: s.subject, total: Number(s.total) })} onExam={() => onPick({ mode: "exam", subject: s.subject, total: Number(s.total) })} />)}</div>;
+}
+
 type Subj = { grp: string; subject: string; total: number; topics: { topic: string; total: number }[] };
 type Q = { id: number; question: string; a: string; b: string; c: string; d: string; correct: string; explanation: string | null };
 type Pick = { subject: string | null; topic: string | null; total: number; group?: string };
 
-export default function BankExam({ group: grp, onStart }: { group: string; onStart: (d: any, form: { name: string; mobile: string; email: string }) => void }) {
+export default function BankExam({ group: grp, onStart, auto }: { group: string; auto?: Auto | null; onStart: (d: any, form: { name: string; mobile: string; email: string }) => void }) {
   const [list, setList] = useState<Subj[] | null>(null);
   const [neg, setNeg] = useState(0);
   const [sub, setSub] = useState("");
@@ -38,6 +66,12 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
     rpc<Subj[]>("mcq_study_index", {}).then((d) => setList(d || [])).catch(() => {});
     rpc<number>("mcq_bank_negative", {}).then((n) => setNeg(Number(n) || 0)).catch(() => {});
     try { const p = JSON.parse(localStorage.getItem("bnj_mcq_profile") || "null"); if (p) setForm((f) => ({ ...f, ...p })); } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (!auto) return;
+    const p: Pick = { subject: auto.subject, topic: null, total: auto.total };
+    if (auto.mode === "read") read(p, 0); else setExam(p);
   }, []);
 
   if (!list) return null;
@@ -61,12 +95,7 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
 
   const field = { width: "100%", padding: "9px 12px", border: "1px solid #E5D5DE", borderRadius: 10, font: "inherit", background: "#fff", color: "inherit" } as const;
   const row = (p: Pick, label: string, open?: () => void) => (
-    <div key={label} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", padding: "8px 0", borderBottom: "1px solid #F0E4EB" }}>
-      <b style={{ flex: "1 1 150px", cursor: open ? "pointer" : "default" }} onClick={open}>{label} <small>({bn(p.total)})</small></b>
-      {open && <button className="mq-btn o sm" onClick={open}>টপিক</button>}
-      <button className="mq-btn o sm" disabled={!p.total} onClick={() => read(p, 0)}>পড়ুন</button>
-      <button className="mq-btn sm" disabled={!p.total} onClick={() => { setErr(""); setExam(p); }}>পরীক্ষা দিন</button>
-    </div>
+    <SubjectRow key={label} name={label} total={p.total} onTitle={open} onRead={() => read(p, 0)} onExam={() => { setErr(""); setExam(p); }} />
   );
   const subs = list.filter((s) => s.grp === grp);
   const cur = list.find((s) => s.subject === (subs.length === 1 ? subs[0].subject : sub));

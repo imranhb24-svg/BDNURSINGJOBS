@@ -1,8 +1,7 @@
 "use client";
-import BankExam, { GROUPS, groupsOf } from "./BankExam";
+import BankExam, { GROUPS, groupsOf, NursingSubjects, type Auto } from "./BankExam";
 import { useEffect, useRef, useState } from "react";
 import { rpc, errText, bn, fmtDT, fmtDur, TYPE_LABEL } from "../lib/mcq";
-import { EndBanner } from "../components/MediaCard";
 import { subjectImage } from "../lib/subjectImage";
 import ShareBar from "../components/ShareBar";
 import { LOGO } from "../components/logoData";
@@ -175,6 +174,7 @@ export default function ExamClient() {
   const [view, setView] = useState<"loading" | "list" | "register" | "exam" | "result">("loading");
   const [exams, setExams] = useState<ExamInfo[]>([]);
   const [filter, setFilter] = useState("all");
+  const [auto, setAuto] = useState<Auto | null>(null);
   const [sel, setSel] = useState<ExamInfo | null>(null);
   const [trx, setTrx] = useState("");
   const [form, setForm] = useState({ name: "", mobile: "", email: "" });
@@ -451,38 +451,37 @@ export default function ExamClient() {
       <>
         {err && <div className="mq-err">{err} <button className="mq-btn o sm" style={{ marginLeft: 8 }} onClick={loadList}>আবার চেষ্টা</button></div>}
         <div className="mq-chips" role="tablist">
-          {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => setFilter(t)}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "সব পরীক্ষা" : t}</button>)}
+          {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => { setAuto(null); setFilter(t); }}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "সব পরীক্ষা" : t}</button>)}
         </div>
-        {filter !== "all" && <BankExam key={filter} group={filter} onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} />}
+        <div className="xs">
+          <div><i>?</i><span><b>১০,০০০+</b>মোট প্রশ্ন</span></div>
+          <div><i>📖</i><span><b>১৩+</b>বিষয়</span></div>
+          <div><i>🚀</i><span>প্রস্তুত হোন<br />এগিয়ে যান</span></div>
+        </div>
+        {filter !== "all" && <BankExam key={filter} group={filter} auto={auto} onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} />}
         {filter === "all" && exams.length === 0 && !err && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এখন কোনো পরীক্ষা চালু নেই। শীঘ্রই নতুন পরীক্ষা আসছে।</div>}
         {filter === "all" && exams.length > 0 && shown.length === 0 && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এই বিভাগে এখনো কোনো পরীক্ষা যোগ হয়নি। শীঘ্রই আসছে।</div>}
-        <div className="mc-list">
+        <div className="xl">
           {shown.map((e, idx) => {
             const upcoming = e.starts_at && new Date(e.starts_at).getTime() > Date.now();
+            const img = (e as any).image_url;
             return (
-              <div key={e.id} className="mc">
-                <span className="mc-img" aria-hidden="true"><img src={(e as any).image_url || subjectImage(e.subject, e.title)} alt="" loading="lazy" /></span>
-                <div className="mc-main">
-                  <b className="mc-t">{e.title}{e.subject ? ` : ${e.subject}` : ""}</b>
-                  <span className="mc-badges">
-                    <span>{TYPE_LABEL[e.exam_type] || "পরীক্ষা"}</span>
-                    <span>{bn(e.question_count)}টি প্রশ্ন</span>
-                    <span>{bn(e.total_marks)} নম্বর</span>
-                    <span>{bn(e.duration_minutes)} মিনিট</span>
-                    {e.negative_marking > 0 && <span>ভুল উত্তরে −{bn(e.negative_marking)}</span>}
-                  </span>
-                  {(e.topic || e.description) && <p>{[e.topic, e.description].filter(Boolean).join(" · ")}</p>}
-                  {e.ends_at && <p style={{ color: "#8A4B00" }}>শেষ সময়: {fmtDT(e.ends_at)}</p>}
-                  <span className="mc-act">
-                    {upcoming ? <span className="soon">শুরু হবে {fmtDT(e.starts_at)}</span> : <button type="button" className="mc-btn" onClick={() => openExam(e)}>পরীক্ষা দিন →</button>}
-                    <ShareBar path={`/exam-preparation?id=${e.id}`} title={e.title} variant="compact" />
-                  </span>
-                </div>
+              <div key={e.id} className="xr">
+                <span className={`xr-book c${idx % 3}`} aria-hidden="true">{img ? <img src={img} alt="" loading="lazy" /> : <svg viewBox="0 0 24 24"><path d="M2 5q5-2 9 1v14q-4-3-9-1zM22 5q-5-2-9 1v14q4-3 9-1z" /></svg>}</span>
+                <span className="xr-main">
+                  <b>{e.title}</b>
+                  <small>{e.description || e.topic || e.subject || TYPE_LABEL[e.exam_type]}</small>
+                  {upcoming && <small>শুরু হবে {fmtDT(e.starts_at)}</small>}
+                  {e.ends_at && <small>শেষ সময়: {fmtDT(e.ends_at)}</small>}
+                </span>
+                {!upcoming && <button type="button" className="xr-go" onClick={() => openExam(e)}>▶ পরীক্ষা দিন</button>}
+                <ShareBar path={`/exam-preparation?id=${e.id}`} title={e.title} variant="compact" />
               </div>
             );
           })}
         </div>
-        <EndBanner href="/courses" btn="কোর্স দেখুন" />
+        {filter === "all" && <NursingSubjects onPick={(a) => { setAuto(a); setFilter("নার্সিং টেকনিক্যাল"); window.scrollTo({ top: 0, behavior: "smooth" }); }} />}
+        <a className="xb" href="/courses"><i aria-hidden="true">🎯</i><span><b>সঠিক প্রস্তুতি, সফল ক্যারিয়ার!</b>BD Nursing Jobs – আপনার ক্যারিয়ারের নির্ভরযোগ্য সহযোগী</span></a>
       </>
     );
   }

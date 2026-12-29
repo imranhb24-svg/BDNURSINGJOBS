@@ -3,6 +3,7 @@ import { examMeta } from "../lib/seo";
 import SiteShell from "../components/SiteShell";
 import PageHead from "../components/PageHead";
 import ExamClient from "./ExamClient";
+import "./exam.css";
 
 const base: Metadata = {
   title: "পরীক্ষার প্রস্তুতি | Bdnursingjobs",
