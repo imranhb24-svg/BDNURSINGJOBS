@@ -67,7 +67,8 @@ grant execute on function public.mcq_bank_negative() to anon, authenticated;
 -- পরীক্ষা শুরু: p_subject ফাঁকা হলে মডেল টেস্ট (সব বিষয় থেকে সমান হারে)।
 -- সময়: প্রতি প্রশ্নে ১ মিনিট, নম্বর: প্রতি প্রশ্নে ১, নেগেটিভ মার্ক: অ্যাডমিনের সেটিং অনুযায়ী।
 drop function if exists public.start_bank_exam(text,int,text,text,text);
-create or replace function public.start_bank_exam(p_subject text, p_count int, p_name text, p_mobile text, p_email text default null, p_topic text default null)
+drop function if exists public.start_bank_exam(text,int,text,text,text,text);
+create or replace function public.start_bank_exam(p_subject text, p_count int, p_name text, p_mobile text, p_email text default null, p_topic text default null, p_group text default null)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
 declare
   a public.exam_attempts; v_exam bigint; v_ids bigint[];
@@ -83,9 +84,10 @@ begin
 
   -- একই লেখার প্রশ্ন একবারই; প্রতিটি বিষয় থেকে পালাক্রমে
   select array_agg(id order by rn, r) into v_ids from (
-    select id, r, row_number() over (partition by subject order by r) as rn from (
-      select distinct on (public._mcq_qkey(question)) id, subject, random() as r
+    select id, r, row_number() over (partition by subject, topic order by r) as rn from (
+      select distinct on (public._mcq_qkey(question)) id, subject, topic, random() as r
       from public.question_bank where (v_sub is null or subject = v_sub) and (nullif(p_topic,'') is null or topic = p_topic)
+        and (nullif(p_group,'') is null or subject in (select name from public.mcq_subjects where grp = p_group))
       order by public._mcq_qkey(question), random()
     ) u
   ) t;
@@ -94,7 +96,7 @@ begin
   if v_n = 0 then raise exception 'no_questions'; end if;
 
   insert into public.exams (title, subject, exam_type, duration_minutes, max_attempts, is_published, is_auto, negative_marking)
-  values (case when v_sub is null then 'মডেল টেস্ট' else left(coalesce(nullif(p_topic,''), v_sub) || ' পরীক্ষা', 200) end, v_sub,
+  values (case when v_sub is null then coalesce(nullif(p_group,'') || ' পূর্ণাঙ্গ পরীক্ষা', 'মডেল টেস্ট') else left(coalesce(nullif(p_topic,''), v_sub) || ' পরীক্ষা', 200) end, v_sub,
           case when v_sub is null then 'model' else 'subject' end, v_n, 1, false, true, public.mcq_bank_negative()) returning id into v_exam;
   insert into public.exam_questions (exam_id, position, question, option_a, option_b, option_c, option_d, correct, explanation, subject, topic, difficulty, marks)
   select v_exam, row_number() over (order by random()), question, option_a, option_b, option_c, option_d, correct, explanation, subject, topic, difficulty, 1
@@ -104,8 +106,8 @@ begin
   return public._mcq_exam_payload(a);
 end $$;
 
-revoke all on function public.mcq_bank_counts(), public.start_bank_exam(text,int,text,text,text,text) from public;
-grant execute on function public.mcq_bank_counts(), public.start_bank_exam(text,int,text,text,text,text) to anon, authenticated;
+revoke all on function public.mcq_bank_counts(), public.start_bank_exam(text,int,text,text,text,text,text) from public;
+grant execute on function public.mcq_bank_counts(), public.start_bank_exam(text,int,text,text,text,text,text) to anon, authenticated;
 revoke all on function public.admin_bank_existing(text[]), public.admin_bank_duplicates() from public, anon;
 grant execute on function public.admin_bank_existing(text[]), public.admin_bank_duplicates() to authenticated;
 
@@ -129,3 +131,13 @@ returns jsonb language sql stable security definer set search_path = public, pg_
 
 revoke all on function public.mcq_study_index(), public.mcq_study_questions(text,text,int) from public;
 grant execute on function public.mcq_study_index(), public.mcq_study_questions(text,text,int) to anon, authenticated;
+
+-- সিনিয়র স্টাফ নার্স প্রিলি প্রস্তুতির টপিক (অ্যাডমিন থেকে যোগ-বাদ করা যায়)
+insert into public.mcq_subjects(name, grp) values ('বাংলাদেশ বিষয়াবলি','সাধারণ জ্ঞান'),('আন্তর্জাতিক বিষয়াবলি','সাধারণ জ্ঞান'),('সাধারণ বিজ্ঞান ও ICT','সাধারণ জ্ঞান') on conflict do nothing;
+-- অব্যবহৃত পুরনো দুটি বিষয় সরানো (প্রশ্ন থাকলে সরবে না)
+delete from public.mcq_subjects s where name in ('General Knowledge','Computer & ICT') and not exists (select 1 from public.question_bank b where b.subject = s.name);
+insert into public.mcq_topics(subject, name) select 'বাংলা', t from unnest(array['ভাষা ও বাংলা ব্যাকরণ','ধ্বনি ও বর্ণ','ণ-ত্ব ও ষ-ত্ব বিধান','সন্ধি','শব্দ ও শব্দের উৎস','পদ প্রকরণ','লিঙ্গ, বচন ও পদাশ্রিত নির্দেশক','ধাতু, প্রকৃতি ও প্রত্যয়','উপসর্গ ও অনুসর্গ','সমাস','কারক ও বিভক্তি','ক্রিয়ার কাল','বাক্য, বাচ্য ও উক্তি','যতিচিহ্ন','বানান ও বাক্য শুদ্ধি','পরিভাষা','বাগ্‌ধারা','সমার্থক শব্দ','বিপরীত শব্দ','সমোচ্চারিত শব্দ','এক কথায় প্রকাশ','সাহিত্যের যুগ বিভাগ','প্রাচীন ও মধ্যযুগ','আধুনিক যুগের কবি ও সাহিত্যিক','গদ্য ও নাটক','ছদ্মনাম ও উপাধি','পত্রিকা ও সাময়িকী','উক্তি ও চরিত্র']) t on conflict do nothing;
+insert into public.mcq_topics(subject, name) select 'English', t from unnest(array['Parts of Speech','Number','Gender','Determiner','Right Form of Verb','Tense','Preposition','Linkers','Fill in the Blanks','Sentence Correction','Transformation of Sentences','Voice','Narration','Degree','Idioms & Phrases','One Word Substitution','Word Meaning','Synonym','Antonym','Spelling','English Literature']) t on conflict do nothing;
+insert into public.mcq_topics(subject, name) select 'বাংলাদেশ বিষয়াবলি', t from unnest(array['ভূগোল ও ভূ-প্রকৃতি','জাতীয় বিষয়াবলি','ভাষা আন্দোলন ও মুক্তিযুদ্ধ','স্বাধীনতা পরবর্তী ইতিহাস','গুরুত্বপূর্ণ ব্যক্তিত্ব','সংবিধান','প্রাকৃতিক ও খনিজ সম্পদ','জলবায়ু ও পরিবেশ','কৃষি, শিল্প ও বাণিজ্য','জনশুমারি ও সমীক্ষা','সাম্প্রতিক বাংলাদেশ']) t on conflict do nothing;
+insert into public.mcq_topics(subject, name) select 'আন্তর্জাতিক বিষয়াবলি', t from unnest(array['পররাষ্ট্রনীতি ও আন্তর্জাতিক সম্পর্ক','জাতিসংঘ ও অঙ্গসংস্থা','আন্তর্জাতিক আর্থিক প্রতিষ্ঠান','আঞ্চলিক ও আন্তর্জাতিক সংস্থা','বিখ্যাত ব্যক্তি ও স্থান','সম্মেলন ও পুরস্কার','সাম্প্রতিক আন্তর্জাতিক']) t on conflict do nothing;
+insert into public.mcq_topics(subject, name) select 'সাধারণ বিজ্ঞান ও ICT', t from unnest(array['স্বাস্থ্য, রোগ ও মানবদেহ','দৈনন্দিন বিজ্ঞান','খাদ্য, পুষ্টি ও ভিটামিন','কম্পিউটার ও তথ্য প্রযুক্তি']) t on conflict do nothing;

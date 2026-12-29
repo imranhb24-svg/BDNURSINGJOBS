@@ -1,7 +1,7 @@
 "use client";
-import BankExam from "./BankExam";
+import BankExam, { GROUPS, groupsOf } from "./BankExam";
 import { useEffect, useRef, useState } from "react";
-import { rpc, errText, bn, fmtDT, fmtDur, TYPE_LABEL, MAIN_TYPES } from "../lib/mcq";
+import { rpc, errText, bn, fmtDT, fmtDur, TYPE_LABEL } from "../lib/mcq";
 import { EndBanner } from "../components/MediaCard";
 import { subjectImage } from "../lib/subjectImage";
 import ShareBar from "../components/ShareBar";
@@ -443,18 +443,19 @@ export default function ExamClient() {
   if (view === "loading") return wrap(<div className="panel" style={{ textAlign: "center", color: "#6B5863" }}><span className="mq-ld" />লোড হচ্ছে...</div>);
 
   if (view === "list") {
-    const shown = exams.filter((e) => filter === "all" || e.exam_type === filter);
+    const shown = exams.filter((e) => filter === "all" || groupsOf(e).includes(filter));
     // সাতটি মূল ধরন সবসময় দেখানো হয়; পুরনো "topic" শুধু থাকলে দেখানো হয়
-    const types = ["all", ...MAIN_TYPES, ...(exams.some((e) => e.exam_type === "topic") ? ["topic"] : [])];
+    const types = ["all", ...GROUPS];
+    const icon: Record<string, string> = { "বাংলা": "nursing_admission", "ইংরেজি": "subject", "সাধারণ জ্ঞান": "govt_job", "নার্সিং টেকনিক্যাল": "medical_mcq", "গত বছরের প্রশ্ন": "previous_year", "মডেল টেস্ট": "model" };
     return wrap(
       <>
         {err && <div className="mq-err">{err} <button className="mq-btn o sm" style={{ marginLeft: 8 }} onClick={loadList}>আবার চেষ্টা</button></div>}
-        <BankExam onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} />
         <div className="mq-chips" role="tablist">
-          {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => setFilter(t)}>{CHIP_IC[t] ?? CHIP_IC.model}{t === "all" ? "সব পরীক্ষা" : TYPE_LABEL[t]}</button>)}
+          {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => setFilter(t)}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "সব পরীক্ষা" : t}</button>)}
         </div>
-        {exams.length === 0 && !err && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এখন কোনো পরীক্ষা চালু নেই। শীঘ্রই নতুন পরীক্ষা আসছে।</div>}
-        {exams.length > 0 && shown.length === 0 && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এই বিভাগে এখনো কোনো পরীক্ষা যোগ হয়নি। শীঘ্রই আসছে।</div>}
+        {filter !== "all" && <BankExam key={filter} group={filter} onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} />}
+        {filter === "all" && exams.length === 0 && !err && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এখন কোনো পরীক্ষা চালু নেই। শীঘ্রই নতুন পরীক্ষা আসছে।</div>}
+        {filter === "all" && exams.length > 0 && shown.length === 0 && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এই বিভাগে এখনো কোনো পরীক্ষা যোগ হয়নি। শীঘ্রই আসছে।</div>}
         <div className="mc-list">
           {shown.map((e, idx) => {
             const upcoming = e.starts_at && new Date(e.starts_at).getTime() > Date.now();
