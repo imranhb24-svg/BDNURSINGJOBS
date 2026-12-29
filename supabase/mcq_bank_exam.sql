@@ -9,6 +9,10 @@ create table if not exists public.mcq_topics (subject text not null references p
 insert into public.mcq_subjects(name) values ('Medical & Surgical Nursing'),('Fundamentals of Nursing'),('Pediatric Nursing'),
  ('Obstetrics & Gynecology Nursing'),('Community Health Nursing'),('Psychiatric Nursing'),('Anatomy & Physiology'),('Pharmacology'),
  ('Nursing Management'),('Research & Statistics'),('English'),('General Knowledge'),('Computer & ICT') on conflict do nothing;
+alter table public.mcq_subjects add column if not exists grp text not null default 'নার্সিং টেকনিক্যাল';
+insert into public.mcq_subjects(name, grp) values ('বাংলা','বাংলা'),('গত বছরের প্রশ্ন','গত বছরের প্রশ্ন') on conflict do nothing;
+update public.mcq_subjects set grp = 'ইংরেজি' where name = 'English';
+update public.mcq_subjects set grp = 'সাধারণ জ্ঞান' where name in ('General Knowledge','Computer & ICT');
 alter table public.mcq_subjects enable row level security;
 alter table public.mcq_topics enable row level security;
 revoke all on public.mcq_subjects, public.mcq_topics from anon;
@@ -62,7 +66,8 @@ grant execute on function public.mcq_bank_negative() to anon, authenticated;
 
 -- পরীক্ষা শুরু: p_subject ফাঁকা হলে মডেল টেস্ট (সব বিষয় থেকে সমান হারে)।
 -- সময়: প্রতি প্রশ্নে ১ মিনিট, নম্বর: প্রতি প্রশ্নে ১, নেগেটিভ মার্ক: অ্যাডমিনের সেটিং অনুযায়ী।
-create or replace function public.start_bank_exam(p_subject text, p_count int, p_name text, p_mobile text, p_email text default null)
+drop function if exists public.start_bank_exam(text,int,text,text,text);
+create or replace function public.start_bank_exam(p_subject text, p_count int, p_name text, p_mobile text, p_email text default null, p_topic text default null)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
 declare
   a public.exam_attempts; v_exam bigint; v_ids bigint[];
@@ -80,7 +85,7 @@ begin
   select array_agg(id order by rn, r) into v_ids from (
     select id, r, row_number() over (partition by subject order by r) as rn from (
       select distinct on (public._mcq_qkey(question)) id, subject, random() as r
-      from public.question_bank where v_sub is null or subject = v_sub
+      from public.question_bank where (v_sub is null or subject = v_sub) and (nullif(p_topic,'') is null or topic = p_topic)
       order by public._mcq_qkey(question), random()
     ) u
   ) t;
@@ -89,7 +94,7 @@ begin
   if v_n = 0 then raise exception 'no_questions'; end if;
 
   insert into public.exams (title, subject, exam_type, duration_minutes, max_attempts, is_published, is_auto, negative_marking)
-  values (case when v_sub is null then 'মডেল টেস্ট' else left(v_sub || ' পরীক্ষা', 200) end, v_sub,
+  values (case when v_sub is null then 'মডেল টেস্ট' else left(coalesce(nullif(p_topic,''), v_sub) || ' পরীক্ষা', 200) end, v_sub,
           case when v_sub is null then 'model' else 'subject' end, v_n, 1, false, true, public.mcq_bank_negative()) returning id into v_exam;
   insert into public.exam_questions (exam_id, position, question, option_a, option_b, option_c, option_d, correct, explanation, subject, topic, difficulty, marks)
   select v_exam, row_number() over (order by random()), question, option_a, option_b, option_c, option_d, correct, explanation, subject, topic, difficulty, 1
@@ -99,7 +104,28 @@ begin
   return public._mcq_exam_payload(a);
 end $$;
 
-revoke all on function public.mcq_bank_counts(), public.start_bank_exam(text,int,text,text,text) from public;
-grant execute on function public.mcq_bank_counts(), public.start_bank_exam(text,int,text,text,text) to anon, authenticated;
+revoke all on function public.mcq_bank_counts(), public.start_bank_exam(text,int,text,text,text,text) from public;
+grant execute on function public.mcq_bank_counts(), public.start_bank_exam(text,int,text,text,text,text) to anon, authenticated;
 revoke all on function public.admin_bank_existing(text[]), public.admin_bank_duplicates() from public, anon;
 grant execute on function public.admin_bank_existing(text[]), public.admin_bank_duplicates() to authenticated;
+
+-- পড়ার অংশ: বিভাগ, বিষয়, টপিক ও প্রশ্ন (উত্তর ও ব্যাখ্যাসহ)
+create or replace function public.mcq_study_index() returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
+  select coalesce(jsonb_agg(jsonb_build_object('grp', s.grp, 'subject', s.name,
+    'total', (select count(*) from public.question_bank b where b.subject = s.name),
+    'topics', coalesce((select jsonb_agg(jsonb_build_object('topic', x.t, 'total', x.n) order by x.t) from (
+        select t, sum(n) as n from (
+          select name as t, 0 as n from public.mcq_topics where subject = s.name
+          union all select topic, count(*) from public.question_bank where subject = s.name and nullif(btrim(topic),'') is not null group by topic
+        ) u group by t) x), '[]'::jsonb)
+  ) order by s.name), '[]'::jsonb) from public.mcq_subjects s $$;
+
+create or replace function public.mcq_study_questions(p_subject text, p_topic text default null, p_page int default 0)
+returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'question', question, 'a', option_a, 'b', option_b, 'c', option_c, 'd', option_d,
+    'correct', correct, 'explanation', explanation) order by id), '[]'::jsonb)
+  from (select * from public.question_bank where subject = p_subject and (p_topic is null or topic = p_topic)
+        order by id limit 20 offset greatest(0, least(coalesce(p_page,0), 5000)) * 20) q $$;
+
+revoke all on function public.mcq_study_index(), public.mcq_study_questions(text,text,int) from public;
+grant execute on function public.mcq_study_index(), public.mcq_study_questions(text,text,int) to anon, authenticated;

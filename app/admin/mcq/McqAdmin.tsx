@@ -160,6 +160,7 @@ export default function McqAdmin() {
   const [bsub, setBsub] = useState(""); const [btop, setBtop] = useState(""); const [bq, setBq] = useState(""); const [pick, setPick] = useState<number[]>([]); const [rcount, setRcount] = useState("10");
   const [counts, setCounts] = useState<{ subject: string; total: number }[]>([]); const [tops, setTops] = useState<{ subject: string; name: string }[]>([]);
   const [page, setPage] = useState(0); const [dupOnly, setDupOnly] = useState(false); const [newName, setNewName] = useState("");
+  const [grp, setGrp] = useState("নার্সিং টেকনিক্যাল");
   const [neg, setNeg] = useState("0");
   const [stats, setStats] = useState<any>(null);
   // results
@@ -298,7 +299,7 @@ export default function McqAdmin() {
   }
   async function addName() {
     const n = newName.trim(); if (!n) return;
-    try { await api(bsub ? "mcq_topics" : "mcq_subjects", token, { method: "POST", body: JSON.stringify(bsub ? { subject: bsub, name: n } : { name: n }), headers: { Prefer: "return=minimal" } }); setNewName(""); await loadBank(); }
+    try { await api(bsub ? "mcq_topics" : "mcq_subjects", token, { method: "POST", body: JSON.stringify(bsub ? { subject: bsub, name: n } : { name: n, grp }), headers: { Prefer: "return=minimal" } }); setNewName(""); await loadBank(); }
     catch { say("যোগ করা যায়নি (আগে থেকে থাকতে পারে)।", true); }
   }
   async function delName() {
@@ -572,7 +573,7 @@ export default function McqAdmin() {
 
           <div className="card"><h2>প্রশ্নব্যাংক (মোট {bn(bankTotal)})</h2>
             <p className="mut">{counts.map((c) => `${c.subject}: ${bn(c.total)}`).join(" · ")}</p>
-            <div className="row" style={{ marginBottom: 8 }}><input className="inp" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={bsub ? "নতুন টপিক" : "নতুন বিষয়"} /><button className="gb" onClick={addName}>যোগ</button>{bsub && <button className="gb r" onClick={delName}>{btop ? "টপিক সরান" : "বিষয় সরান"}</button>}<button className="gb" onClick={() => { setDupOnly(!dupOnly); setPage(0); }}>{dupOnly ? "সব প্রশ্ন" : "Duplicate দেখুন"}</button></div>
+            <div className="row" style={{ marginBottom: 8 }}><input className="inp" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={bsub ? "নতুন টপিক" : "নতুন বিষয়"} />{!bsub && <select className="inp" value={grp} onChange={(e) => setGrp(e.target.value)} aria-label="বিভাগ">{["বাংলা", "ইংরেজি", "সাধারণ জ্ঞান", "নার্সিং টেকনিক্যাল", "গত বছরের প্রশ্ন"].map((g) => <option key={g}>{g}</option>)}</select>}<button className="gb" onClick={addName}>যোগ</button>{bsub && <button className="gb r" onClick={delName}>{btop ? "টপিক সরান" : "বিষয় সরান"}</button>}<button className="gb" onClick={() => { setDupOnly(!dupOnly); setPage(0); }}>{dupOnly ? "সব প্রশ্ন" : "Duplicate দেখুন"}</button></div>
             <div className="fg" style={{ marginTop: 0 }}>
               <label className="f">বিষয়<select className="inp" value={bsub} onChange={(e) => { setBsub(e.target.value); setBtop(""); setPage(0); }}><option value="">সব বিষয়</option>{bankSubs.map((x) => <option key={x}>{x}</option>)}</select></label>
               <label className="f">টপিক<select className="inp" value={btop} onChange={(e) => { setBtop(e.target.value); setPage(0); }}><option value="">সব টপিক</option>{bankTops.map((x) => <option key={x}>{x}</option>)}</select></label>
