@@ -30,7 +30,7 @@ function SubjectRow({ name, total, onTitle, onRead, onExam }: { name: string; to
   return (
     <div className="xr">
       <span className="xr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={d} /></svg></span>
-      <span className="xr-main" onClick={onTitle}><b>{bnName(name)} <em>({bn(total)})</em></b><small>{onTitle ? "টপিক দেখতে চাপুন" : `${bnName(name)} বিষয়ক প্রশ্ন`}</small></span>
+      <span className="xr-main" onClick={onTitle}><b>{bnName(name)}</b><small>{onTitle ? "টপিক দেখতে চাপুন" : `${bnName(name)} বিষয়ক প্রশ্ন`}</small></span>
       <button type="button" className="xr-read" disabled={!total} onClick={onRead}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={BOOK} /></svg>পড়ুন</button>
       <button type="button" className="xr-go" disabled={!total} onClick={onExam}>▶ পরীক্ষা দিন</button>
     </div>
@@ -47,6 +47,15 @@ const BN: Record<string, string> = {
 const bnName = (n: string) => BN[n] || n;
 const LIT = /সাহিত্য(?!.*ব্যাকরণ)|যুগ|গদ্য|ছদ্মনাম|পত্রিকা|চরিত্র|literature/i;
 const PARTS: Record<string, [string, string]> = { "বাংলা": ["বাংলা ব্যাকরণ", "বাংলা সাহিত্য"], "ইংরেজি": ["English Grammar", "English Literature"] };
+// বই/সিলেবাসের ক্রম; তালিকায় নেই এমন নাম শেষে যাবে
+const ORDER = [
+  "ধ্বনি ও বর্ণ","ভাষা ও বাংলা ব্যাকরণ","ণ-ত্ব ও ষ-ত্ব বিধান","সন্ধি","শব্দ ও শব্দের উৎস","পদ প্রকরণ","লিঙ্গ, বচন ও পদাশ্রিত নির্দেশক","ধাতু, প্রকৃতি ও প্রত্যয়","উপসর্গ ও অনুসর্গ","সমাস","কারক ও বিভক্তি","ক্রিয়ার কাল","বাক্য, বাচ্য ও উক্তি","যতিচিহ্ন","বানান ও বাক্য শুদ্ধি","পরিভাষা","বাগ্‌ধারা","সমার্থক ও বিপরীত শব্দ","সমোচ্চারিত শব্দ","এক কথায় প্রকাশ",
+  "সাহিত্যের যুগ বিভাগ","প্রাচীন ও মধ্যযুগ","আধুনিক যুগের কবি ও সাহিত্যিক","গদ্য ও নাটক","ছদ্মনাম ও উপাধি","পত্রিকা ও সাময়িকী","উক্তি ও চরিত্র",
+  "Article & Determiner","Parts of Speech","Number & Gender","Tense & Right Form of Verb","Preposition","Linkers","Voice","Narration","Degree","Transformation of Sentences","Sentence Correction","Fill in the Blanks","Spelling","Word Meaning","Synonym & Antonym","One Word Substitution","Idioms & Phrases","English Literature",
+  "Anatomy & Physiology","Fundamentals of Nursing","Medical & Surgical Nursing","Pharmacology","Community Health Nursing","Pediatric Nursing","Obstetrics & Gynecology Nursing","Psychiatric Nursing","Nursing Management","Research & Statistics",
+  "বাংলাদেশ বিষয়াবলি","আন্তর্জাতিক বিষয়াবলি",
+];
+const rank = (n: string) => { const i = ORDER.indexOf(n); return i < 0 ? ORDER.length : i; };
 const MIX = ["বাংলা", "ইংরেজি", "সাধারণ জ্ঞান", "নার্সিং টেকনিক্যাল"];
 
 type Subj = { grp: string; subject: string; total: number; topics: { topic: string; total: number }[] };
@@ -128,21 +137,21 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
         <h3 className="xh">{bnName(study.topic || study.subject || "")}</h3>
         {busy && <p>লোড হচ্ছে...</p>}
         {qs.map((q, i) => <div key={q.id} className="xq">
-          <b>{bn(page * 20 + i + 1)}. {q.question}</b>
-          {(["a", "b", "c", "d"] as const).map((k) => <div key={k} style={q.correct === k.toUpperCase() ? { color: "#1B7F3B", fontWeight: 700 } : undefined}>{k.toUpperCase()}. {q[k]}{q.correct === k.toUpperCase() ? " ✓" : ""}</div>)}
-          {q.explanation && <p style={{ margin: "4px 0 0", background: "#FDF4F9", color: "#4B3A45", padding: "8px 10px", borderRadius: 10 }}>ব্যাখ্যা: {q.explanation}</p>}
+          <p className="xq-t"><span>{bn(page * 20 + i + 1)}</span>{q.question}</p>
+          {(["a", "b", "c", "d"] as const).map((k) => <div key={k} className={q.correct === k.toUpperCase() ? "xo ok" : "xo"}><i>{k.toUpperCase()}</i><span>{q[k]}</span>{q.correct === k.toUpperCase() && <b>✓</b>}</div>)}
+          {q.explanation && <p className="xq-ex"><b>ব্যাখ্যা:</b> {q.explanation}</p>}
         </div>)}
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
-          {page > 0 && <button className="mq-btn o sm" onClick={() => read(study, page - 1)}>আগের পৃষ্ঠা</button>}
-          {(page + 1) * 20 < study.total && <button className="mq-btn o sm" onClick={() => read(study, page + 1)}>পরের পৃষ্ঠা</button>}
-          <button className="mq-btn sm" onClick={() => setExam(study)}>পড়া শেষ, পরীক্ষা দিন</button>
+        <div className="xpg">
+          {page > 0 ? <button type="button" onClick={() => { read(study, page - 1); window.scrollTo({ top: 0 }); }}>‹ আগের পৃষ্ঠা</button> : <span />}
+          {(page + 1) * 20 < study.total ? <button type="button" onClick={() => { read(study, page + 1); window.scrollTo({ top: 0 }); }}>পরের পৃষ্ঠা ›</button> : <span />}
+          <button type="button" className="go" onClick={() => setExam(study)}>পরীক্ষা দিন</button>
         </div>
       </div> : <div>
         {cur && two && <div className="xpart">{two.map((n, k) => <button type="button" key={n} className={part === k ? "on" : ""} onClick={() => setPart(k)}>{n}</button>)}</div>}
         {cur ? <>
-          {cur.topics.filter((t) => !two || Number(LIT.test(t.topic)) === part).map((t) => row({ subject: cur.subject, topic: t.topic, total: Number(t.total) }, t.topic))}
+          {cur.topics.filter((t) => !two || Number(LIT.test(t.topic)) === part).sort((a, b) => rank(a.topic) - rank(b.topic)).map((t) => row({ subject: cur.subject, topic: t.topic, total: Number(t.total) }, t.topic))}
           {!cur.topics.length && row({ subject: cur.subject, topic: null, total: Number(cur.total) }, cur.subject)}
-        </> : [...subs].sort((a, b) => Number(b.subject.includes("বাংলাদেশ")) - Number(a.subject.includes("বাংলাদেশ"))).filter((s) => grp !== "সাধারণ জ্ঞান" || Number(s.total) > 0 || /বাংলাদেশ|আন্তর্জাতিক/.test(s.subject)).map((s) => row({ subject: s.subject, topic: null, total: Number(s.total) }, s.subject, s.topics.length ? () => setSub(s.subject) : undefined))}
+        </> : [...subs].sort((a, b) => rank(a.subject) - rank(b.subject)).filter((s) => grp !== "সাধারণ জ্ঞান" || Number(s.total) > 0 || /বাংলাদেশ|আন্তর্জাতিক/.test(s.subject)).map((s) => row({ subject: s.subject, topic: null, total: Number(s.total) }, s.subject, s.topics.length ? () => setSub(s.subject) : undefined))}
       </div>}
       {err && <div className="mq-err">{err}</div>}
     </div>

@@ -461,7 +461,7 @@ export default function ExamClient() {
         {filter === "all" && exams.length === 0 && !err && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এখন কোনো পরীক্ষা চালু নেই। শীঘ্রই নতুন পরীক্ষা আসছে।</div>}
         {filter === "all" && exams.length > 0 && shown.length === 0 && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এই বিভাগে এখনো কোনো পরীক্ষা যোগ হয়নি। শীঘ্রই আসছে।</div>}
         <div className="xl">
-          {shown.map((e, idx) => {
+          {(filter === "all" || filter === "গত বছরের প্রশ্ন" ? shown : []).map((e, idx) => {
             const upcoming = e.starts_at && new Date(e.starts_at).getTime() > Date.now();
             const img = (e as any).image_url;
             return (
