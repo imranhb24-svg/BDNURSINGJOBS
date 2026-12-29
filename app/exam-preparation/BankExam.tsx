@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { rpc, errText, bn } from "../lib/mcq";
+import { TAXONOMY, SUBJECTS } from "../lib/qbank";
 
 // প্রস্তুতি: বিভাগ → বিষয় → টপিক → পড়ুন → পরীক্ষা দিন
 export const GROUPS = ["বাংলা", "ইংরেজি", "সাধারণ জ্ঞান", "নার্সিং টেকনিক্যাল", "গত বছরের প্রশ্ন", "মডেল টেস্ট"];
@@ -45,17 +46,11 @@ const BN: Record<string, string> = {
   "Research & Statistics": "গবেষণা ও পরিসংখ্যান",
 };
 const bnName = (n: string) => BN[n] || n;
-const LIT = /সাহিত্য(?!.*ব্যাকরণ)|যুগ|গদ্য|ছদ্মনাম|পত্রিকা|চরিত্র|literature/i;
 const PARTS: Record<string, [string, string]> = { "বাংলা": ["বাংলা ব্যাকরণ", "বাংলা সাহিত্য"], "ইংরেজি": ["English Grammar", "English Literature"] };
-// বই/সিলেবাসের ক্রম; তালিকায় নেই এমন নাম শেষে যাবে
-const ORDER = [
-  "ধ্বনি ও বর্ণ","ভাষা ও বাংলা ব্যাকরণ","ণ-ত্ব ও ষ-ত্ব বিধান","সন্ধি","শব্দ ও শব্দের উৎস","পদ প্রকরণ","লিঙ্গ, বচন ও পদাশ্রিত নির্দেশক","ধাতু, প্রকৃতি ও প্রত্যয়","উপসর্গ ও অনুসর্গ","সমাস","কারক","ক্রিয়ার কাল","বাক্য, বাচ্য ও উক্তি","যতিচিহ্ন","বানান ও বাক্য শুদ্ধি","পরিভাষা","বাগ্‌ধারা","সমার্থক ও বিপরীত শব্দ","সমোচ্চারিত শব্দ","এক কথায় প্রকাশ",
-  "সাহিত্যের যুগ বিভাগ","প্রাচীন ও মধ্যযুগ","আধুনিক যুগের কবি ও সাহিত্যিক","গদ্য ও নাটক","ছদ্মনাম ও উপাধি","পত্রিকা ও সাময়িকী","উক্তি ও চরিত্র",
-  "Article & Determiner","Parts of Speech","Number & Gender","Tense & Right Form of Verb","Preposition","Linkers","Voice","Narration","Degree","Transformation of Sentences","Sentence Correction","Fill in the Blanks","Spelling","Word Meaning","Synonym & Antonym","One Word Substitution","Idioms & Phrases","English Literature",
-  "Anatomy & Physiology","Fundamentals of Nursing","Medical & Surgical Nursing","Pharmacology","Community Health Nursing","Pediatric Nursing","Obstetrics & Gynecology Nursing","Psychiatric Nursing","Nursing Management","Research & Statistics",
-  "বাংলাদেশ বিষয়াবলি","আন্তর্জাতিক বিষয়াবলি",
-];
-const rank = (n: string) => { const i = ORDER.indexOf(n); return i < 0 ? ORDER.length : i; };
+// নির্ধারিত কাঠামোর প্রথম ১০টি টপিক ব্যাকরণ, বাকিগুলো সাহিত্য
+const GRAMMAR = 10;
+// বিষয়ের ক্রম; তালিকায় নেই এমন নাম শেষে যাবে
+const rank = (n: string) => { const i = SUBJECTS.indexOf(n); return i < 0 ? SUBJECTS.length : i; };
 const MIX = ["বাংলা", "ইংরেজি", "সাধারণ জ্ঞান", "নার্সিং টেকনিক্যাল"];
 
 type Subj = { grp: string; subject: string; total: number; topics: { topic: string; total: number }[] };
@@ -179,8 +174,12 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
       </div> : <div>
         {cur && two && <div className="xpart">{two.map((n, k) => <button type="button" key={n} className={part === k ? "on" : ""} onClick={() => setPart(k)}>{n}</button>)}</div>}
         {cur ? <>
-          {cur.topics.filter((t) => Number(t.total) > 0 && !two || Number(LIT.test(t.topic)) === part).sort((a, b) => rank(a.topic) - rank(b.topic)).map((t) => row({ subject: cur.subject, topic: t.topic, total: Number(t.total) }, t.topic))}
-          {!cur.topics.length && row({ subject: cur.subject, topic: null, total: Number(cur.total) }, cur.subject)}
+          {(TAXONOMY[cur.subject]
+            // নির্ধারিত বিষয়ে শুধু নির্ধারিত মূল টপিক, নির্দিষ্ট ক্রমে
+            ? TAXONOMY[cur.subject].filter((_, i) => !two || Number(i >= GRAMMAR) === part).map((x) => ({ topic: x.name, total: cur.topics.find((t) => t.topic === x.name)?.total || 0 }))
+            : cur.topics
+          ).map((t) => row({ subject: cur.subject, topic: t.topic, total: Number(t.total) }, t.topic))}
+          {!TAXONOMY[cur.subject] && !cur.topics.length && row({ subject: cur.subject, topic: null, total: Number(cur.total) }, cur.subject)}
         </> : [...subs].sort((a, b) => rank(a.subject) - rank(b.subject)).filter((s) => grp !== "সাধারণ জ্ঞান" || Number(s.total) > 0 || /বাংলাদেশ|আন্তর্জাতিক/.test(s.subject)).map((s) => row({ subject: s.subject, topic: null, total: Number(s.total) }, s.subject, s.topics.length ? () => setSub(s.subject) : undefined))}
       </div>}
       {err && <div className="mq-err">{err}</div>}
