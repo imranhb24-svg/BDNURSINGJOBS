@@ -1,4 +1,5 @@
 "use client";
+import BankImport from "./BankImport";
 import { useEffect, useState } from "react";
 import { sbUrl, sbKey } from "../../lib/supabase";
 import { bn, fmtDT, rpc, errText, TYPE_LABEL, MAIN_TYPES } from "../../lib/mcq";
@@ -156,7 +157,7 @@ export default function McqAdmin() {
   const [prev, setPrev] = useState<{ items: PRow[]; fatal?: string; file: string } | null>(null);
   // bank
   const [bank, setBank] = useState<Bank[]>([]); const [bf, setBf] = useState<Record<string, string>>({ correct: "A", difficulty: "medium", marks: "1" }); const [bid, setBid] = useState<number | null>(null); const [bOpen, setBOpen] = useState(false);
-  const [bprev, setBprev] = useState<{ items: PRow[]; fatal?: string; file: string } | null>(null);
+  
   const [bsub, setBsub] = useState(""); const [btop, setBtop] = useState(""); const [bq, setBq] = useState(""); const [pick, setPick] = useState<number[]>([]); const [rcount, setRcount] = useState("50");
   const [counts, setCounts] = useState<{ subject: string; total: number }[]>([]); const [tops, setTops] = useState<{ subject: string; name: string }[]>([]);
   const [page, setPage] = useState(0); const [dupOnly, setDupOnly] = useState(false); const [newName, setNewName] = useState("");
@@ -328,40 +329,6 @@ export default function McqAdmin() {
   async function delB(x: Bank) {
     if (!window.confirm("ব্যাংক থেকে এই প্রশ্নটি মুছবেন? (যেসব পরীক্ষায় আগে যোগ হয়েছে সেখানে থেকে যাবে)")) return;
     try { await api(`question_bank?id=eq.${x.id}`, token, { method: "DELETE" }); setPick((p) => p.filter((i) => i !== x.id)); await loadBank(); } catch { say("মুছা যায়নি।", true); }
-  }
-  async function onBankFile(f: File | undefined) {
-    if (!f) return;
-    setBusy(true); setBprev(null);
-    try {
-      let rows: string[][];
-      if (/\.(xlsx|xls)$/i.test(f.name)) {
-        const X = await loadXLSX();
-        const wb = X.read(await f.arrayBuffer(), { type: "array" });
-        rows = (X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "", raw: false }) as any[][]).map((r) => r.map((c) => String(c ?? "")));
-        rows = rows.filter((r) => r.some((x) => x.trim() !== ""));
-      } else if (/\.json$/i.test(f.name)) {
-        const d = JSON.parse((await f.text()).replace(/^\uFEFF/, ""));
-        const keys: string[] = Array.from(new Set<string>(d.flatMap((o: any) => Object.keys(o))));
-        rows = [keys, ...d.map((o: any) => keys.map((k) => String(o[k] ?? "")))];
-      } else rows = parseCSV(await f.text());
-      const res = analyze(rows, new Set());
-      const qs = res.items.filter((i) => i.q).map((i) => i.q!.question); const have = new Set<string>();
-      for (let i = 0; i < qs.length; i += 500) ((await rpc<string[]>("admin_bank_existing", { p_questions: qs.slice(i, i + 500) }, token)) || []).forEach((q) => have.add(q));
-      res.items.forEach((i) => { if (i.q && have.has(i.q.question)) i.dup = true; });
-      setBprev({ ...res, file: f.name });
-    } catch { say("ফাইল পড়া যায়নি। CSV, XLSX বা JSON ফাইল দিন।", true); }
-    setBusy(false);
-  }
-  async function confirmBankImport() {
-    if (!bprev) return;
-    const ok = bprev.items.filter((x) => x.q && !x.dup);
-    if (!ok.length) return say("যোগ করার মতো বৈধ প্রশ্ন নেই।", true);
-    setBusy(true);
-    try {
-      for (let i = 0; i < ok.length; i += 200) await api("question_bank", token, { method: "POST", body: JSON.stringify(ok.slice(i, i + 200).map((x) => x.q!)), headers: { Prefer: "return=minimal" } });
-      say(`${bn(ok.length)}টি প্রশ্ন পাঠানো হয়েছে। ডুপ্লিকেট থাকলে বাদ গেছে।`); setBprev(null); await loadBank();
-    } catch { say("আমদানি মাঝপথে থেমেছে। তালিকা দেখে আবার চেষ্টা করুন।", true); await loadBank(); }
-    setBusy(false);
   }
   const bankList = bank;
   const bankSubs = counts.map((c) => c.subject);
@@ -547,19 +514,7 @@ export default function McqAdmin() {
             <p className="mut" style={{ margin: "0 0 10px" }}>প্রতি ভুল উত্তরে কত নম্বর কাটা যাবে (যেমন 0.25 বা 0.5)। 0 দিলে নেগেটিভ মার্ক থাকবে না।</p>
             <div className="row"><input className="inp" style={{ width: 120 }} inputMode="decimal" value={neg} onChange={(e) => setNeg(e.target.value)} aria-label="নেগেটিভ মার্ক" /><button className="pb" onClick={saveNeg}>সংরক্ষণ</button></div></div>
 
-          <div className="card"><h2>CSV / Excel / JSON থেকে ব্যাংকে একসাথে যোগ</h2>
-            <p className="mut" style={{ margin: "0 0 10px" }}>পরীক্ষার প্রশ্ন আমদানির মতোই একই কলাম ও টেমপ্লেট। প্রিভিউ দেখে নিশ্চিত করলে তবেই সংরক্ষণ হবে। Topic কলামে টপিকের নাম দিন (যেমন সমাস, সন্ধি, Voice), প্রশ্ন নিজে থেকে সেই ঘরে চলে যাবে। ব্যাংকে যোগ করা প্রশ্ন সরাসরি ওয়েবসাইটের বিভাগে দেখা যায়, আলাদা করে পরীক্ষায় যোগ করতে হয় না।</p>
-            <div className="row" style={{ marginBottom: 10 }}><button className="gb" onClick={tplCSV}>CSV টেমপ্লেট</button><button className="gb" onClick={tplXLSX}>Excel টেমপ্লেট</button></div>
-            <input className="inp" style={{ paddingTop: 9 }} type="file" accept=".csv,.xlsx,.xls,.json,text/csv" onChange={(e) => { onBankFile(e.target.files?.[0]); e.target.value = ""; }} />
-            {bprev && <div style={{ marginTop: 12 }}>
-              {bprev.fatal ? <p style={{ color: "#B3261E" }}>{bprev.fatal}</p> : (() => {
-                const okN = bprev.items.filter((x) => x.q && !x.dup).length, errN = bprev.items.filter((x) => x.errs.length).length, dupN = bprev.items.filter((x) => x.dup && !x.errs.length).length;
-                return (<>
-                  <p style={{ margin: "0 0 8px" }}><b>{bprev.file}</b>: মোট {bn(bprev.items.length)} সারি · <span style={{ color: "#1B7F3B" }}>বৈধ {bn(okN)}</span> · <span style={{ color: "#B3261E" }}>ত্রুটি {bn(errN)}</span> · <span style={{ color: "#8A4B00" }}>ডুপ্লিকেট {bn(dupN)}</span></p>
-                  {bprev.items.filter((x) => x.errs.length || x.dup).slice(0, 40).map((x) => <div key={x.n} className="it" style={{ fontSize: 14 }}>সারি {bn(x.n)}: {x.errs.length ? <span className="bd bad">{x.errs.join(", ")}</span> : <span className="bd warn">ডুপ্লিকেট, বাদ যাবে</span>}</div>)}
-                  <div className="row" style={{ marginTop: 8 }}><button className="pb" disabled={busy || !okN} onClick={confirmBankImport}>{busy ? "যোগ হচ্ছে..." : `${bn(okN)}টি প্রশ্ন ব্যাংকে যোগ করুন`}</button><button className="gb" onClick={() => setBprev(null)}>বাতিল</button></div></>);
-              })()}</div>}
-          </div>
+          <BankImport token={token} api={api} parseCSV={parseCSV} loadXLSX={loadXLSX} onDone={loadBank} />
 
           <div className="card"><h2>পরীক্ষায় যোগ করুন</h2>
             <label className="f" style={{ marginBottom: 10 }}>কোন পরীক্ষায়?
