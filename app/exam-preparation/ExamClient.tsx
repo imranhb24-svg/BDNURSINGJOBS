@@ -1,4 +1,5 @@
 "use client";
+import BankExam from "./BankExam";
 import { useEffect, useRef, useState } from "react";
 import { rpc, errText, bn, fmtDT, fmtDur, TYPE_LABEL, MAIN_TYPES } from "../lib/mcq";
 import { EndBanner } from "../components/MediaCard";
@@ -448,6 +449,7 @@ export default function ExamClient() {
     return wrap(
       <>
         {err && <div className="mq-err">{err} <button className="mq-btn o sm" style={{ marginLeft: 8 }} onClick={loadList}>আবার চেষ্টা</button></div>}
+        <BankExam onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} />
         <div className="mq-chips" role="tablist">
           {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => setFilter(t)}>{CHIP_IC[t] ?? CHIP_IC.model}{t === "all" ? "সব পরীক্ষা" : TYPE_LABEL[t]}</button>)}
         </div>
@@ -656,11 +658,11 @@ export default function ExamClient() {
               {imgBusy ? "অপেক্ষা করুন..." : "ছবি সেভ করুন"}
             </button>
           </div>
-          {(r.passed !== null || (r.rank && r.participants)) && (
+          {(r.passed !== null || (r.rank && r.participants > 1)) && (
             <p style={{ textAlign: "center", margin: "10px 0 0", fontSize: 14, color: "#4B3A45" }}>
               {r.passed !== null && <b style={{ color: r.passed ? "#1B7F3B" : "#B3261E" }}>{r.passed ? "উত্তীর্ণ" : "অনুত্তীর্ণ"}{r.pass_marks !== null ? ` (পাস ${bn(r.pass_marks)})` : ""}</b>}
-              {r.passed !== null && r.rank && r.participants ? " · " : ""}
-              {r.rank && r.participants ? <>অবস্থান: <b>{bn(r.rank)}/{bn(r.participants)}</b></> : null}
+              {r.passed !== null && r.rank && r.participants > 1 ? " · " : ""}
+              {r.rank && r.participants > 1 ? <>অবস্থান: <b>{bn(r.rank)}/{bn(r.participants)}</b></> : null}
             </p>
           )}
         </div>

@@ -158,6 +158,9 @@ export default function McqAdmin() {
   const [bank, setBank] = useState<Bank[]>([]); const [bf, setBf] = useState<Record<string, string>>({ correct: "A", difficulty: "medium", marks: "1" }); const [bid, setBid] = useState<number | null>(null); const [bOpen, setBOpen] = useState(false);
   const [bprev, setBprev] = useState<{ items: PRow[]; fatal?: string; file: string } | null>(null);
   const [bsub, setBsub] = useState(""); const [btop, setBtop] = useState(""); const [bq, setBq] = useState(""); const [pick, setPick] = useState<number[]>([]); const [rcount, setRcount] = useState("10");
+  const [counts, setCounts] = useState<{ subject: string; total: number }[]>([]); const [tops, setTops] = useState<{ subject: string; name: string }[]>([]);
+  const [page, setPage] = useState(0); const [dupOnly, setDupOnly] = useState(false); const [newName, setNewName] = useState("");
+  const [neg, setNeg] = useState("0");
   const [stats, setStats] = useState<any>(null);
   // results
   const [atts, setAtts] = useState<Att[]>([]); const [search, setSearch] = useState(""); const [merit, setMerit] = useState(true);
@@ -168,7 +171,7 @@ export default function McqAdmin() {
 
   async function loadExams() {
     try {
-      const d: Exam[] = await api("exams?select=*&order=created_at.desc", token);
+      const d: Exam[] = await api("exams?select=*&is_auto=eq.false&order=created_at.desc", token).catch(() => api("exams?select=*&order=created_at.desc", token));
       setExams(d);
       const c: Record<number, number> = {};
       await Promise.all(d.map(async (x) => { c[x.id] = await countQ(x.id, token); }));
@@ -274,7 +277,34 @@ export default function McqAdmin() {
 
   // ---------- question bank ----------
   async function loadBank() {
-    try { setBank(await api("question_bank?select=*&order=id.desc&limit=5000", token)); } catch { say("প্রশ্নব্যাংক লোড হয়নি। mcq_upgrade.sql চালানো হয়েছে কি?", true); }
+    try {
+      const c = (await rpc<any[]>("mcq_bank_counts", {}, token)) || []; setCounts(c);
+      setNeg(String((await rpc<number>("mcq_bank_negative", {}, token)) ?? 0));
+      setTops((await api("mcq_topics?select=subject,name&order=name", token)) || []);
+      if (dupOnly) { setBank((await rpc<Bank[]>("admin_bank_duplicates", {}, token)) || []); return; }
+      let q = `question_bank?select=*&order=id.desc&limit=50&offset=${page * 50}`;
+      if (bsub) q += `&subject=eq.${encodeURIComponent(bsub)}`;
+      if (btop) q += `&topic=eq.${encodeURIComponent(btop)}`;
+      if (bq.trim()) q += `&question=ilike.${encodeURIComponent(`*${bq.trim()}*`)}`;
+      setBank(await api(q, token));
+    } catch { say("প্রশ্নব্যাংক লোড হয়নি। mcq_bank_exam.sql চালানো হয়েছে কি?", true); }
+  }
+  useEffect(() => { if (!token || tab !== "bank") return; const t = setTimeout(loadBank, 300); return () => clearTimeout(t); }, [bsub, btop, bq, page, dupOnly]);
+  async function saveNeg() {
+    const n = Number(neg.replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c))));
+    if (!neg.trim() || !(n >= 0 && n <= 1)) return say("০ থেকে ১ এর মধ্যে সংখ্যা দিন।", true);
+    try { await api("mcq_bank_settings?id=eq.1", token, { method: "PATCH", body: JSON.stringify({ negative_marking: n }), headers: { Prefer: "return=minimal" } }); setNeg(String(n)); say("নেগেটিভ মার্ক সংরক্ষণ হয়েছে।"); }
+    catch { say("সংরক্ষণ করা যায়নি। mcq_bank_exam.sql চালানো হয়েছে কি?", true); }
+  }
+  async function addName() {
+    const n = newName.trim(); if (!n) return;
+    try { await api(bsub ? "mcq_topics" : "mcq_subjects", token, { method: "POST", body: JSON.stringify(bsub ? { subject: bsub, name: n } : { name: n }), headers: { Prefer: "return=minimal" } }); setNewName(""); await loadBank(); }
+    catch { say("যোগ করা যায়নি (আগে থেকে থাকতে পারে)।", true); }
+  }
+  async function delName() {
+    if (!bsub || !window.confirm("তালিকা থেকে সরাবেন? প্রশ্ন মুছবে না।")) return;
+    try { await api(btop ? `mcq_topics?subject=eq.${encodeURIComponent(bsub)}&name=eq.${encodeURIComponent(btop)}` : `mcq_subjects?name=eq.${encodeURIComponent(bsub)}`, token, { method: "DELETE" }); if (btop) setBtop(""); else setBsub(""); await loadBank(); }
+    catch { say("সরানো যায়নি।", true); }
   }
   function editB(x: Bank | null) {
     setBid(x ? x.id : null);
@@ -308,10 +338,17 @@ export default function McqAdmin() {
         const wb = X.read(await f.arrayBuffer(), { type: "array" });
         rows = (X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "", raw: false }) as any[][]).map((r) => r.map((c) => String(c ?? "")));
         rows = rows.filter((r) => r.some((x) => x.trim() !== ""));
+      } else if (/\.json$/i.test(f.name)) {
+        const d = JSON.parse((await f.text()).replace(/^\uFEFF/, ""));
+        const keys: string[] = Array.from(new Set<string>(d.flatMap((o: any) => Object.keys(o))));
+        rows = [keys, ...d.map((o: any) => keys.map((k) => String(o[k] ?? "")))];
       } else rows = parseCSV(await f.text());
-      const ex = new Set(bank.map((x) => x.question.toLowerCase().replace(/\s+/g, " ")));
-      setBprev({ ...analyze(rows, ex), file: f.name });
-    } catch { say("ফাইল পড়া যায়নি। CSV বা XLSX ফাইল দিন।", true); }
+      const res = analyze(rows, new Set());
+      const qs = res.items.filter((i) => i.q).map((i) => i.q!.question); const have = new Set<string>();
+      for (let i = 0; i < qs.length; i += 500) ((await rpc<string[]>("admin_bank_existing", { p_questions: qs.slice(i, i + 500) }, token)) || []).forEach((q) => have.add(q));
+      res.items.forEach((i) => { if (i.q && have.has(i.q.question)) i.dup = true; });
+      setBprev({ ...res, file: f.name });
+    } catch { say("ফাইল পড়া যায়নি। CSV, XLSX বা JSON ফাইল দিন।", true); }
     setBusy(false);
   }
   async function confirmBankImport() {
@@ -325,9 +362,10 @@ export default function McqAdmin() {
     } catch { say("আমদানি মাঝপথে থেমেছে। তালিকা দেখে আবার চেষ্টা করুন।", true); await loadBank(); }
     setBusy(false);
   }
-  const bankList = bank.filter((x) => (!bsub || x.subject === bsub) && (!btop || x.topic === btop) && (!bq.trim() || x.question.toLowerCase().includes(bq.trim().toLowerCase())));
-  const bankSubs = Array.from(new Set(bank.map((x) => x.subject).filter(Boolean) as string[])).sort();
-  const bankTops = Array.from(new Set(bank.filter((x) => !bsub || x.subject === bsub).map((x) => x.topic).filter(Boolean) as string[])).sort();
+  const bankList = bank;
+  const bankSubs = counts.map((c) => c.subject);
+  const bankTops = Array.from(new Set([...tops.filter((t) => t.subject === bsub).map((t) => t.name), ...bank.filter((x) => x.subject === bsub).map((x) => x.topic).filter(Boolean) as string[]])).sort();
+  const bankTotal = counts.reduce((n, c) => n + Number(c.total), 0);
   async function addToExam(mode: "picked" | "random") {
     if (!curExam) return say("আগে কোন পরীক্ষায় যোগ করবেন তা বেছে নিন।", true);
     if (mode === "picked" && !pick.length) return say("কোনো প্রশ্ন টিক দেওয়া হয়নি।", true);
@@ -504,10 +542,14 @@ export default function McqAdmin() {
             <label className="f full"><span>ব্যাখ্যা</span><textarea className="inp" value={bf.explanation ?? ""} onChange={(e) => setBf({ ...bf, explanation: e.target.value })} /></label></div>
             <div className="row"><button className="pb" disabled={busy} onClick={saveB}>{busy ? "..." : "সংরক্ষণ করুন"}</button><button className="gb" onClick={() => setBOpen(false)}>বাতিল</button></div></div>}
 
-          <div className="card"><h2>CSV / Excel থেকে ব্যাংকে একসাথে যোগ</h2>
+          <div className="card"><h2>বিষয়ভিত্তিক ও মডেল টেস্টের নেগেটিভ মার্ক</h2>
+            <p className="mut" style={{ margin: "0 0 10px" }}>প্রতি ভুল উত্তরে কত নম্বর কাটা যাবে (যেমন 0.25 বা 0.5)। 0 দিলে নেগেটিভ মার্ক থাকবে না।</p>
+            <div className="row"><input className="inp" style={{ width: 120 }} inputMode="decimal" value={neg} onChange={(e) => setNeg(e.target.value)} aria-label="নেগেটিভ মার্ক" /><button className="pb" onClick={saveNeg}>সংরক্ষণ</button></div></div>
+
+          <div className="card"><h2>CSV / Excel / JSON থেকে ব্যাংকে একসাথে যোগ</h2>
             <p className="mut" style={{ margin: "0 0 10px" }}>পরীক্ষার প্রশ্ন আমদানির মতোই একই কলাম ও টেমপ্লেট। প্রিভিউ দেখে নিশ্চিত করলে তবেই সংরক্ষণ হবে।</p>
             <div className="row" style={{ marginBottom: 10 }}><button className="gb" onClick={tplCSV}>CSV টেমপ্লেট</button><button className="gb" onClick={tplXLSX}>Excel টেমপ্লেট</button></div>
-            <input className="inp" style={{ paddingTop: 9 }} type="file" accept=".csv,.xlsx,.xls,text/csv" onChange={(e) => { onBankFile(e.target.files?.[0]); e.target.value = ""; }} />
+            <input className="inp" style={{ paddingTop: 9 }} type="file" accept=".csv,.xlsx,.xls,.json,text/csv" onChange={(e) => { onBankFile(e.target.files?.[0]); e.target.value = ""; }} />
             {bprev && <div style={{ marginTop: 12 }}>
               {bprev.fatal ? <p style={{ color: "#B3261E" }}>{bprev.fatal}</p> : (() => {
                 const okN = bprev.items.filter((x) => x.q && !x.dup).length, errN = bprev.items.filter((x) => x.errs.length).length, dupN = bprev.items.filter((x) => x.dup && !x.errs.length).length;
@@ -528,20 +570,22 @@ export default function McqAdmin() {
             </div>
           </div>
 
-          <div className="card"><h2>প্রশ্নব্যাংক ({bn(bankList.length)}/{bn(bank.length)})</h2>
+          <div className="card"><h2>প্রশ্নব্যাংক (মোট {bn(bankTotal)})</h2>
+            <p className="mut">{counts.map((c) => `${c.subject}: ${bn(c.total)}`).join(" · ")}</p>
+            <div className="row" style={{ marginBottom: 8 }}><input className="inp" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={bsub ? "নতুন টপিক" : "নতুন বিষয়"} /><button className="gb" onClick={addName}>যোগ</button>{bsub && <button className="gb r" onClick={delName}>{btop ? "টপিক সরান" : "বিষয় সরান"}</button>}<button className="gb" onClick={() => { setDupOnly(!dupOnly); setPage(0); }}>{dupOnly ? "সব প্রশ্ন" : "Duplicate দেখুন"}</button></div>
             <div className="fg" style={{ marginTop: 0 }}>
-              <label className="f">বিষয়<select className="inp" value={bsub} onChange={(e) => { setBsub(e.target.value); setBtop(""); }}><option value="">সব বিষয়</option>{bankSubs.map((x) => <option key={x}>{x}</option>)}</select></label>
-              <label className="f">টপিক<select className="inp" value={btop} onChange={(e) => setBtop(e.target.value)}><option value="">সব টপিক</option>{bankTops.map((x) => <option key={x}>{x}</option>)}</select></label>
-              <input className="inp full" placeholder="প্রশ্নের লেখা দিয়ে খুঁজুন" value={bq} onChange={(e) => setBq(e.target.value)} />
+              <label className="f">বিষয়<select className="inp" value={bsub} onChange={(e) => { setBsub(e.target.value); setBtop(""); setPage(0); }}><option value="">সব বিষয়</option>{bankSubs.map((x) => <option key={x}>{x}</option>)}</select></label>
+              <label className="f">টপিক<select className="inp" value={btop} onChange={(e) => { setBtop(e.target.value); setPage(0); }}><option value="">সব টপিক</option>{bankTops.map((x) => <option key={x}>{x}</option>)}</select></label>
+              <input className="inp full" placeholder="প্রশ্নের লেখা দিয়ে খুঁজুন" value={bq} onChange={(e) => { setBq(e.target.value); setPage(0); }} />
             </div>
             <div className="row" style={{ marginBottom: 6 }}><button className="gb" onClick={() => setPick(bankList.slice(0, 500).map((x) => x.id))}>দেখানো সব টিক (সর্বোচ্চ ৫০০)</button><button className="gb" onClick={() => setPick([])}>টিক মুছুন</button></div>
-            {bankList.slice(0, 200).map((x) => <div key={x.id} className="it" style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+            {bankList.map((x) => <div key={x.id} className="it" style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
               <input type="checkbox" style={{ width: 22, height: 22, marginTop: 3 }} checked={pick.includes(x.id)} onChange={() => setPick((p) => (p.includes(x.id) ? p.filter((i) => i !== x.id) : [...p, x.id]))} aria-label="নির্বাচন" />
               <div style={{ flex: 1 }}><div style={{ fontWeight: 600 }}>{x.question}</div>
                 <div className="mut" style={{ margin: "3px 0 8px" }}>উত্তর: {x.correct} · {bn(x.marks)} নম্বর{x.subject ? ` · ${x.subject}` : ""}{x.topic ? ` › ${x.topic}` : ""}</div>
                 <div className="row"><button className="gb" onClick={() => editB(x)}>সম্পাদনা</button><button className="gb r" onClick={() => delB(x)}>মুছুন</button></div></div></div>)}
-            {bankList.length > 200 && <p className="mut">প্রথম ২০০টি দেখানো হচ্ছে। ফিল্টার ব্যবহার করুন।</p>}
-            {bank.length === 0 && <p className="mut">প্রশ্নব্যাংক এখনো ফাঁকা।</p>}</div>
+            {!dupOnly && <div className="row"><button className="gb" disabled={!page} onClick={() => setPage(page - 1)}>আগের</button><span>পৃষ্ঠা {bn(page + 1)}</span><button className="gb" disabled={bank.length < 50} onClick={() => setPage(page + 1)}>পরের</button></div>}
+            {bank.length === 0 && <p className="mut">কোনো প্রশ্ন পাওয়া যায়নি।</p>}</div>
         </>)}
 
         {tab === "results" && (<>
