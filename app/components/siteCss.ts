@@ -66,13 +66,14 @@ a{color:inherit;text-decoration:none}
 .xhero::before{background:none}
 .xhs{grid-column:1/-1;max-width:none;margin-top:6px;position:relative;z-index:2}
 }
-.mcqbar{position:relative;z-index:3;margin:-22px auto 0;max-width:500px;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 8px;background:linear-gradient(135deg,#FFF4FA 0%,#FFD9EE 55%,#FFC4E4 100%);border:1px solid #F3A9D3;border-radius:16px;box-shadow:0 8px 20px rgba(76,2,49,.22),inset 0 1px 0 #fff}
-.mcqbar>b{flex:0 1 auto;min-width:0;font-size:clamp(16px,4.8vw,21px);line-height:1.2;color:#A10064}
-.mcqbar>b span{color:#4C0231}
-.mcqbar>b small{display:block;margin-top:2px;font-size:clamp(10.5px,2.9vw,12.5px);font-weight:600;color:#5a2b47}
-.mcqbar>div{display:flex;gap:6px;flex:none}
-.mcqbar a{display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 11px;border-radius:12px;border:1.5px solid #B0006D;background:#fff;color:#B0006D;font-size:clamp(12px,3.5vw,14px);font-weight:700;text-decoration:none;white-space:nowrap}
-.mcqbar a.go{background:linear-gradient(135deg,#C2007A,#8E0057);border-color:#8E0057;color:#fff;box-shadow:0 3px 8px rgba(142,0,87,.35)}
+.mcqbar{position:relative;z-index:3;margin:-22px auto 0;max-width:760px;display:grid;grid-template-columns:1.15fr 1fr 1.15fr;padding:8px 2px;background:#fce4f2;border:1px solid #f6c3e3;border-radius:18px;box-shadow:0 8px 20px rgba(76,2,49,.2)}
+.mcqbar>*{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;color:#3a1030;text-decoration:none}
+.mcqbar>*+*{border-left:1px solid #eaa8d0}
+.mcqbar i{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#B0006D;color:#fff;font-style:normal;font-weight:800;font-size:16px}
+.mcqbar span{font-size:clamp(10px,2.8vw,13px);line-height:1.3;white-space:nowrap}
+.mcqbar b{display:block;color:#B0006D;font-size:clamp(13px,3.9vw,18px)}
+.mcqbar a:active,.mcqbar a:hover{background:#f9d0e9;border-radius:12px}
+@media (min-width:761px){.mcqbar{padding:12px 8px}.mcqbar>*{gap:12px}.mcqbar i{width:42px;height:42px;font-size:21px}.mcqbar span{font-size:14px}.mcqbar b{font-size:22px}}
 .xfeat{position:relative;margin-top:-44px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .xf{background:#fff;border-radius:14px;padding:12px 8px 11px;display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;box-shadow:0 4px 14px rgba(61,10,42,.10);transition:transform .2s}
 @media (hover:hover){.xf:hover{transform:translateY(-2px)}}

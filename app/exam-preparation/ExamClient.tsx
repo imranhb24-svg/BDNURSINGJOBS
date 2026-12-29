@@ -178,6 +178,7 @@ export default function ExamClient() {
     const tab = new URLSearchParams(window.location.search).get("tab");
     if (tab === "read") setFilter("বাংলা");
     if (tab === "exam") setFilter("মডেল টেস্ট");
+    if (tab && GROUPS.includes(tab)) setFilter(tab);
   }, []);
   const [sel, setSel] = useState<ExamInfo | null>(null);
   const [trx, setTrx] = useState("");
@@ -217,6 +218,7 @@ export default function ExamClient() {
   async function loadList() {
     setErr(""); setView("loading");
     try {
+      await rpc("ensure_weekly_model_test", {}).catch(() => {});
       const list = (await rpc<ExamInfo[]>("list_published_exams", {})) || [];
       setExams(list);
       // সরাসরি লিংক: /exam-preparation?id=পরীক্ষার-id

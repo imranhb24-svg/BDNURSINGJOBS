@@ -130,11 +130,9 @@ export default async function HomePage() {
 
       <section className="wrap">
         <div className="mcqbar">
-          <b>১০,০০০+ <span>MCQ</span><small>নার্সিং চাকরির ফ্রি প্রস্তুতি নিন</small></b>
-          <div>
-            <Link href="/exam-preparation?tab=read">পড়ুন</Link>
-            <Link href="/exam-preparation?tab=exam" className="go">পরীক্ষা দিন</Link>
-          </div>
+          <div><i aria-hidden="true">?</i><span><b>১০,০০০+</b>MCQ প্রশ্ন</span></div>
+          <Link href="/exam-preparation?tab=read"><i aria-hidden="true">📖</i><span><b>পড়ুন</b>ফ্রি পড়াশোনা</span></Link>
+          <Link href="/exam-preparation?tab=exam"><i aria-hidden="true">📝</i><span><b>পরীক্ষা দিন</b>নিজে বানান</span></Link>
         </div>
         <div className="xfeat" style={{ marginTop: 8 }}>
           {tiles.map((x) => (
