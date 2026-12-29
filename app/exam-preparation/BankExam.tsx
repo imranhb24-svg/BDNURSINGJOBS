@@ -30,7 +30,7 @@ function SubjectRow({ name, total, onTitle, onRead, onExam }: { name: string; to
   return (
     <div className="xr">
       <span className="xr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={d} /></svg></span>
-      <span className="xr-main" onClick={onTitle}><b>{bnName(name)}</b><small>{onTitle ? "টপিক দেখতে চাপুন" : `${bnName(name)} বিষয়ক প্রশ্ন`}</small></span>
+      <span className="xr-main" onClick={onTitle}><b>{bnName(name)}</b><small>{onTitle ? "টপিক দেখতে চাপুন" : `${bnName(name)} | ${bn(total)}টি প্রশ্ন`}</small></span>
       <button type="button" className="xr-read" disabled={!total} onClick={onRead}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={BOOK} /></svg>পড়ুন</button>
       <button type="button" className="xr-go" disabled={!total} onClick={onExam}>▶ পরীক্ষা দিন</button>
     </div>

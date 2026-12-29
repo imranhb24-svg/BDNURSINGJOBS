@@ -2,12 +2,12 @@
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import ShareBar from "./ShareBar";
+import "./rowcard.css";
 
 export type ListItem = { title: string; date: string; tag?: string; href?: string; share?: string };
 const STEP = 15;
 
 export type Chip = { label: string; kw: string };
-const CAL = <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#B0006D" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>;
 
 export default function ListBody({ items, ad, label, chips, heading, emptyTitle, emptyText }: { items: ListItem[]; ad?: ReactNode; label: string; chips?: Chip[]; heading?: string; emptyTitle?: string; emptyText?: string }) {
   const [q, setQ] = useState("");
@@ -52,17 +52,13 @@ export default function ListBody({ items, ad, label, chips, heading, emptyTitle,
       {items.length > 0 && list.length === 0 && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>কোনো ফলাফল পাওয়া যায়নি।</div>}
       {shown.map((it, i) => (
         <Fragment key={i}>
-          <div className="lc">
-            <Link href={it.href ?? "#"} className="lc-a">
-              <span className="lc-ic" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B0006D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></svg>
-              </span>
-              <span className="lc-t">
-                <b className="hl">{it.title}</b>
-                <span className="lc-m">{it.tag && <span className="tg">{it.tag}</span>}<span className="mu">{CAL}{it.date}</span></span>
-              </span>
-              <span className="lc-go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0006D" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
-            </Link>
+          <div className="xr lc" style={{ marginBottom: 9 }}>
+            <span className={`xr-book c${i % 3}`} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 5q5-2 9 1v14q-4-3-9-1zM22 5q-5-2-9 1v14q4-3 9-1z" /></svg></span>
+            <span className="xr-main">
+              <Link href={it.href ?? "#"}><b>{it.title}</b></Link>
+              <small>{it.tag ? `${it.tag} | ` : ""}{it.date}</small>
+            </span>
+            <Link href={it.href ?? "#"} className="xr-go">▶ দেখুন</Link>
             {it.share && <ShareBar path={it.share} title={it.title} variant="compact" />}
           </div>
           {i === 3 && ad && <div style={{ margin: "12px 0" }}>{ad}</div>}

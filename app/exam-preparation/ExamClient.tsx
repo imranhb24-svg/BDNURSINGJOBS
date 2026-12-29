@@ -475,7 +475,8 @@ export default function ExamClient() {
                 <span className={`xr-book c${idx % 3}`} aria-hidden="true">{img ? <img src={img} alt="" loading="lazy" /> : <svg viewBox="0 0 24 24"><path d="M2 5q5-2 9 1v14q-4-3-9-1zM22 5q-5-2-9 1v14q4-3 9-1z" /></svg>}</span>
                 <span className="xr-main">
                   <b>{e.title}</b>
-                  <small>{e.description || e.topic || e.subject || TYPE_LABEL[e.exam_type]}</small>
+                  <small>{e.subject || e.topic || TYPE_LABEL[e.exam_type]} | {bn(e.question_count)}টি প্রশ্ন | {bn(e.total_marks)} নম্বর | {bn(e.duration_minutes)} মিনিট</small>
+                  {e.description && <small>{e.description}</small>}
                   {upcoming && <small>শুরু হবে {fmtDT(e.starts_at)}</small>}
                   {e.ends_at && <small>শেষ সময়: {fmtDT(e.ends_at)}</small>}
                 </span>

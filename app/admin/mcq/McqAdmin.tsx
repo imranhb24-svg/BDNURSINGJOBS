@@ -157,7 +157,7 @@ export default function McqAdmin() {
   // bank
   const [bank, setBank] = useState<Bank[]>([]); const [bf, setBf] = useState<Record<string, string>>({ correct: "A", difficulty: "medium", marks: "1" }); const [bid, setBid] = useState<number | null>(null); const [bOpen, setBOpen] = useState(false);
   const [bprev, setBprev] = useState<{ items: PRow[]; fatal?: string; file: string } | null>(null);
-  const [bsub, setBsub] = useState(""); const [btop, setBtop] = useState(""); const [bq, setBq] = useState(""); const [pick, setPick] = useState<number[]>([]); const [rcount, setRcount] = useState("10");
+  const [bsub, setBsub] = useState(""); const [btop, setBtop] = useState(""); const [bq, setBq] = useState(""); const [pick, setPick] = useState<number[]>([]); const [rcount, setRcount] = useState("50");
   const [counts, setCounts] = useState<{ subject: string; total: number }[]>([]); const [tops, setTops] = useState<{ subject: string; name: string }[]>([]);
   const [page, setPage] = useState(0); const [dupOnly, setDupOnly] = useState(false); const [newName, setNewName] = useState("");
   const [grp, setGrp] = useState("নার্সিং টেকনিক্যাল");
@@ -548,7 +548,7 @@ export default function McqAdmin() {
             <div className="row"><input className="inp" style={{ width: 120 }} inputMode="decimal" value={neg} onChange={(e) => setNeg(e.target.value)} aria-label="নেগেটিভ মার্ক" /><button className="pb" onClick={saveNeg}>সংরক্ষণ</button></div></div>
 
           <div className="card"><h2>CSV / Excel / JSON থেকে ব্যাংকে একসাথে যোগ</h2>
-            <p className="mut" style={{ margin: "0 0 10px" }}>পরীক্ষার প্রশ্ন আমদানির মতোই একই কলাম ও টেমপ্লেট। প্রিভিউ দেখে নিশ্চিত করলে তবেই সংরক্ষণ হবে।</p>
+            <p className="mut" style={{ margin: "0 0 10px" }}>পরীক্ষার প্রশ্ন আমদানির মতোই একই কলাম ও টেমপ্লেট। প্রিভিউ দেখে নিশ্চিত করলে তবেই সংরক্ষণ হবে। Topic কলামে টপিকের নাম দিন (যেমন সমাস, সন্ধি, Voice), প্রশ্ন নিজে থেকে সেই ঘরে চলে যাবে। ব্যাংকে যোগ করা প্রশ্ন সরাসরি ওয়েবসাইটের বিভাগে দেখা যায়, আলাদা করে পরীক্ষায় যোগ করতে হয় না।</p>
             <div className="row" style={{ marginBottom: 10 }}><button className="gb" onClick={tplCSV}>CSV টেমপ্লেট</button><button className="gb" onClick={tplXLSX}>Excel টেমপ্লেট</button></div>
             <input className="inp" style={{ paddingTop: 9 }} type="file" accept=".csv,.xlsx,.xls,.json,text/csv" onChange={(e) => { onBankFile(e.target.files?.[0]); e.target.value = ""; }} />
             {bprev && <div style={{ marginTop: 12 }}>

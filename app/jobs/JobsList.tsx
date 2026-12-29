@@ -1,4 +1,5 @@
 "use client";
+import "../components/rowcard.css";
 import NewsImage from "../components/NewsImage";
 import Link from "next/link";
 import { useRouter } from "next/navigation";

@@ -13,6 +13,7 @@ const base: Metadata = {
 };
 export async function generateMetadata(): Promise<Metadata> { return pageMeta("/career-services", base); }
 
+const ICON: Record<string, string> = { "/cv-service": "M5 2h10l4 4v16H5zM8 10h8v2H8zM8 14h8v2H8z", "/articles": "M11 2h2v3h6l3 3-3 3h-6v2h6v5h-6v4h-2v-9H5L2 10l3-3h6z", "/jobs": "M9 3h6v4h6v13H3V7h6zm2 2v2h2V5z" };
 const S = { fill: "none", stroke: "#B0006D", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 export default async function Page() {
   const st = await getSettings();
@@ -34,7 +35,7 @@ export default async function Page() {
             { label: "গাইডলাইন", kws: ["/articles"] },
             { label: "চাকরি", kws: ["/jobs"] },
           ]}
-          items={items.map((x) => ({ key: x.href, text: x.href, node: <MediaCard href={x.href} img={x.href === "/cv-service" ? "/art/card-cv.jpg" : x.href === "/jobs" ? "/art/card-jobs.jpg" : "/art/card-guide.jpg"} title={x.t} desc={x.d} btn={x.btn} /> }))}
+          items={items.map((x) => ({ key: x.href, text: x.href, node: <MediaCard href={x.href} title={x.t} desc={x.d} btn={x.btn} icon={ICON[x.href]} /> }))}
         />
         <div className="xcta">
           <b>{c.cta}</b>
