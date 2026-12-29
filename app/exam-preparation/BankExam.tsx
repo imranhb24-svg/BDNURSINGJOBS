@@ -24,31 +24,36 @@ const PATHS: [RegExp, string][] = [
   [/কমিউনিটি|community/i, "M12 5a3 3 0 1 0 .1 0M5 9a2 2 0 1 0 .1 0M19 9a2 2 0 1 0 .1 0M7 20q0-7 5-7t5 7M2 19q0-5 4-5M22 19q0-5-4-5"],
 ];
 const BOOK = "M12 6Q8 3 3 5v14q5-2 9 1 4-3 9-1V5q-5-2-9 1zM12 6v14";
-export type Auto = { mode: "read" | "exam"; subject: string; total: number };
 
 function SubjectRow({ name, total, onTitle, onRead, onExam }: { name: string; total: number; onTitle?: () => void; onRead: () => void; onExam: () => void }) {
   const d = PATHS.find(([r]) => r.test(name))?.[1] || BOOK;
   return (
     <div className="xr">
       <span className="xr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={d} /></svg></span>
-      <span className="xr-main" onClick={onTitle}><b>{name} <em>({bn(total)})</em></b><small>{onTitle ? "টপিক দেখতে চাপুন" : `${name} বিষয়ক প্রশ্ন`}</small></span>
+      <span className="xr-main" onClick={onTitle}><b>{bnName(name)} <em>({bn(total)})</em></b><small>{onTitle ? "টপিক দেখতে চাপুন" : `${bnName(name)} বিষয়ক প্রশ্ন`}</small></span>
       <button type="button" className="xr-read" disabled={!total} onClick={onRead}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={BOOK} /></svg>পড়ুন</button>
       <button type="button" className="xr-go" disabled={!total} onClick={onExam}>▶ পরীক্ষা দিন</button>
     </div>
   );
 }
 
-export function NursingSubjects({ onPick }: { onPick: (a: Auto) => void }) {
-  const [list, setList] = useState<Subj[]>([]);
-  useEffect(() => { rpc<Subj[]>("mcq_study_index", {}).then((d) => setList((d || []).filter((s) => s.grp === "নার্সিং টেকনিক্যাল"))).catch(() => {}); }, []);
-  return <div className="xl">{list.map((s) => <SubjectRow key={s.subject} name={s.subject} total={Number(s.total)} onRead={() => onPick({ mode: "read", subject: s.subject, total: Number(s.total) })} onExam={() => onPick({ mode: "exam", subject: s.subject, total: Number(s.total) })} />)}</div>;
-}
+const BN: Record<string, string> = {
+  "Medical & Surgical Nursing": "মেডিকেল ও সার্জিক্যাল নার্সিং", "Fundamentals of Nursing": "ফান্ডামেন্টালস অব নার্সিং",
+  "Pediatric Nursing": "পেডিয়াট্রিক (শিশু) নার্সিং", "Obstetrics & Gynecology Nursing": "অবস্টেট্রিক ও গাইনিকোলজি নার্সিং",
+  "Community Health Nursing": "কমিউনিটি হেলথ নার্সিং", "Psychiatric Nursing": "সাইকিয়াট্রিক (মানসিক স্বাস্থ্য) নার্সিং",
+  "Anatomy & Physiology": "অ্যানাটমি ও ফিজিওলজি", "Pharmacology": "ফার্মাকোলজি", "Nursing Management": "নার্সিং ম্যানেজমেন্ট",
+  "Research & Statistics": "গবেষণা ও পরিসংখ্যান",
+};
+const bnName = (n: string) => BN[n] || n;
+const LIT = /সাহিত্য(?!.*ব্যাকরণ)|যুগ|গদ্য|ছদ্মনাম|পত্রিকা|চরিত্র|literature/i;
+const PARTS: Record<string, [string, string]> = { "বাংলা": ["বাংলা ব্যাকরণ", "বাংলা সাহিত্য"], "ইংরেজি": ["English Grammar", "English Literature"] };
+const MIX = ["বাংলা", "ইংরেজি", "সাধারণ জ্ঞান", "নার্সিং টেকনিক্যাল"];
 
 type Subj = { grp: string; subject: string; total: number; topics: { topic: string; total: number }[] };
 type Q = { id: number; question: string; a: string; b: string; c: string; d: string; correct: string; explanation: string | null };
 type Pick = { subject: string | null; topic: string | null; total: number; group?: string };
 
-export default function BankExam({ group: grp, onStart, auto }: { group: string; auto?: Auto | null; onStart: (d: any, form: { name: string; mobile: string; email: string }) => void }) {
+export default function BankExam({ group: grp, onStart }: { group: string; onStart: (d: any, form: { name: string; mobile: string; email: string }) => void }) {
   const [list, setList] = useState<Subj[] | null>(null);
   const [neg, setNeg] = useState(0);
   const [sub, setSub] = useState("");
@@ -58,6 +63,8 @@ export default function BankExam({ group: grp, onStart, auto }: { group: string;
   const [exam, setExam] = useState<Pick | null>(null);
   const model = grp === "মডেল টেস্ট";
   const [count, setCount] = useState(20);
+  const [part, setPart] = useState(0);
+  const [mix, setMix] = useState<string[]>(MIX);
   const [form, setForm] = useState({ name: "", mobile: "", email: "" });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -68,14 +75,7 @@ export default function BankExam({ group: grp, onStart, auto }: { group: string;
     try { const p = JSON.parse(localStorage.getItem("bnj_mcq_profile") || "null"); if (p) setForm((f) => ({ ...f, ...p })); } catch {}
   }, []);
 
-  useEffect(() => {
-    if (!auto) return;
-    const p: Pick = { subject: auto.subject, topic: null, total: auto.total };
-    if (auto.mode === "read") read(p, 0); else setExam(p);
-  }, []);
-
   if (!list) return null;
-  const all = list.reduce((n, s) => n + Number(s.total), 0);
 
   async function read(p: Pick, pg: number) {
     setErr(""); setExam(null); setStudy(p); setPage(pg); setBusy(true); setQs([]);
@@ -87,7 +87,7 @@ export default function BankExam({ group: grp, onStart, auto }: { group: string;
     const e = exam || (model ? whole : null);
     if (!e) return;
     setErr(""); setBusy(true);
-    try { onStart(await rpc("start_bank_exam", { p_subject: e.subject, p_count: count, p_name: form.name, p_mobile: form.mobile, p_email: form.email || null, p_topic: e.topic, p_group: e.group || null }), form); }
+    try { onStart(await rpc("start_bank_exam", { p_subject: e.subject, p_count: count, p_name: form.name, p_mobile: form.mobile, p_email: form.email || null, p_topic: e.topic, p_group: model ? mix.join(",") : e.group || null }), form); }
     catch (e) { setErr(errText(e)); }
     setBusy(false);
   }
@@ -99,16 +99,25 @@ export default function BankExam({ group: grp, onStart, auto }: { group: string;
   );
   const subs = list.filter((s) => s.grp === grp);
   const cur = list.find((s) => s.subject === (subs.length === 1 ? subs[0].subject : sub));
-  const whole: Pick = { subject: null, topic: null, group: model ? undefined : grp, total: model ? all : subs.reduce((n, s) => n + Number(s.total), 0) };
+  const whole: Pick = { subject: null, topic: null, group: model ? undefined : grp, total: model ? list.filter((s) => mix.includes(s.grp)).reduce((n, s) => n + Number(s.total), 0) : subs.reduce((n, s) => n + Number(s.total), 0) };
   const shownExam = model ? whole : exam;
+  const two = PARTS[grp];
+  const picker = model && (
+    <div>
+      <p style={{ margin: "0 0 6px", fontWeight: 700 }}>বিষয় বেছে নিন (এক বা একাধিক)</p>
+      <div className="xpick">{MIX.map((g) => <button type="button" key={g} aria-pressed={mix.includes(g)} className={mix.includes(g) ? "mq-chip on" : "mq-chip"} onClick={() => setMix((m) => m.includes(g) ? m.filter((x) => x !== g) : [...m, g])}>{mix.includes(g) ? "✓ " : ""}{g}</button>)}</div>
+      <p style={{ margin: "10px 0 0", fontWeight: 700 }}>কয়টি প্রশ্ন?</p>
+    </div>
+  );
 
   return (
     <div className="panel" style={{ marginBottom: 14 }}>
       {!model && (exam || study || (sub && subs.length > 1)) && <button className="mq-btn o sm" onClick={back}>← ফিরে যান</button>}
 
       {shownExam ? <div style={{ display: "grid", gap: 8, marginTop: 8 }}>
-        {!shownExam.total ? <p>শীঘ্রই প্রশ্ন যোগ হবে।</p> : <>
-          <b>{shownExam.topic || shownExam.subject || (shownExam.group ? `${shownExam.group}: সব টপিক মিলিয়ে পরীক্ষা` : "মডেল টেস্ট")}</b>
+        {picker}
+        {!shownExam.total ? <p>{model && !mix.length ? "অন্তত একটি বিষয় বেছে নিন।" : "শীঘ্রই প্রশ্ন যোগ হবে।"}</p> : <>
+          {!model && <b>{bnName(shownExam.topic || "") || bnName(shownExam.subject || "") || (shownExam.group ? `${shownExam.group}: সব টপিক মিলিয়ে পরীক্ষা` : "")}</b>}
           <div className="mq-chips">{[10, 20, 30, 50, 100, 200].map((n) => <button key={n} className={count === n ? "mq-chip on" : "mq-chip"} onClick={() => setCount(n)}>{bn(n)}টি</button>)}</div>
           <input style={field} placeholder="আপনার নাম" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <input style={field} placeholder="মোবাইল নম্বর" inputMode="tel" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} />
@@ -116,9 +125,9 @@ export default function BankExam({ group: grp, onStart, auto }: { group: string;
           <button className="mq-btn" disabled={busy} onClick={go}>{busy ? "..." : "পরীক্ষা শুরু করুন"}</button>
         </>}
       </div> : study ? <div style={{ marginTop: 8 }}>
-        <b>{study.topic || study.subject}</b>
+        <h3 className="xh">{bnName(study.topic || study.subject || "")}</h3>
         {busy && <p>লোড হচ্ছে...</p>}
-        {qs.map((q, i) => <div key={q.id} style={{ padding: "10px 0", borderBottom: "1px solid #F0E4EB" }}>
+        {qs.map((q, i) => <div key={q.id} className="xq">
           <b>{bn(page * 20 + i + 1)}. {q.question}</b>
           {(["a", "b", "c", "d"] as const).map((k) => <div key={k} style={q.correct === k.toUpperCase() ? { color: "#1B7F3B", fontWeight: 700 } : undefined}>{k.toUpperCase()}. {q[k]}{q.correct === k.toUpperCase() ? " ✓" : ""}</div>)}
           {q.explanation && <p style={{ margin: "4px 0 0", background: "#FDF4F9", color: "#4B3A45", padding: "8px 10px", borderRadius: 10 }}>ব্যাখ্যা: {q.explanation}</p>}
@@ -129,11 +138,11 @@ export default function BankExam({ group: grp, onStart, auto }: { group: string;
           <button className="mq-btn sm" onClick={() => setExam(study)}>পড়া শেষ, পরীক্ষা দিন</button>
         </div>
       </div> : <div>
-        {(!sub || subs.length === 1) && <button className="mq-btn" style={{ width: "100%", marginBottom: 6 }} disabled={!whole.total} onClick={() => { setErr(""); setExam(whole); }}>পূর্ণাঙ্গ পরীক্ষা (সব টপিক) · {bn(whole.total)}টি প্রশ্ন</button>}
+        {cur && two && <div className="xpart">{two.map((n, k) => <button type="button" key={n} className={part === k ? "on" : ""} onClick={() => setPart(k)}>{n}</button>)}</div>}
         {cur ? <>
-          {subs.length > 1 && row({ subject: cur.subject, topic: null, total: Number(cur.total) }, `${cur.subject} (সব)`)}
-          {cur.topics.map((t) => row({ subject: cur.subject, topic: t.topic, total: Number(t.total) }, t.topic))}
-        </> : subs.map((s) => row({ subject: s.subject, topic: null, total: Number(s.total) }, s.subject, s.topics.length ? () => setSub(s.subject) : undefined))}
+          {cur.topics.filter((t) => !two || Number(LIT.test(t.topic)) === part).map((t) => row({ subject: cur.subject, topic: t.topic, total: Number(t.total) }, t.topic))}
+          {!cur.topics.length && row({ subject: cur.subject, topic: null, total: Number(cur.total) }, cur.subject)}
+        </> : [...subs].sort((a, b) => Number(b.subject.includes("বাংলাদেশ")) - Number(a.subject.includes("বাংলাদেশ"))).filter((s) => grp !== "সাধারণ জ্ঞান" || Number(s.total) > 0 || /বাংলাদেশ|আন্তর্জাতিক/.test(s.subject)).map((s) => row({ subject: s.subject, topic: null, total: Number(s.total) }, s.subject, s.topics.length ? () => setSub(s.subject) : undefined))}
       </div>}
       {err && <div className="mq-err">{err}</div>}
     </div>

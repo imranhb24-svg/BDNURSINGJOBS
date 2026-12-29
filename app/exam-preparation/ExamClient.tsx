@@ -1,5 +1,5 @@
 "use client";
-import BankExam, { GROUPS, groupsOf, NursingSubjects, type Auto } from "./BankExam";
+import BankExam, { GROUPS, groupsOf } from "./BankExam";
 import { useEffect, useRef, useState } from "react";
 import { rpc, errText, bn, fmtDT, fmtDur, TYPE_LABEL } from "../lib/mcq";
 import { subjectImage } from "../lib/subjectImage";
@@ -174,7 +174,6 @@ export default function ExamClient() {
   const [view, setView] = useState<"loading" | "list" | "register" | "exam" | "result">("loading");
   const [exams, setExams] = useState<ExamInfo[]>([]);
   const [filter, setFilter] = useState("all");
-  const [auto, setAuto] = useState<Auto | null>(null);
   const [sel, setSel] = useState<ExamInfo | null>(null);
   const [trx, setTrx] = useState("");
   const [form, setForm] = useState({ name: "", mobile: "", email: "" });
@@ -451,14 +450,14 @@ export default function ExamClient() {
       <>
         {err && <div className="mq-err">{err} <button className="mq-btn o sm" style={{ marginLeft: 8 }} onClick={loadList}>আবার চেষ্টা</button></div>}
         <div className="mq-chips" role="tablist">
-          {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => { setAuto(null); setFilter(t); }}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "সব পরীক্ষা" : t}</button>)}
+          {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => setFilter(t)}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "সব পরীক্ষা" : t}</button>)}
         </div>
         <div className="xs">
           <div><i>?</i><span><b>১০,০০০+</b>মোট প্রশ্ন</span></div>
           <div><i>📖</i><span><b>১৩+</b>বিষয়</span></div>
           <div><i>🚀</i><span>প্রস্তুত হোন<br />এগিয়ে যান</span></div>
         </div>
-        {filter !== "all" && <BankExam key={filter} group={filter} auto={auto} onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} />}
+        {filter !== "all" && <BankExam key={filter} group={filter} onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} />}
         {filter === "all" && exams.length === 0 && !err && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এখন কোনো পরীক্ষা চালু নেই। শীঘ্রই নতুন পরীক্ষা আসছে।</div>}
         {filter === "all" && exams.length > 0 && shown.length === 0 && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এই বিভাগে এখনো কোনো পরীক্ষা যোগ হয়নি। শীঘ্রই আসছে।</div>}
         <div className="xl">
@@ -480,7 +479,6 @@ export default function ExamClient() {
             );
           })}
         </div>
-        {filter === "all" && <NursingSubjects onPick={(a) => { setAuto(a); setFilter("নার্সিং টেকনিক্যাল"); window.scrollTo({ top: 0, behavior: "smooth" }); }} />}
         <a className="xb" href="/courses"><i aria-hidden="true">🎯</i><span><b>সঠিক প্রস্তুতি, সফল ক্যারিয়ার!</b>BD Nursing Jobs – আপনার ক্যারিয়ারের নির্ভরযোগ্য সহযোগী</span></a>
       </>
     );
