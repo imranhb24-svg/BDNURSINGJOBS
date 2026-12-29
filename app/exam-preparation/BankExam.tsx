@@ -85,12 +85,10 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
   }, []);
 
   const [shared, setShared] = useState("");
-  const [code, setCode] = useState("");
   // শেয়ার করা লিংক থেকে বিষয় ও প্রশ্নসংখ্যা বসানো
   useEffect(() => {
     if (!list) return;
     const q = new URLSearchParams(window.location.search);
-    setCode(q.get("x") || "");
     const n = Number(q.get("n")), g = q.get("g"), s = q.get("s"), t = q.get("t");
     if ([10, 20, 30, 50, 100, 200].includes(n)) setCount(n);
     if (g && model) setMix(g.split(",").filter((x) => MIX.includes(x)));
@@ -106,21 +104,14 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
   async function share() {
     const e = exam || (model ? whole : null);
     if (!e) return;
-    setErr(""); setShared("");
+    const q = new URLSearchParams({ tab: model ? "exam" : grp, n: String(count) });
+    if (model) q.set("g", mix.join(","));
+    else if (e.subject) { q.set("s", e.subject); if (e.topic) q.set("t", e.topic); }
+    const url = `${window.location.origin}/exam-preparation?${q}`;
     try {
-      const x = await rpc<string>("create_shared_exam", { p_subject: e.subject, p_topic: e.topic, p_group: model ? mix.join(",") : e.group || null, p_count: count });
-      setCode(x);
-      const url = `${window.location.origin}/exam-preparation?tab=${encodeURIComponent(model ? "exam" : grp)}&x=${x}`;
-      setShared(url);
-      if (navigator.share) await navigator.share({ title: "BD Nursing Jobs MCQ পরীক্ষা", url }).catch(() => {});
-      else await navigator.clipboard.writeText(url).catch(() => {});
-    } catch (er) { setErr(errText(er)); }
-  }
-  async function goShared() {
-    setErr(""); setBusy(true);
-    try { onStart(await rpc("start_shared_exam", { p_code: code, p_name: form.name, p_mobile: form.mobile, p_email: form.email || null }), form); }
-    catch (er) { setErr(errText(er)); }
-    setBusy(false);
+      if (navigator.share) await navigator.share({ title: "BD Nursing Jobs MCQ পরীক্ষা", url });
+      else { await navigator.clipboard.writeText(url); setShared("লিংক কপি হয়েছে"); }
+    } catch {}
   }
 
   async function read(p: Pick, pg: number) {
@@ -170,7 +161,7 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
           <p style={{ margin: 0, fontSize: 14 }}>{bn(Math.min(count, shownExam.total))}টি প্রশ্ন · সময় {bn(Math.min(count, shownExam.total))} মিনিট{neg > 0 ? ` · ভুল উত্তরে ${bn(neg)} নম্বর কাটা` : ""}</p>
           <button className="mq-btn" disabled={busy} onClick={go}>{busy ? "..." : "পরীক্ষা শুরু করুন"}</button>
           <button type="button" className="xshare" onClick={share}>🔗 এই পরীক্ষার লিংক শেয়ার করুন</button>
-          
+          {shared && <p role="status">{shared}</p>}
         </>}
       </div> : study ? <div style={{ marginTop: 8 }}>
         <h3 className="xh">{bnName(study.topic || study.subject || "")}</h3>
@@ -191,13 +182,6 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
           {cur.topics.filter((t) => !two || Number(LIT.test(t.topic)) === part).sort((a, b) => rank(a.topic) - rank(b.topic)).map((t) => row({ subject: cur.subject, topic: t.topic, total: Number(t.total) }, t.topic))}
           {!cur.topics.length && row({ subject: cur.subject, topic: null, total: Number(cur.total) }, cur.subject)}
         </> : [...subs].sort((a, b) => rank(a.subject) - rank(b.subject)).filter((s) => grp !== "সাধারণ জ্ঞান" || Number(s.total) > 0 || /বাংলাদেশ|আন্তর্জাতিক/.test(s.subject)).map((s) => row({ subject: s.subject, topic: null, total: Number(s.total) }, s.subject, s.topics.length ? () => setSub(s.subject) : undefined))}
-      </div>}
-      {code && <div className="xfriend">
-        <b>একই প্রশ্নের পরীক্ষা (বন্ধুদের সাথে)</b>
-        {shared && <p>লিংক: {shared}</p>}
-        <input style={field} placeholder="আপনার নাম" value={form.name} onChange={(ev) => setForm({ ...form, name: ev.target.value })} />
-        <input style={field} placeholder="মোবাইল নম্বর" inputMode="tel" value={form.mobile} onChange={(ev) => setForm({ ...form, mobile: ev.target.value })} />
-        <button type="button" className="mq-btn" disabled={busy} onClick={goShared}>এই পরীক্ষা শুরু করুন</button>
       </div>}
       {err && <div className="mq-err">{err}</div>}
     </div>

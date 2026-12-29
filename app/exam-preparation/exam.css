@@ -42,4 +42,3 @@
 .xpg button{min-height:44px;padding:0 4px;border-radius:12px;border:1.5px solid #b0006d;background:#fff;color:#b0006d;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
 .xpg button.go{background:#b0006d;color:#fff}
 .xshare{width:100%;min-height:44px;margin-top:8px;border-radius:12px;border:1.5px solid #b0006d;background:#fff;color:#b0006d;font:inherit;font-weight:700;cursor:pointer}
-.xfriend{display:grid;gap:8px;margin-top:12px;padding:12px;border-radius:14px;background:#fce4f2;color:#3a1030}.xfriend p{margin:0;font-size:12px;overflow-wrap:anywhere}

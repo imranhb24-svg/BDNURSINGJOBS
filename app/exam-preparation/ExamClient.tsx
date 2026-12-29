@@ -218,7 +218,6 @@ export default function ExamClient() {
   async function loadList() {
     setErr(""); setView("loading");
     try {
-      await rpc("ensure_weekly_model_test", {}).catch(() => {});
       const list = (await rpc<ExamInfo[]>("list_published_exams", {})) || [];
       setExams(list);
       // সরাসরি লিংক: /exam-preparation?id=পরীক্ষার-id
