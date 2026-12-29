@@ -49,7 +49,7 @@ const LIT = /সাহিত্য(?!.*ব্যাকরণ)|যুগ|গদ�
 const PARTS: Record<string, [string, string]> = { "বাংলা": ["বাংলা ব্যাকরণ", "বাংলা সাহিত্য"], "ইংরেজি": ["English Grammar", "English Literature"] };
 // বই/সিলেবাসের ক্রম; তালিকায় নেই এমন নাম শেষে যাবে
 const ORDER = [
-  "ধ্বনি ও বর্ণ","ভাষা ও বাংলা ব্যাকরণ","ণ-ত্ব ও ষ-ত্ব বিধান","সন্ধি","শব্দ ও শব্দের উৎস","পদ প্রকরণ","লিঙ্গ, বচন ও পদাশ্রিত নির্দেশক","ধাতু, প্রকৃতি ও প্রত্যয়","উপসর্গ ও অনুসর্গ","সমাস","কারক ও বিভক্তি","ক্রিয়ার কাল","বাক্য, বাচ্য ও উক্তি","যতিচিহ্ন","বানান ও বাক্য শুদ্ধি","পরিভাষা","বাগ্‌ধারা","সমার্থক ও বিপরীত শব্দ","সমোচ্চারিত শব্দ","এক কথায় প্রকাশ",
+  "ধ্বনি ও বর্ণ","ভাষা ও বাংলা ব্যাকরণ","ণ-ত্ব ও ষ-ত্ব বিধান","সন্ধি","শব্দ ও শব্দের উৎস","পদ প্রকরণ","লিঙ্গ, বচন ও পদাশ্রিত নির্দেশক","ধাতু, প্রকৃতি ও প্রত্যয়","উপসর্গ ও অনুসর্গ","সমাস","কারক","ক্রিয়ার কাল","বাক্য, বাচ্য ও উক্তি","যতিচিহ্ন","বানান ও বাক্য শুদ্ধি","পরিভাষা","বাগ্‌ধারা","সমার্থক ও বিপরীত শব্দ","সমোচ্চারিত শব্দ","এক কথায় প্রকাশ",
   "সাহিত্যের যুগ বিভাগ","প্রাচীন ও মধ্যযুগ","আধুনিক যুগের কবি ও সাহিত্যিক","গদ্য ও নাটক","ছদ্মনাম ও উপাধি","পত্রিকা ও সাময়িকী","উক্তি ও চরিত্র",
   "Article & Determiner","Parts of Speech","Number & Gender","Tense & Right Form of Verb","Preposition","Linkers","Voice","Narration","Degree","Transformation of Sentences","Sentence Correction","Fill in the Blanks","Spelling","Word Meaning","Synonym & Antonym","One Word Substitution","Idioms & Phrases","English Literature",
   "Anatomy & Physiology","Fundamentals of Nursing","Medical & Surgical Nursing","Pharmacology","Community Health Nursing","Pediatric Nursing","Obstetrics & Gynecology Nursing","Psychiatric Nursing","Nursing Management","Research & Statistics",
@@ -179,7 +179,7 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
       </div> : <div>
         {cur && two && <div className="xpart">{two.map((n, k) => <button type="button" key={n} className={part === k ? "on" : ""} onClick={() => setPart(k)}>{n}</button>)}</div>}
         {cur ? <>
-          {cur.topics.filter((t) => !two || Number(LIT.test(t.topic)) === part).sort((a, b) => rank(a.topic) - rank(b.topic)).map((t) => row({ subject: cur.subject, topic: t.topic, total: Number(t.total) }, t.topic))}
+          {cur.topics.filter((t) => Number(t.total) > 0 && !two || Number(LIT.test(t.topic)) === part).sort((a, b) => rank(a.topic) - rank(b.topic)).map((t) => row({ subject: cur.subject, topic: t.topic, total: Number(t.total) }, t.topic))}
           {!cur.topics.length && row({ subject: cur.subject, topic: null, total: Number(cur.total) }, cur.subject)}
         </> : [...subs].sort((a, b) => rank(a.subject) - rank(b.subject)).filter((s) => grp !== "সাধারণ জ্ঞান" || Number(s.total) > 0 || /বাংলাদেশ|আন্তর্জাতিক/.test(s.subject)).map((s) => row({ subject: s.subject, topic: null, total: Number(s.total) }, s.subject, s.topics.length ? () => setSub(s.subject) : undefined))}
       </div>}

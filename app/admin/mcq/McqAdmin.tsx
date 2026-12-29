@@ -359,7 +359,7 @@ export default function McqAdmin() {
     setBusy(true);
     try {
       for (let i = 0; i < ok.length; i += 200) await api("question_bank", token, { method: "POST", body: JSON.stringify(ok.slice(i, i + 200).map((x) => x.q!)), headers: { Prefer: "return=minimal" } });
-      say(`${bn(ok.length)}টি প্রশ্ন ব্যাংকে যোগ হয়েছে।`); setBprev(null); await loadBank();
+      say(`${bn(ok.length)}টি প্রশ্ন পাঠানো হয়েছে। ডুপ্লিকেট থাকলে বাদ গেছে।`); setBprev(null); await loadBank();
     } catch { say("আমদানি মাঝপথে থেমেছে। তালিকা দেখে আবার চেষ্টা করুন।", true); await loadBank(); }
     setBusy(false);
   }
