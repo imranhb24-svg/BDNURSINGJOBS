@@ -70,7 +70,20 @@ async function examTakers() {
   }
 }
 
+// প্রশ্নব্যাংকের আসল মোট সংখ্যা
+async function mcqTotal() {
+  try {
+    const r = await fetch(`${sbUrl}/rest/v1/rpc/mcq_study_index`, { method: "POST", headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, "Content-Type": "application/json" }, body: "{}", cache: "no-store" });
+    return r.ok ? ((await r.json()) as { total: number }[]).reduce((n, x) => n + Number(x.total), 0) : 0;
+  } catch {
+    return 0;
+  }
+}
+
 export default async function HomePage() {
+  const bankTotal = await mcqTotal();
+  // ১০০-র ঘরে নামিয়ে দেখানো হয়, যেমন ১০,২৪৭ → ১০,২০০+
+  const mcqText = bankTotal >= 100 ? `${(Math.floor(bankTotal / 100) * 100).toLocaleString("bn-BD")}+ ` : "";
   const [jobs, recent, st, news, takers, articles] = await Promise.all([
     sbGet<Job>("jobs", "is_featured=eq.true&order=created_at.desc&limit=3"),
     sbGet<Job>("jobs", "order=created_at.desc&limit=30"),
@@ -123,6 +136,13 @@ export default async function HomePage() {
           <div>
             <HeroText slides={slides} />
             <HeroSearch placeholder={h.placeholder} />
+            <Link href="/exam-preparation" style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 12, padding: "10px 12px", borderRadius: 14, background: "#fff", color: "#3a1030", textDecoration: "none", borderLeft: "6px solid #ffc21c" }}>
+              <span style={{ flex: 1, lineHeight: 1.4 }}>
+                <b style={{ display: "block", fontSize: 17, color: "#b0006d" }}>{mcqText}MCQ প্রশ্নব্যাংক</b>
+                <span style={{ fontSize: 13 }}>ফ্রি পড়ুন ও পরীক্ষা দিন</span>
+              </span>
+              <span style={{ flex: "none", padding: "8px 14px", borderRadius: 999, background: "#b0006d", color: "#fff", fontWeight: 700, fontSize: 13 }}>শুরু করুন</span>
+            </Link>
           </div>
           <div />
         </div>
