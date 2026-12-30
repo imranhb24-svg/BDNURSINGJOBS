@@ -8,18 +8,10 @@ const SUBJECTS = [
   { g: "সাধারণ জ্ঞান", name: "সাধারণ জ্ঞান", note: "বাংলাদেশ ও আন্তর্জাতিক", mark: "জ", c: "#6A1B5E" },
   { g: "নার্সিং টেকনিক্যাল", name: "Nursing Technical", note: "নার্সিংয়ের মূল বিষয়সমূহ", mark: "✚", c: "#EF7FB8" },
 ];
-const TOTALS = [20, 30, 50, 100];
-
-// মোট প্রশ্ন নির্বাচিত বিষয়ে সমান ভাগ
-function split(keys: string[], total: number) {
-  return Object.fromEntries(keys.map((k, i) => [k, Math.floor(total / keys.length) + (i < total % keys.length ? 1 : 0)]));
-}
-
 export default function ModelTest({ onStart }: { onStart: (d: any, form: { name: string; mobile: string; email: string }) => void }) {
   const [avail, setAvail] = useState<Record<string, number> | null>(null);
   const [neg, setNeg] = useState(0);
   const [picked, setPicked] = useState<string[]>([]);
-  const [total, setTotal] = useState(0);
   const [per, setPer] = useState<Record<string, number>>({});
   const [form, setForm] = useState({ name: "", mobile: "", email: "" });
   const [err, setErr] = useState("");
@@ -38,22 +30,26 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
     const q = new URLSearchParams(window.location.search);
     const g = (q.get("g") || "").split(","), c = (q.get("c") || "").split(",").map(Number);
     const ok = g.map((x, i) => [x, c[i]] as const).filter(([x, n]) => SUBJECTS.some((s) => s.g === x) && Number.isInteger(n) && n > 0 && n <= 200);
-    if (ok.length) { setPicked(ok.map(([x]) => x)); setPer(Object.fromEntries(ok)); setTotal(ok.reduce((n, [, v]) => n + v, 0)); }
+    if (ok.length) { setPicked(ok.map(([x]) => x)); setPer(Object.fromEntries(ok)); }
   }, []);
 
   const toggle = (g: string) => {
-    const next = SUBJECTS.map((s) => s.g).filter((x) => (x === g ? !picked.includes(x) : picked.includes(x)));
-    setPicked(next); setPer(split(next, total)); setErr("");
+    const on = picked.includes(g);
+    setPicked(SUBJECTS.map((s) => s.g).filter((x) => (x === g ? !on : picked.includes(x))));
+    setPer((p) => ({ ...p, [g]: on ? 0 : Math.min(10, avail?.[g] ?? 10) })); setErr(""); setShared("");
   };
-  const choose = (n: number) => { setTotal(n); setPer(split(picked, n)); setErr(""); };
-  const set = (g: string, n: number) => { setPer((p) => ({ ...p, [g]: Math.max(0, Math.min(200, Math.floor(n) || 0)) })); setErr(""); };
+  const set = (g: string, n: number) => { setPer((p) => ({ ...p, [g]: Math.max(0, Math.min(200, Math.floor(n) || 0)) })); setErr(""); setShared(""); };
 
-  const sum = picked.reduce((n, g) => n + (per[g] || 0), 0);
-  const short = avail ? SUBJECTS.filter((s) => picked.includes(s.g) && (per[s.g] || 0) > (avail[s.g] || 0)) : [];
-  const zero = picked.some((g) => !per[g]);
-  const problem = !avail ? "লোড হচ্ছে..." : !picked.length ? "অন্তত একটি বিষয় বেছে নিন।" : !total ? "মোট প্রশ্ন বেছে নিন।"
-    : sum > total ? `${bn(sum - total)}টি প্রশ্ন বেশি হয়েছে।` : sum < total ? `আরও ${bn(total - sum)}টি প্রশ্ন ভাগ করুন।`
-    : zero ? "নির্বাচিত প্রতিটি বিষয়ে অন্তত ১টি প্রশ্ন দিন।" : short.length ? `${short.map((s) => s.name).join(", ")}-এ পর্যাপ্ত প্রশ্ন নেই।` : "";
+  const chosen = SUBJECTS.filter((s) => picked.includes(s.g));
+  const sum = chosen.reduce((n, s) => n + (per[s.g] || 0), 0);
+  const short = avail ? chosen.filter((s) => (per[s.g] || 0) > (avail[s.g] || 0)) : [];
+  const problem = !avail ? "লোড হচ্ছে..." : !chosen.length ? "অন্তত একটি বিষয় বেছে নিন।"
+    : chosen.some((s) => !per[s.g]) ? "নির্বাচিত প্রতিটি বিষয়ে অন্তত ১টি প্রশ্ন দিন।"
+    : short.length ? short.map((s) => `${s.name}-এ আছে ${bn(avail[s.g] || 0)}টি প্রশ্ন`).join(", ") + "। সংখ্যা কমান।"
+    : sum > 200 ? "মোট প্রশ্ন ২০০টির বেশি হবে না।" : "";
+  // চাকার প্রতিটি অংশের শুরু ও শেষ
+  let at = 0;
+  const ring = chosen.map((s) => { const from = at; at += sum ? ((per[s.g] || 0) / sum) * 100 : 0; return `${s.c} ${from}% ${at}%`; }).join(",");
 
   async function go() {
     if (problem) return;
@@ -78,57 +74,59 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
   return (
     <div className="mt">
       <style>{CSS}</style>
-      <ol>
-        <li className={picked.length ? "done" : ""}>
-          <h2>বিষয় নির্বাচন করুন</h2>
-          <p>এক বা একাধিক বিষয়ে চাপুন</p>
-          {SUBJECTS.map((s) => {
-            const on = picked.includes(s.g);
-            return <button type="button" key={s.g} className="mt-sub" aria-pressed={on} onClick={() => toggle(s.g)} style={{ ["--c" as any]: s.c }}>
-              <i aria-hidden="true">{s.mark}</i>
-              <span><b>{s.name}</b><small>{s.note}{avail ? ` · ${bn(avail[s.g] || 0)}টি প্রশ্ন` : ""}</small></span>
-              <em aria-hidden="true">{on ? "✓" : ""}</em>
-            </button>;
-          })}
-        </li>
-        <li className={total ? "done" : ""}>
-          <h2>মোট কয়টি প্রশ্ন?</h2>
-          <div className="mt-tot">{TOTALS.map((n) => <button type="button" key={n} aria-pressed={total === n} onClick={() => choose(n)}><b>{bn(n)}</b>প্রশ্ন</button>)}</div>
-        </li>
-        <li className={picked.length && total && sum === total && !zero && !short.length ? "done" : ""}>
-          <h2>প্রশ্ন বণ্টন</h2>
-          {!picked.length || !total ? <p>আগে বিষয় ও মোট প্রশ্ন বেছে নিন।</p> : <>
-            <div className="mt-bar" aria-hidden="true">{SUBJECTS.filter((s) => picked.includes(s.g) && per[s.g]).map((s) => <span key={s.g} style={{ width: `${(per[s.g] / Math.max(total, sum)) * 100}%`, background: s.c }} />)}</div>
-            {SUBJECTS.filter((s) => picked.includes(s.g)).map((s) => <div className="mt-row" key={s.g}>
-              <span><i style={{ background: s.c }} />{s.name}{short.includes(s) && <small>আছে মাত্র {bn(avail![s.g] || 0)}টি</small>}</span>
-              <div>
-                <button type="button" aria-label={`${s.name} কমান`} onClick={() => set(s.g, (per[s.g] || 0) - 1)}>−</button>
-                <input inputMode="numeric" aria-label={`${s.name} প্রশ্নসংখ্যা`} value={per[s.g] || 0} onChange={(e) => set(s.g, Number(e.target.value.replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c))).replace(/\D/g, "")))} />
-                <button type="button" aria-label={`${s.name} বাড়ান`} onClick={() => set(s.g, (per[s.g] || 0) + 1)}>+</button>
-              </div>
-            </div>)}
-            <div className="mt-sum"><span>বণ্টন হয়েছে <b>{bn(sum)}/{bn(total)}</b></span><button type="button" onClick={() => setPer(split(picked, total))}>সমান ভাগ করুন</button></div>
-          </>}
-        </li>
-        <li>
-          <h2>আপনার তথ্য</h2>
-          <input className="mt-in" placeholder="আপনার নাম" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <input className="mt-in" placeholder="মোবাইল নম্বর" inputMode="tel" autoComplete="tel" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} />
-        </li>
-      </ol>
-
-      <section className="mt-slip" aria-label="পরীক্ষার সারসংক্ষেপ">
-        <h3>পরীক্ষার সারসংক্ষেপ</h3>
-        {SUBJECTS.filter((s) => picked.includes(s.g)).map((s) => <p key={s.g}><span>{s.name}</span><b>{bn(per[s.g] || 0)}টি</b></p>)}
-        <div>
-          <span><b>{bn(sum)}</b>মোট প্রশ্ন</span>
-          <span><b>{bn(sum)}</b>মিনিট সময়</span>
-          <span><b>{neg > 0 ? `−${bn(neg)}` : "নেই"}</b>নেগেটিভ মার্ক</span>
+      <header className="mt-hero">
+        <div className="mt-dial" style={{ background: sum ? `conic-gradient(${ring})` : "#6B2A52" }}>
+          <div role="status"><b>{bn(sum)}</b><span>মোট প্রশ্ন</span></div>
         </div>
-        {(err || problem) && <p role="alert" className="mt-msg">{err || problem}{!avail && err && <button type="button" onClick={load}>আবার চেষ্টা</button>}</p>}
-        <button type="button" className="mt-go" disabled={!!problem || busy} onClick={go}>{busy ? "প্রস্তুত হচ্ছে..." : "পরীক্ষা শুরু করুন →"}</button>
-        {!problem && <button type="button" className="mt-share" onClick={share}>{shared || "এই বিন্যাসের লিংক শেয়ার করুন"}</button>}
-      </section>
+        <div>
+          <h2>বিষয় নির্বাচন করুন</h2>
+          <p>নিজের প্রশ্নপত্র নিজেই সাজান</p>
+        </div>
+      </header>
+
+      <div className="mt-body">
+        <div>
+          <div className="mt-mosaic">
+            {SUBJECTS.map((s) => <button type="button" key={s.g} aria-pressed={picked.includes(s.g)} onClick={() => toggle(s.g)} style={{ ["--c" as any]: s.c }}>
+              <i aria-hidden="true">{s.mark}</i>
+              <b>{s.name}</b>
+              <small>{avail ? `${bn(avail[s.g] || 0)}টি প্রশ্ন আছে` : s.note}</small>
+              <em>{picked.includes(s.g) ? "✓ নির্বাচিত" : "+ যোগ করুন"}</em>
+            </button>)}
+          </div>
+
+          {chosen.length > 0 && <>
+            <h3>কোন বিষয় থেকে কয়টি?</h3>
+            <div className="mt-mixer">
+              {chosen.map((s) => <div key={s.g} style={{ ["--c" as any]: s.c }}>
+                <button type="button" aria-label={`${s.name} ৫টি বাড়ান`} onClick={() => set(s.g, (per[s.g] || 0) + 5)}>+</button>
+                <span className="mt-tube" aria-hidden="true"><span style={{ height: `${Math.min(100, per[s.g] || 0)}%` }} /></span>
+                <input inputMode="numeric" aria-label={`${s.name} প্রশ্নসংখ্যা`} value={bn(per[s.g] || 0)} onFocus={(e) => e.target.select()} onChange={(e) => set(s.g, Number(e.target.value.replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c))).replace(/\D/g, "")))} />
+                <button type="button" aria-label={`${s.name} ৫টি কমান`} onClick={() => set(s.g, (per[s.g] || 0) - 5)}>−</button>
+                <small>{s.name}</small>
+              </div>)}
+            </div>
+            <p className="mt-hint">+ / − চাপলে ৫টি করে বদলাবে, অথবা সংখ্যায় চাপ দিয়ে লিখুন।</p>
+          </>}
+        </div>
+
+        <section className="mt-admit" aria-label="প্রবেশপত্র ও পরীক্ষার সারসংক্ষেপ">
+          <div className="mt-head"><b>প্রবেশপত্র</b><span>BDNursingJobs মডেল টেস্ট</span></div>
+          <label>পরীক্ষার্থীর নাম<input placeholder="নাম লিখুন" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+          <label>মোবাইল নম্বর<input placeholder="01XXXXXXXXX" inputMode="tel" autoComplete="tel" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} /></label>
+          <table><tbody>
+            {chosen.map((s) => <tr key={s.g}><th>{s.name}</th><td>{bn(per[s.g] || 0)}টি</td></tr>)}
+            <tr><th>মোট প্রশ্ন</th><td>{bn(sum)}টি</td></tr>
+            <tr><th>সময়</th><td>{bn(sum)} মিনিট</td></tr>
+            <tr><th>নেগেটিভ মার্ক</th><td>{neg > 0 ? `প্রতি ভুলে ${bn(neg)}` : "নেই"}</td></tr>
+          </tbody></table>
+          <div className="mt-stub">
+            {(err || problem) && <p role="alert">{err || problem}{!avail && err && <button type="button" onClick={load}>আবার চেষ্টা</button>}</p>}
+            <button type="button" className="mt-go" disabled={!!problem || busy} onClick={go}>{busy ? "প্রস্তুত হচ্ছে..." : "পরীক্ষা শুরু করুন"}</button>
+            {!problem && <button type="button" onClick={share}>{shared || "এই বিন্যাসের লিংক শেয়ার করুন"}</button>}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
@@ -136,45 +134,45 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
 const CSS = `
 .pagehead+section.wrap{margin-top:12px!important}
 .pagehead{display:none}
-.mt{max-width:620px;margin:0 auto;padding:18px 16px 90px;background:#fff;border-radius:22px;color:#2A0E20}
-.mt ol{list-style:none;margin:0;padding:0;counter-reset:s}
-.mt li{counter-increment:s;position:relative;padding:0 0 26px 40px}
-.mt li:before{content:counter(s,bengali);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid #A4006B;color:#A4006B;font-weight:700}
-.mt li.done:before{background:#A4006B;color:#fff}
-.mt li:not(:last-child):after{content:"";position:absolute;left:13px;top:34px;bottom:6px;width:2px;background:#F1D5E5}
-.mt h2{margin:0 0 4px;font-size:19px;line-height:28px}
-.mt li>p{margin:0 0 8px;color:#78596C;font-size:14px}
-.mt button{font:inherit;cursor:pointer;color:inherit}
+.mt{max-width:960px;margin:0 auto;padding-bottom:96px;color:#2A0E20}
+.mt button,.mt input{font:inherit;color:inherit}
+.mt button{cursor:pointer}
 .mt button:focus-visible,.mt input:focus-visible{outline:3px solid #EF7FB8;outline-offset:2px}
-.mt-sub{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;text-align:left;background:none;border:0;border-bottom:1px solid #F3E3EC}
-.mt-sub i{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:20px;background:#FBEAF4;color:var(--c)}
-.mt-sub span{flex:1;min-width:0}.mt-sub b,.mt-sub small{display:block}.mt-sub small{color:#78596C;font-size:13px}
-.mt-sub em{width:26px;height:26px;flex:none;border-radius:8px;border:2px solid #DDBCD0;display:grid;place-items:center;font-style:normal}
-.mt-sub[aria-pressed="true"] i{background:var(--c);color:#fff}
-.mt-sub[aria-pressed="true"] em{background:#A4006B;border-color:#A4006B;color:#fff}
-.mt-tot{display:grid;grid-template-columns:repeat(4,1fr);margin-top:8px;background:#FBEAF4;border-radius:16px;padding:5px}
-.mt-tot button{border:0;background:none;border-radius:12px;padding:8px 0;font-size:12px}
-.mt-tot b{display:block;font-size:22px}
-.mt .mt-tot button[aria-pressed="true"]{background:#A4006B;color:#fff}
-.mt-bar{display:flex;height:14px;border-radius:9px;overflow:hidden;background:#F5E8F0;margin:10px 0}
-.mt-bar span{transition:width .2s}
-.mt-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0}
-.mt-row>span i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
-.mt-row small{display:block;color:#B3261E;font-size:12px}
-.mt-row>div{display:flex;align-items:center;flex:none}
-.mt-row div button{width:36px;height:36px;border-radius:50%;border:0;background:#FBEAF4;font-size:20px}
-.mt-row input{width:52px;border:0;text-align:center;font:inherit;font-size:19px;font-weight:700;background:none;color:inherit}
-.mt-sum{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:14px}
-.mt-sum button,.mt-share,.mt-msg button{border:0;background:none;color:#A4006B!important;text-decoration:underline}
-.mt-in{width:100%;box-sizing:border-box;margin-top:8px;padding:12px 2px;border:0;border-bottom:2px solid #E9CFDE;font:inherit;background:none;color:inherit}
-.mt-slip{background:#3D0028;color:#fff;border-radius:20px;padding:18px}
-.mt-slip h3{margin:0 0 8px;font-size:17px}
-.mt-slip>p{display:flex;justify-content:space-between;gap:8px;margin:0;padding:6px 0;border-bottom:1px dashed #7A3A62}
-.mt-slip>div{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:14px 0;font-size:12px}
-.mt-slip>div b{display:block;font-size:24px}
-.mt-slip>p.mt-msg{display:block;border:0;color:#FFD1E8;text-align:center;margin-bottom:8px}
-.mt .mt-msg button,.mt .mt-share{color:#FFD1E8!important}
-.mt .mt-go{width:100%;border:0;border-radius:14px;padding:14px;background:#fff;color:#A4006B;font-weight:700;font-size:18px}
-.mt .mt-go:disabled{opacity:.45;cursor:not-allowed}
-.mt-share{display:block;margin:10px auto 0;font-size:14px}
+.mt-hero{display:flex;align-items:center;gap:18px;background:#350023;color:#fff;border-radius:24px 24px 90px 24px;padding:22px 18px}
+.mt-hero h2{margin:0;font-size:21px;line-height:1.35}.mt-hero p{margin:4px 0 0;color:#F3BEDB;font-size:14px}
+.mt-dial{width:126px;height:126px;flex:none;border-radius:50%;padding:11px;box-sizing:border-box}
+.mt-dial div{width:100%;height:100%;border-radius:50%;background:#350023;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mt-dial b{font-size:38px;line-height:1.1}.mt-dial span{font-size:12px;color:#F3BEDB}
+.mt-body{display:grid;gap:22px;margin-top:16px;grid-template-columns:minmax(0,1fr)}
+.mt-mosaic{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:28px;overflow:hidden}
+.mt-mosaic button{position:relative;overflow:hidden;min-height:138px;border:0;padding:14px;text-align:left;background:#fff;display:flex;flex-direction:column;justify-content:flex-end}
+.mt-mosaic i{position:absolute;right:6px;top:-6px;font-style:normal;font-size:68px;font-weight:700;color:var(--c);opacity:.14}
+.mt-mosaic b{font-size:17px;line-height:1.3}.mt-mosaic small{font-size:12px;opacity:.75}
+.mt-mosaic em{font-style:normal;font-size:13px;margin-top:8px;color:var(--c);font-weight:700}
+.mt .mt-mosaic button[aria-pressed="true"]{background:var(--c);color:#fff}
+.mt-mosaic [aria-pressed="true"] i{color:#fff;opacity:.3}.mt-mosaic [aria-pressed="true"] em{color:#fff}
+.mt h3{margin:22px 0 10px;font-size:18px;text-align:center}
+.mt-mixer{display:flex;justify-content:space-around;gap:6px;background:#fff;border-radius:28px;padding:18px 6px}
+.mt-mixer>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.mt-mixer button{width:42px;height:42px;border-radius:50%;border:0;background:#FBEAF4;font-size:22px}
+.mt-tube{width:22px;height:130px;border-radius:14px;background:#F5E8F0;display:flex;align-items:flex-end;overflow:hidden}
+.mt-tube span{width:100%;background:var(--c);transition:height .25s}
+.mt-mixer input{width:100%;max-width:64px;border:0;background:none;text-align:center;font-size:24px;font-weight:700;padding:0}
+.mt-mixer small{font-size:12px;line-height:1.3}
+.mt-hint{font-size:12px;color:#78596C;text-align:center;margin:8px 0 0}
+.mt-admit{background:#fff;border-radius:18px;overflow:hidden;align-self:start}
+.mt-head{background:#A4006B;color:#fff;text-align:center;padding:12px}.mt-head b{display:block;font-size:20px}.mt-head span{font-size:12px}
+.mt-admit label{display:block;margin:14px 16px 0;font-size:12px;color:#78596C}
+.mt-admit label input{display:block;width:100%;box-sizing:border-box;border:0;border-bottom:1px dotted #9B6D87;background:none;color:#2A0E20;font-size:17px;padding:6px 0}
+.mt-admit table{width:calc(100% - 32px);margin:14px 16px;border-collapse:collapse;font-size:14px}
+.mt-admit th,.mt-admit td{padding:7px 0;border-bottom:1px solid #F3E3EC;text-align:left;font-weight:400}
+.mt-admit td{text-align:right;font-weight:700}
+.mt-stub{position:relative;border-top:2px dashed #DDBCD0;padding:16px;text-align:center}
+.mt-stub:before,.mt-stub:after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:#FBF6F9}
+.mt-stub:before{left:-10px}.mt-stub:after{right:-10px}
+.mt-stub p{margin:0 0 10px;color:#A32020;font-size:14px}
+.mt-stub button{border:0;background:none;text-decoration:underline;font-size:14px;margin-top:8px}
+.mt .mt-stub .mt-go{width:100%;margin:0;text-decoration:none;background:#A4006B;color:#fff;border-radius:40px;padding:14px;font-size:18px;font-weight:700}
+.mt .mt-go:disabled{opacity:.4;cursor:not-allowed}
+@media(min-width:860px){.mt-body{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
 `;
