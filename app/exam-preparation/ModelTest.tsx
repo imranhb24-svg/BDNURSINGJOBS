@@ -1,4 +1,6 @@
 "use client";
+import StartBox from "./StartBox";
+import { SLUG, groupOf, examUrl } from "./links";
 import { useEffect, useState } from "react";
 import { rpc, errText, bn } from "../lib/mcq";
 
@@ -28,8 +30,11 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
     try { const p = JSON.parse(localStorage.getItem("bnj_mcq_profile") || "null"); if (p) setForm((f) => ({ ...f, ...p })); } catch {}
     // শেয়ার করা লিংক
     const q = new URLSearchParams(window.location.search);
-    const g = (q.get("g") || "").split(","), c = (q.get("c") || "").split(",").map(Number);
-    const ok = g.map((x, i) => [x, c[i]] as const).filter(([x, n]) => SUBJECTS.some((s) => s.g === x) && Number.isInteger(n) && n > 0 && n <= 200);
+    const short = (q.get("mt") || "").split("-").map((x) => x.match(/^([a-z]+)(\d+)$/)).filter(Boolean) as RegExpMatchArray[];
+    // পুরনো লিংকও (g, c) কাজ করবে
+    const g = short.length ? short.map((x) => groupOf(x[1]) || "") : (q.get("g") || "").split(",");
+    const c = short.length ? short.map((x) => Number(x[2])) : (q.get("c") || "").split(",").map(Number);
+    const ok = g.map((x, i) => [x, c[i]] as const).filter(([x, n]) => SUBJECTS.some((s) => s.g === x) && Number.isInteger(n) && n > 0 && n <= 100);
     if (ok.length) { setPicked(ok.map(([x]) => x)); setPer(Object.fromEntries(ok)); }
   }, []);
 
@@ -38,7 +43,7 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
     setPicked(SUBJECTS.map((s) => s.g).filter((x) => (x === g ? !on : picked.includes(x))));
     setPer((p) => ({ ...p, [g]: on ? 0 : Math.min(10, avail?.[g] ?? 10) })); setErr(""); setShared("");
   };
-  const set = (g: string, n: number) => { setPer((p) => ({ ...p, [g]: Math.max(0, Math.min(200, Math.floor(n) || 0)) })); setErr(""); setShared(""); };
+  const set = (g: string, n: number) => { setPer((p) => ({ ...p, [g]: Math.max(0, Math.min(100, Math.floor(n) || 0)) })); setErr(""); setShared(""); };
 
   const none = (g: string) => !!avail && !avail[g];
   const chosen = SUBJECTS.filter((s) => picked.includes(s.g) && !none(s.g));
@@ -47,7 +52,7 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
   const problem = !avail ? "লোড হচ্ছে..." : !chosen.length ? "অন্তত একটি বিষয় বেছে নিন।"
     : chosen.some((s) => !per[s.g]) ? "নির্বাচিত প্রতিটি বিষয়ে অন্তত ১টি প্রশ্ন দিন।"
     : short.length ? short.map((s) => `${s.name}-এ আছে ${bn(avail[s.g] || 0)}টি প্রশ্ন`).join(", ") + "। সংখ্যা কমান।"
-    : sum > 200 ? "মোট প্রশ্ন ২০০টির বেশি হবে না।" : "";
+    : sum > 100 ? "মোট সর্বোচ্চ ১০০টি প্রশ্ন নেওয়া যাবে।" : "";
   const parts = () => Object.fromEntries(chosen.map((s) => [s.g, per[s.g]]));
 
   async function go() {
@@ -62,11 +67,7 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
   }
 
   async function share() {
-    const q = new URLSearchParams(window.location.search);
-    q.delete("id"); q.set("tab", "exam");
-    q.set("g", chosen.map((s) => s.g).join(","));
-    q.set("c", chosen.map((s) => per[s.g]).join(","));
-    const url = `${window.location.origin}${window.location.pathname}?${q}`;
+    const url = examUrl(`mt=${chosen.map((s) => `${SLUG[s.g]}${per[s.g]}`).join("-")}`);
     try {
       if (navigator.share) await navigator.share({ title: "BDNursingJobs মডেল টেস্ট", url });
       else { await navigator.clipboard.writeText(url); setShared("লিংক কপি হয়েছে"); }
@@ -111,18 +112,13 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
       </div>)}
 
       <div className="mt-sum">
-        <div>🕒<span>মোট নির্বাচিত প্রশ্ন<b>{bn(sum)}টি</b></span></div>
-        <div>⏱️<span>পরীক্ষার সময়<b>{bn(sum)} মিনিট</b></span></div>
+        <div>🕒<span>মোট প্রশ্ন<b>{bn(sum)}টি</b></span></div>
+        <div>⏱️<span>সময়<b>{bn(sum)} মিনিট</b></span></div>
       </div>
       <p className="mt-neg">{neg > 0 ? `প্রতি ভুল উত্তরে ${neg === 0.5 ? "০.৫০" : bn(neg)} নম্বর কাটা` : "নেগেটিভ মার্ক নেই"}</p>
 
-      <h3 className="mt-title mt-soft">👤 আপনার তথ্য দিন</h3>
-      <label className="mt-field">👤<input aria-label="নাম" placeholder="আপনার নাম লিখুন" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-      <label className="mt-field">📞<input aria-label="মোবাইল নম্বর" placeholder="মোবাইল নম্বর লিখুন" inputMode="tel" autoComplete="tel" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} /></label>
-
       {(err || problem) && <p role="alert" className="mt-msg">{err || problem}{!avail && err && <button type="button" onClick={load}>আবার চেষ্টা</button>}</p>}
-      <button type="button" className="mt-go" disabled={!!problem || busy} onClick={go}>▶ {busy ? "প্রস্তুত হচ্ছে..." : "পরীক্ষা শুরু করুন"}</button>
-      {!problem && <button type="button" className="mt-share" onClick={share}>{shared || "লিংক শেয়ার করুন"}</button>}
+      <StartBox form={form} setForm={setForm} onGo={go} onShare={problem ? undefined : share} shared={shared} disabled={!!problem} busy={busy} />
     </div>
   );
 }
@@ -197,5 +193,13 @@ const CSS = `
 .mt .mt-go{border:1px solid #F6C66C;background:linear-gradient(100deg,#B5127A,#7A0050 55%,#46002C);box-shadow:0 0 0 4px #fff,0 14px 26px -8px #5b003699;letter-spacing:.3px}
 .mt .mt-go:disabled{border-color:#CDB3C3;background:#CDB3C3;box-shadow:0 0 0 4px #fff}
 .mt-share{margin-top:14px}
+.mt .mt-hero{padding:7px 12px;gap:9px;border-radius:14px}
+.mt .mt-hero>i{font-size:24px}
+.mt .mt-hero h2{font-size:17px}
+.mt .mt-hero p{margin:0;font-size:11px}
+.mt .mt-sum{padding:5px 0;border-radius:12px}
+.mt .mt-sum>div{font-size:12px;gap:5px}
+.mt .mt-sum span{display:flex;align-items:baseline;gap:5px}
+.mt .mt-sum b{font-size:15px}
 @media (prefers-reduced-motion:reduce){.mt *{transition:none!important}}
 `;

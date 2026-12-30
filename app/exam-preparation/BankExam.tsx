@@ -1,4 +1,6 @@
 "use client";
+import StartBox from "./StartBox";
+import { SLUG, groupOf, code, examUrl } from "./links";
 import { useEffect, useState } from "react";
 import { rpc, errText, bn } from "../lib/mcq";
 import { TAXONOMY, SUBJECTS } from "../lib/qbank";
@@ -96,8 +98,22 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
   useEffect(() => {
     if (!list) return;
     const q = new URLSearchParams(window.location.search);
+    const [slug, h, num] = (q.get("q") || "").split("-");
+    if (slug && groupOf(slug) === grp) {
+      if ([10, 20, 30, 50, 100].includes(Number(num))) setCount(Number(num));
+      if (h === "all") {
+        setExam({ subject: null, topic: null, group: grp, total: list.filter((x) => x.grp === grp).reduce((n, x) => n + Number(x.total), 0) });
+      } else {
+        for (const x of list) {
+          if (code(x.subject, null) === h) { setExam({ subject: x.subject, topic: null, total: Number(x.total) }); break; }
+          const t = x.topics.find((y) => code(x.subject, y.topic) === h);
+          if (t) { setExam({ subject: x.subject, topic: t.topic, total: Number(t.total) }); break; }
+        }
+      }
+      return;
+    }
     const n = Number(q.get("n")), g = q.get("g"), s = q.get("s"), t = q.get("t");
-    if ([10, 20, 30, 50, 100, 200].includes(n)) setCount(n);
+    if ([10, 20, 30, 50, 100].includes(n)) setCount(n);
     if (g && model) {
       const names = g.split(","), nums = (q.get("c") || "").split(",").map(Number);
       setMix(names.filter((x) => MIX.includes(x)));
@@ -125,10 +141,9 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
   async function share() {
     const e = exam || (model ? whole : null);
     if (!e) return;
-    const q = new URLSearchParams({ tab: model ? "exam" : grp, n: String(count) });
-    if (model) { q.set("g", mix.join(",")); q.set("c", mix.map(perOf).join(",")); }
-    else if (e.subject) { q.set("s", e.subject); if (e.topic) q.set("t", e.topic); }
-    const url = `${window.location.origin}/exam-preparation?${q}`;
+    const url = model
+      ? examUrl(`mt=${mix.map((g) => `${SLUG[g]}${perOf(g)}`).join("-")}`)
+      : examUrl(`q=${SLUG[grp]}-${e.subject ? code(e.subject, e.topic) : "all"}-${count}`);
     try {
       if (navigator.share) await navigator.share({ title: "BDNursingJobs MCQ পরীক্ষা", url });
       else { await navigator.clipboard.writeText(url); setShared("লিংক কপি হয়েছে"); }
@@ -144,7 +159,7 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
   async function go() {
     const e = exam || (model ? whole : null);
     if (!e) return;
-    if (model && asked > 200) return setErr("মোট প্রশ্ন ২০০টির বেশি হবে না।");
+    if (model && asked > 100) return setErr("মোট প্রশ্ন ১০০টির বেশি হবে না।");
     setErr(""); setBusy(true);
     if (model) {
       try { onStart(await rpc("start_model_test", { p_parts: Object.fromEntries(mix.map((g) => [g, perOf(g)])), p_name: form.name, p_mobile: form.mobile, p_email: form.email || null }), form); }
@@ -189,13 +204,9 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
         {picker}
         {!shownExam.total ? <p>{model && !mix.length ? "অন্তত একটি বিষয় বেছে নিন।" : "শীঘ্রই প্রশ্ন যোগ হবে।"}</p> : <>
           {!model && <b>{bnName(shownExam.topic || "") || bnName(shownExam.subject || "") || (shownExam.group ? `${shownExam.group}: সব টপিক মিলিয়ে পরীক্ষা` : "")}</b>}
-          {!model && <div className="mq-chips">{[10, 20, 30, 50, 100, 200].map((n) => <button key={n} className={count === n ? "mq-chip on" : "mq-chip"} onClick={() => setCount(n)}>{bn(n)}টি</button>)}</div>}
-          <input style={field} placeholder="আপনার নাম" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <input style={field} placeholder="মোবাইল নম্বর" inputMode="tel" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} />
+          {!model && <div className="mq-chips">{[10, 20, 30, 50, 100].map((n) => <button key={n} className={count === n ? "mq-chip on" : "mq-chip"} onClick={() => setCount(n)}>{bn(n)}টি</button>)}</div>}
           <p style={{ margin: 0, fontSize: 14 }}>{bn(planned)}টি প্রশ্ন · সময় {bn(planned)} মিনিট{neg > 0 ? ` · ভুল উত্তরে ${bn(neg)} নম্বর কাটা` : ""}</p>
-          <button className="mq-btn" disabled={busy} onClick={go}>{busy ? "..." : "পরীক্ষা শুরু করুন"}</button>
-          <button type="button" className="xshare" onClick={share}>🔗 এই পরীক্ষার লিংক শেয়ার করুন</button>
-          {shared && <p role="status">{shared}</p>}
+          <StartBox form={form} setForm={setForm} onGo={go} onShare={share} shared={shared} busy={busy} />
         </>}
       </div> : study ? <div style={{ marginTop: 8 }}>
         <h3 className="xh">{bnName(study.topic || study.subject || "")}</h3>

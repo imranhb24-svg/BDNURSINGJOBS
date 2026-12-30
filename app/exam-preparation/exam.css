@@ -42,3 +42,15 @@
 .xpg button{min-height:44px;padding:0 4px;border-radius:12px;border:1.5px solid #b0006d;background:#fff;color:#b0006d;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
 .xpg button.go{background:#b0006d;color:#fff}
 .xshare{width:100%;min-height:44px;margin-top:8px;border-radius:12px;border:1.5px solid #b0006d;background:#fff;color:#b0006d;font:inherit;font-weight:700;cursor:pointer}
+
+/* তথ্য দেওয়ার অংশ */
+.sbx{margin-top:8px;padding:14px;border-radius:20px;background:linear-gradient(160deg,#FBD9EE,#F6E3FA 60%,#FFEFD9);border:1px solid #EFC3DF;display:flex;flex-direction:column;gap:10px}
+.sbx h3{margin:0;font-size:17px;color:#7A0050;text-align:center}
+.sbx .sb-f{display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:14px;background:#fff;border:1.5px solid #E7B6D5}
+.sbx .sb-f:focus-within{border-color:#A4006B}
+.sbx .sb-f input{flex:1;min-width:0;height:46px;border:0;outline:0;background:none;font:inherit;font-size:16px;color:#24101C}
+.sbx .sb-go{border:0;border-radius:40px;padding:13px;background:linear-gradient(100deg,#B5127A,#5B0036);color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+.sbx .sb-go:disabled{background:#B9A2AF;cursor:not-allowed}
+.sbx .sb-share{display:flex;align-items:center;justify-content:center;gap:8px;align-self:center;padding:7px 18px;border-radius:30px;border:1.5px solid #A4006B;background:#fff;color:#8A0059;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+/* রেজিস্ট্রেশন ফর্মেও একই রং */
+.sbx.sbx-reg .mq-in{background:#fff}

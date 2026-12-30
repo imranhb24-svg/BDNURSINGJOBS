@@ -1,6 +1,7 @@
 "use client";
 import BankExam, { GROUPS, groupsOf } from "./BankExam";
 import ModelTest from "./ModelTest";
+import { groupOf } from "./links";
 import { useEffect, useRef, useState } from "react";
 import { rpc, errText, bn, fmtDT, fmtDur, TYPE_LABEL } from "../lib/mcq";
 import { subjectImage } from "../lib/subjectImage";
@@ -181,7 +182,11 @@ export default function ExamClient() {
     rpc<{ total: number }[]>("mcq_study_index", {}).then((l) => setTotal((l || []).reduce((n, x) => n + (Number(x.total) || 0), 0))).catch(() => {});
   }, []);
   useEffect(() => {
-    const tab = new URLSearchParams(window.location.search).get("tab");
+    const p = new URLSearchParams(window.location.search);
+    const tab = p.get("tab");
+    const linked = groupOf((p.get("q") || "").split("-")[0]);
+    if (linked) setFilter(linked);
+    if (p.get("mt")) setFilter("মডেল টেস্ট");
     if (tab === "read") setFilter("বাংলা");
     if (tab === "exam") setFilter("মডেল টেস্ট");
     if (tab && GROUPS.includes(tab)) setFilter(tab);
@@ -544,7 +549,7 @@ export default function ExamClient() {
         <span className="mq-tag">{TYPE_LABEL[sel.exam_type] || "পরীক্ষা"}</span>
         <h2 style={{ margin: "8px 0 4px", fontSize: 22 }}>{sel.title}</h2>
         <p style={{ margin: "0 0 14px", color: "#4B3A45" }}>{bn(sel.question_count)}টি প্রশ্ন · {bn(sel.total_marks)} নম্বর · {bn(sel.duration_minutes)} মিনিট{sel.negative_marking > 0 ? ` · প্রতি ভুল উত্তরে প্রশ্নের নম্বরের ${bn(sel.negative_marking)} অংশ কাটা যাবে` : ""}</p>
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <div className="sbx sbx-reg">
           <label className="mq-lab">পুরো নাম *<input className="mq-in" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoComplete="name" /></label>
           <label className="mq-lab">মোবাইল নম্বর *<input className="mq-in" inputMode="tel" placeholder="01XXXXXXXXX" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} autoComplete="tel" /></label>
           <label className="mq-lab">ইমেইল (ঐচ্ছিক)<input className="mq-in" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" /></label>
@@ -666,7 +671,7 @@ export default function ExamClient() {
                 </div>
                 <div className="mq-row">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#480078" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.2" /></svg>
-                  <span>{r.exam_title}</span>
+                  <span>{r.exam_type === "model" && r.breakdown?.length ? Array.from(new Set(r.breakdown.map((b) => b.subject).filter(Boolean))).join(", ") : r.exam_title}</span>
                 </div>
                 <div className="mq-row">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B00070" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" /></svg>
