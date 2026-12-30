@@ -73,34 +73,54 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
     } catch {}
   }
 
+  const total = avail ? Object.values(avail).reduce((a, b) => a + b, 0) : null;
+  const LOOK: Record<string, [string, string]> = { "বাংলা": ["📖", "#E9D9FF"], "ইংরেজি": ["Aa", "#CDF2D5"], "সাধারণ জ্ঞান": ["💡", "#FFDDB8"], "নার্সিং টেকনিক্যাল": ["🩺", "#CFE6FF"] };
+
   return (
     <div className="mt">
       <style>{CSS}</style>
-      <header>
-        <h2>বিষয় নির্বাচন করুন</h2>
-        <p role="status">মোট <b>{bn(sum)}</b></p>
-      </header>
+      <div className="mt-hero">
+        <i aria-hidden="true">🎯</i>
+        <div><h2>মডেল টেস্ট</h2><p>নিজেকে যাচাই করুন,<br />সফলতার জন্য এগিয়ে যান!</p></div>
+        <i aria-hidden="true">📝</i>
+      </div>
+      <div className="mt-stats">
+        <div><i>?</i><span><b>{total === null ? "—" : bn(total)}</b>মোট প্রশ্ন</span></div>
+        <div><i>📚</i><span><b>{bn(SUBJECTS.length)}</b>বিষয়</span></div>
+        <div><i>🏆</i><span>প্রস্তুত হোন<br />এগিয়ে যান</span></div>
+      </div>
 
-      {SUBJECTS.map((s) => {
-        const on = picked.includes(s.g) && !none(s.g);
-        return <div key={s.g} className={on ? "mt-item on" : "mt-item"}>
-          <div className="mt-line">
-            <button type="button" aria-pressed={on} disabled={none(s.g)} onClick={() => toggle(s.g)}>
-              <i aria-hidden="true">{on ? "✓" : ""}</i><span>{s.name}</span>{none(s.g) && <small>শীঘ্রই আসছে</small>}
-            </button>
-            {on && <input inputMode="numeric" aria-label={`${s.name} প্রশ্নসংখ্যা লিখুন`} value={per[s.g] ? bn(per[s.g]) : ""} placeholder="০" onFocus={(e) => e.target.select()} onChange={(e) => set(s.g, Number(e.target.value.replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c))).replace(/\D/g, "")))} />}
-          </div>
-          {on && <div className="mt-nums">{[10, 20, 30, 50, 100].map((n) => <button type="button" key={n} aria-pressed={per[s.g] === n} onClick={() => set(s.g, n)}>{bn(n)}</button>)}</div>}
-        </div>;
-      })}
+      <h3 className="mt-title">📖 বিষয় নির্বাচন করুন</h3>
+      <div className="mt-grid">
+        {SUBJECTS.map((s) => {
+          const on = picked.includes(s.g) && !none(s.g);
+          return <button type="button" key={s.g} className="mt-card" aria-pressed={on} disabled={none(s.g)} onClick={() => toggle(s.g)}>
+            <i aria-hidden="true" style={{ background: LOOK[s.g][1] }}>{LOOK[s.g][0]}</i>
+            <span><b>{s.g}</b><small>{none(s.g) ? "শীঘ্রই আসছে" : avail ? `${bn(avail[s.g])}টি প্রশ্ন` : "…"}</small></span>
+            <em aria-hidden="true">{on ? "✓" : ""}</em>
+          </button>;
+        })}
+      </div>
 
-      <input className="mt-in" aria-label="নাম" placeholder="আপনার নাম" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-      <input className="mt-in" aria-label="মোবাইল নম্বর" placeholder="মোবাইল নম্বর" inputMode="tel" autoComplete="tel" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} />
+      {chosen.map((s) => <div className="mt-count" key={s.g}>
+        <label><b>{s.g}</b> — কয়টি প্রশ্ন?
+          <input inputMode="numeric" aria-label={`${s.g} প্রশ্নসংখ্যা লিখুন`} value={per[s.g] ? bn(per[s.g]) : ""} placeholder="০" onFocus={(e) => e.target.select()} onChange={(e) => set(s.g, Number(e.target.value.replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c))).replace(/\D/g, "")))} />
+        </label>
+        <div>{[10, 20, 30, 50, 100].map((n) => <button type="button" key={n} aria-pressed={per[s.g] === n} onClick={() => set(s.g, n)}>{bn(n)}</button>)}</div>
+      </div>)}
 
-      <p className="mt-info">সময় {bn(sum)} মিনিট · {neg > 0 ? `প্রতি ভুলে −${neg === 0.5 ? "০.৫০" : bn(neg)}` : "নেগেটিভ মার্ক নেই"}</p>
+      <div className="mt-box">
+        <h3>⚙️ পরীক্ষার তথ্য</h3>
+        <label>👤<input aria-label="নাম" placeholder="আপনার নাম" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+        <label>📞<input aria-label="মোবাইল নম্বর" placeholder="মোবাইল নম্বর" inputMode="tel" autoComplete="tel" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} /></label>
+        <p>🕒 {bn(sum)}টি প্রশ্ন • সময় {bn(sum)} মিনিট</p>
+        <p>➖ {neg > 0 ? `প্রতি ভুল উত্তরে ${neg === 0.5 ? "০.৫০" : bn(neg)} নম্বর কাটা` : "নেগেটিভ মার্ক নেই"}</p>
+      </div>
+
       {(err || problem) && <p role="alert" className="mt-msg">{err || problem}{!avail && err && <button type="button" onClick={load}>আবার চেষ্টা</button>}</p>}
-      <button type="button" className="mt-go" disabled={!!problem || busy} onClick={go}>{busy ? "প্রস্তুত হচ্ছে..." : "পরীক্ষা শুরু করুন"}</button>
+      <button type="button" className="mt-go" disabled={!!problem || busy} onClick={go}>▶ {busy ? "প্রস্তুত হচ্ছে..." : "পরীক্ষা শুরু করুন"}</button>
       {!problem && <button type="button" className="mt-share" onClick={share}>{shared || "লিংক শেয়ার করুন"}</button>}
+      <p className="mt-foot">শেখুন • প্রস্তুতি নিন • এগিয়ে যান</p>
     </div>
   );
 }
@@ -108,31 +128,46 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
 const CSS = `
 .pagehead+section.wrap{margin-top:12px!important}
 .pagehead{display:none}
-.mt{max-width:520px;margin:0 auto 90px;padding:14px;background:#fff;border-radius:18px;color:#24101C}
+.mt{max-width:520px;margin:0 auto 90px;color:#24101C}
 .mt button,.mt input{font:inherit;color:inherit}
 .mt button{cursor:pointer}
 .mt button:focus-visible,.mt input:focus-visible{outline:3px solid #EF7FB8;outline-offset:2px}
-.mt header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
-.mt header h2{margin:0;font-size:18px}
-.mt header p{margin:0;background:#FBE7F2;color:#8A0059;border-radius:20px;padding:3px 14px;white-space:nowrap}
-.mt header b{font-size:20px}
-.mt-item{border:1px solid #E6CCDB;border-radius:12px;margin-bottom:8px}
-.mt-item.on{border-color:#A4006B;background:#FFF8FC}
-.mt-line{display:flex;align-items:center;gap:8px;padding-right:8px}
-.mt-line>button{flex:1;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border:0;background:none;text-align:left;font-size:17px;font-weight:700}
-.mt-line>button:disabled{cursor:not-allowed;color:#7C6673}
-.mt-line small{margin-left:auto;font-size:12px;font-weight:400}
-.mt-line i{width:20px;height:20px;flex:none;border-radius:6px;border:2px solid #B98AA5;display:grid;place-items:center;font-style:normal;font-size:14px}
-.mt-item.on i{background:#A4006B;border-color:#A4006B;color:#fff}
-.mt-line input{width:68px;height:34px;box-sizing:border-box;text-align:center;border:1px solid #A4006B;border-radius:8px;background:#fff;font-size:17px;font-weight:700}
-.mt-nums{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:0 10px 10px}
-.mt-nums button{border:1px solid #E6CCDB;background:#fff;border-radius:8px;padding:4px 0;font-size:15px}
-.mt .mt-nums button[aria-pressed="true"]{background:#A4006B;border-color:#A4006B;color:#fff;font-weight:700}
-.mt-in{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:10px 12px;border:1px solid #D9B8CB;border-radius:10px;background:#fff;font-size:16px}
-.mt-info{margin:10px 0 8px;text-align:center;font-size:14px;color:#4E2A40}
+.mt i,.mt em{font-style:normal}
+.mt-hero{display:flex;align-items:center;gap:12px;padding:20px 14px;border-radius:22px;color:#fff;background:linear-gradient(125deg,#5B0036,#A4006B 70%,#D6338F);box-shadow:0 8px 20px #a4006b40}
+.mt-hero>i{font-size:44px}
+.mt-hero>div{flex:1}
+.mt-hero h2{margin:0;font-size:28px;color:#fff}
+.mt-hero p{margin:4px 0 0;font-size:14px;border-bottom:3px solid #FFC83D;padding-bottom:6px;display:inline-block}
+.mt-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 14px}
+.mt-stats>div{display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:8px 6px;font-size:12px;line-height:1.35;box-shadow:0 3px 10px #a4006b1f}
+.mt-stats i{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:#8A0059;color:#fff;font-weight:700}
+.mt-stats b{display:block;font-size:18px}
+.mt-title{display:inline-block;margin:0 0 10px;padding:8px 18px;border-radius:30px;background:#8A0059;color:#fff;font-size:17px}
+.mt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mt-card{display:flex;align-items:center;gap:7px;min-height:72px;padding:8px;border:2px solid #EAD6E5;border-radius:18px;background:#fff;text-align:left;box-shadow:0 3px 10px #a4006b14}
+.mt-card>i{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:700}
+.mt-card span{flex:1;min-width:0;line-height:1.35}
+.mt-card b{display:block;font-size:15px}
+.mt-card small{font-size:12px;color:#6F5965}
+.mt-card em{width:20px;height:20px;flex:none;border-radius:50%;border:2px solid #9C86A8;display:grid;place-items:center;font-size:13px}
+.mt-card[aria-pressed="true"]{border-color:#A4006B;background:#FFF0F8}
+.mt-card[aria-pressed="true"] em{background:#A4006B;border-color:#A4006B;color:#fff}
+.mt .mt-card:disabled{opacity:.6;cursor:not-allowed}
+.mt-count{margin-top:8px;padding:10px;border-radius:14px;background:#fff;border:1px solid #E6CCDB}
+.mt-count label{display:flex;align-items:center;gap:5px;font-size:14px}
+.mt-count input{margin-left:auto;width:68px;height:34px;box-sizing:border-box;text-align:center;border:1px solid #A4006B;border-radius:8px;background:#fff;font-weight:700}
+.mt-count>div{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.mt-count button{border:1px solid #E6CCDB;background:#fff;border-radius:20px;padding:5px 0}
+.mt .mt-count button[aria-pressed="true"]{background:#A4006B;border-color:#A4006B;color:#fff}
+.mt-box{margin:14px 0 10px;padding:12px;border-radius:20px;background:#FCDDF0;border:1px solid #EFB6DA}
+.mt-box h3{margin:0 0 8px;font-size:17px;color:#8A0059}
+.mt-box label{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.mt-box input{flex:1;min-width:0;box-sizing:border-box;padding:9px 12px;border:1px solid #E3AFD0;border-radius:12px;background:#fff;font-size:16px}
+.mt-box p{margin:4px 0 0;font-size:14px}
 .mt-msg{margin:0 0 8px;text-align:center;font-size:14px;color:#A32020}
 .mt-msg button,.mt-share{border:0;background:none;text-decoration:underline}
-.mt .mt-go{width:100%;border:0;border-radius:12px;padding:12px;background:#A4006B;color:#fff;font-size:17px;font-weight:700}
-.mt .mt-go:disabled{background:#E9DDE4;color:#6F5965;cursor:not-allowed}
+.mt .mt-go{width:100%;border:3px solid #fff;border-radius:40px;padding:14px;background:linear-gradient(90deg,#A4006B,#6D0045);color:#fff;font-size:19px;font-weight:700;box-shadow:0 6px 18px #a4006b59}
+.mt .mt-go:disabled{background:#CDB3C3;box-shadow:none;cursor:not-allowed}
 .mt-share{display:block;margin:8px auto 0;font-size:13px;color:#8A0059!important}
+.mt-foot{text-align:center;font-weight:700;color:#8A0059;margin:14px 0 0}
 `;
