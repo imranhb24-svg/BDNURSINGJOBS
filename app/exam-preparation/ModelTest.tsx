@@ -177,4 +177,25 @@ const CSS = `
 .mt .mt-go{width:100%;border:3px solid #fff;border-radius:40px;padding:14px;background:linear-gradient(90deg,#A4006B,#6D0045);color:#fff;font-size:19px;font-weight:700;box-shadow:0 6px 18px #a4006b59}
 .mt .mt-go:disabled{background:#CDB3C3;box-shadow:none;cursor:not-allowed}
 .mt-share{display:block;margin:8px auto 0;font-size:13px;color:#8A0059!important}
+/* প্রিমিয়াম ফিনিশ */
+.mt-hero{position:relative;overflow:hidden;padding:18px 16px;border-radius:22px;color:#fff;background:linear-gradient(125deg,#3D0026,#7A0050 55%,#B5127A);border:1px solid #F6C66C;box-shadow:0 12px 28px -10px #5b003680}
+.mt-hero::after{content:"";position:absolute;right:-40px;top:-60px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#ffffff2e,#ffffff00 70%)}
+.mt-hero h2{color:#FFE3A6}
+.mt-stats,.mt-card,.mt-count,.mt-field{border:1px solid #F0E1EA;background:linear-gradient(180deg,#fff,#FFFAFD);box-shadow:0 1px 2px #3d00260d,0 8px 20px -10px #7a005038}
+.mt-stats i{background:linear-gradient(145deg,#FFF3D6,#FBE7F2)}
+.mt-title{background:linear-gradient(100deg,#4A002F,#9A0064);border:1px solid #F6C66C99;box-shadow:0 6px 14px -6px #5b003699}
+.mt-soft{background:linear-gradient(100deg,#FDE4F3,#FFF1E0);color:#7A0050;box-shadow:none}
+.mt-card,.mt-count button{transition:transform .15s,box-shadow .15s}
+.mt-card:active,.mt .mt-count button:active,.mt .mt-go:active{transform:scale(.97)}
+.mt-card[aria-pressed="true"]{border:2px solid #9A0064;background:linear-gradient(160deg,#fff,#FDE8F4);box-shadow:0 10px 22px -10px #9a006473}
+.mt-card>i,.mt-count>i{box-shadow:inset 0 0 0 2px #fff,0 3px 8px #3d00261f}
+.mt-count button{background:linear-gradient(180deg,#FDEAF6,#F9D5EA)}
+.mt .mt-count button.plus{background:linear-gradient(160deg,#B5127A,#5B0036);box-shadow:0 6px 12px -5px #5b0036a6}
+.mt-sum{background:linear-gradient(125deg,#3D0026,#7A0050 60%,#A4006B);border:1px solid #F6C66C;box-shadow:0 12px 26px -12px #3d0026b3}
+.mt-sum b{color:#FFE3A6;font-size:22px}
+.mt-field:focus-within{border-color:#A4006B;box-shadow:0 0 0 3px #a4006b26}
+.mt .mt-go{border:1px solid #F6C66C;background:linear-gradient(100deg,#B5127A,#7A0050 55%,#46002C);box-shadow:0 0 0 4px #fff,0 14px 26px -8px #5b003699;letter-spacing:.3px}
+.mt .mt-go:disabled{border-color:#CDB3C3;background:#CDB3C3;box-shadow:0 0 0 4px #fff}
+.mt-share{margin-top:14px}
+@media (prefers-reduced-motion:reduce){.mt *{transition:none!important}}
 `;
