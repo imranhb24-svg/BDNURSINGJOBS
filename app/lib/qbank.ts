@@ -18,9 +18,11 @@ export const TAXONOMY: Record<string, { name: string; keys: string[] }[]> = {
 সাহিত্যিক পরিচিতি, ছদ্মনাম, উপাধি ও উল্লেখযোগ্য রচনা|ছদ্মনাম;উপাধি;সাহিত্যিক;রচয়িতা;আত্মজীবনী;কার রচনা
 সাহিত্য পুরস্কার, পত্র-পত্রিকা ও সাময়িকী|সাহিত্য পুরস্কার;পত্রিকা;সাময়িকী;সম্পাদক`),
   "English": T(`Parts of Speech|parts of speech;noun;pronoun;adjective;adverb;conjunction;interjection
-Tense, Right Form of Verbs and Subject-Verb Agreement|tense;right form;correct form of;subject-verb;participle
+Tense|tense
+Right Form of Verbs and Subject-Verb Agreement|right form;correct form of;subject-verb;participle
 Voice and Narration|passive;active voice;voice;narration;indirect speech;direct speech;reported
-Article and Preposition|article;preposition;fill in the blank
+Article|article;determiner
+Preposition|preposition
 Sentence Structure, Phrase and Clause|clause;complex sentence;compound sentence;simple sentence;kind of phrase
 Transformation and Conditional Sentences|transform;conditional;if i ;if he ;had i 
 Sentence Correction|correct sentence;sentence is correct;incorrect;error

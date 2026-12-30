@@ -80,7 +80,7 @@ export default function BankImport({ token, api, parseCSV, loadXLSX, onDone }: P
         const dup = errs.length ? undefined : idx.find(as) || undefined;
         if (!errs.length) idx.add(as);
         const notes = errs.length ? [] : quality(q);
-        out.push({ key: i + 1, q, errs, notes, conf: cls.confidence, dup, act: dup ? "skip" : "keep", ok: !errs.length && !notes.length && !dup && cls.confidence === "high", sel: false });
+        out.push({ key: i + 1, q, errs, notes, conf: cls.confidence, dup, act: dup ? "skip" : "keep", ok: !errs.length && !dup && cls.confidence === "high", sel: false });
       }
       setRows(out);
     } catch (e: any) { setMsg(e?.message || "ফাইল পড়া যায়নি।"); }

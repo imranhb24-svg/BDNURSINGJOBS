@@ -1,0 +1,80 @@
+-- অ্যাডমিনের টপিক ওয়েবসাইটের সাথে মিলানো। কোনো প্রশ্ন মোছে না। আবার চালানো নিরাপদ।
+begin;
+create temp table _t(subject text, name text) on commit drop;
+insert into _t values
+('বাংলা','ধ্বনি, বর্ণ ও শব্দ'),
+('বাংলা','সন্ধি ও সমাস'),
+('বাংলা','পদ, লিঙ্গ, বচন ও পুরুষ'),
+('বাংলা','কারক ও বিভক্তি'),
+('বাংলা','উপসর্গ, প্রত্যয় ও শব্দ গঠন'),
+('বাংলা','ক্রিয়া, কাল ও বাক্য প্রকরণ'),
+('বাংলা','বাক্য শুদ্ধি ও বানান'),
+('বাংলা','সমার্থক, বিপরীত শব্দ ও পারিভাষিক শব্দ'),
+('বাংলা','বাগধারা ও এক কথায় প্রকাশ'),
+('বাংলা','প্রবাদ-প্রবচন'),
+('বাংলা','প্রাচীন, মধ্যযুগ ও আধুনিক যুগ'),
+('বাংলা','কবি, কবিতা ও কাব্যগ্রন্থ'),
+('বাংলা','উপন্যাস, ছোটগল্প ও নাটক'),
+('বাংলা','সাহিত্যিক পরিচিতি, ছদ্মনাম, উপাধি ও উল্লেখযোগ্য রচনা'),
+('বাংলা','সাহিত্য পুরস্কার, পত্র-পত্রিকা ও সাময়িকী'),
+('English','Parts of Speech'),
+('English','Tense'),
+('English','Right Form of Verbs and Subject-Verb Agreement'),
+('English','Voice and Narration'),
+('English','Article'),
+('English','Preposition'),
+('English','Sentence Structure, Phrase and Clause'),
+('English','Transformation and Conditional Sentences'),
+('English','Sentence Correction'),
+('English','Degree of Comparison'),
+('English','Synonyms and Antonyms'),
+('English','Idioms, Phrases and Proverbs'),
+('English','Literary Ages and Movements'),
+('English','Writers, Poets and Playwrights'),
+('English','Literary Works, Novels, Poems and Characters'),
+('English','Literary Terms and Awards'),
+('Nursing Technical','Fundamentals of Nursing and Nursing Procedures'),
+('Nursing Technical','Medical-Surgical Nursing'),
+('Nursing Technical','Anatomy, Physiology and Pathology'),
+('Nursing Technical','Pharmacology'),
+('Nursing Technical','Maternal, Obstetric and Reproductive Health Nursing'),
+('Nursing Technical','Child Health and Pediatric Nursing'),
+('Nursing Technical','Community Health and Public Health Nursing'),
+('Nursing Technical','Mental Health and Psychiatric Nursing'),
+('Nursing Technical','Emergency, Critical Care and First Aid Nursing'),
+('Nursing Technical','Nursing Management, Education, Research, Ethics and Professional Practice'),
+('General Knowledge','বাংলাদেশের ইতিহাস, মুক্তিযুদ্ধ ও জাতীয় বিষয়াবলি'),
+('General Knowledge','সংবিধান, সরকারব্যবস্থা ও রাজনীতি'),
+('General Knowledge','বাংলাদেশের ভূগোল, পরিবেশ ও প্রাকৃতিক সম্পদ'),
+('General Knowledge','বাংলাদেশের অর্থনীতি, বাজেট ও উন্নয়ন'),
+('General Knowledge','বাংলাদেশের সাম্প্রতিক বিষয়াবলি'),
+('General Knowledge','আন্তর্জাতিক ইতিহাস, সভ্যতা ও ভূগোল'),
+('General Knowledge','আন্তর্জাতিক সংস্থা ও সংগঠন'),
+('General Knowledge','আন্তর্জাতিক রাজনীতি ও কূটনীতি'),
+('General Knowledge','দেশ, রাজধানী, মুদ্রা ও গুরুত্বপূর্ণ স্থান'),
+('General Knowledge','আন্তর্জাতিক সাম্প্রতিক বিষয়াবলি'),
+('General Knowledge','সাধারণ বিজ্ঞান'),
+('General Knowledge','তথ্য ও যোগাযোগ প্রযুক্তি (ICT)');
+
+insert into public.mcq_subjects(name, grp) values ('বাংলা','বাংলা'),('English','ইংরেজি'),('Nursing Technical','নার্সিং টেকনিক্যাল'),('General Knowledge','সাধারণ জ্ঞান')
+  on conflict (name) do nothing;
+insert into public.mcq_topics(subject, name) select subject, name from _t on conflict do nothing;
+
+-- আগের Article and Preposition প্রশ্ন ভাগ করা (অপশন a/an/the হলে Article)
+update public.question_bank set topic = case when
+  (lower(btrim(option_a)) ~ '^(a|an|the)([ ,/]|$)' or lower(btrim(option_b)) ~ '^(a|an|the)([ ,/]|$)' or lower(btrim(option_c)) ~ '^(a|an|the)([ ,/]|$)' or lower(btrim(option_d)) ~ '^(a|an|the)([ ,/]|$)')
+  and lower(btrim(option_a)) ~ '^((a|an|the|x|and|no article|zero article|none|not needed)([ ,/;.&+-]|$)*)+$'
+  and lower(btrim(option_b)) ~ '^((a|an|the|x|and|no article|zero article|none|not needed)([ ,/;.&+-]|$)*)+$'
+  and lower(btrim(option_c)) ~ '^((a|an|the|x|and|no article|zero article|none|not needed)([ ,/;.&+-]|$)*)+$'
+  and lower(btrim(option_d)) ~ '^((a|an|the|x|and|no article|zero article|none|not needed)([ ,/;.&+-]|$)*)+$'
+  then 'Article' else 'Preposition' end
+where subject = 'English' and topic = 'Article and Preposition';
+
+update public.question_bank set topic = case when question ilike '%tense%' then 'Tense'
+  else 'Right Form of Verbs and Subject-Verb Agreement' end
+where subject = 'English' and topic = 'Tense, Right Form of Verbs and Subject-Verb Agreement';
+
+-- তালিকার বাইরের পুরনো টপিক অ্যাডমিন থেকে সরানো
+delete from public.mcq_topics x where x.subject in (select subject from _t)
+  and not exists (select 1 from _t where _t.subject = x.subject and _t.name = x.name);
+commit;
