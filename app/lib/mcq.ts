@@ -33,6 +33,7 @@ const ERR: Record<string, string> = {
   in_progress: "পরীক্ষা এখনো চলছে।",
   forbidden: "এই কাজের অনুমতি নেই।",
 };
+ERR.all_seen = "এখানে আপনার জন্য নতুন প্রশ্ন আর বাকি নেই। “আগের তৈরি পরীক্ষা” থেকে আবার দিতে পারেন।";
 export const errText = (e: unknown) => ERR[(e as Error)?.message] || "সংযোগে সমস্যা হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।";
 
 export const bn = (n: number | string | null | undefined) =>

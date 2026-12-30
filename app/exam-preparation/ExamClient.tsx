@@ -467,6 +467,17 @@ export default function ExamClient() {
     setBusy(false);
   }
 
+  async function retake(h: any) {
+    const it = readLocal().find((x) => x.id === h.attempt_id);
+    if (!it) return;
+    setErr(""); setBusy(true);
+    try {
+      const d = await rpc<any>("retake_mcq_exam", { p_attempt: it.id, p_token: it.token });
+      remember(d.attempt_id, d.token); begin(d as Session);
+    } catch (e) { setErr(errText(e)); }
+    setBusy(false);
+  }
+
   const wrap = (c: React.ReactNode) => (<div className="mq-root"><style>{CSS}</style>{c}</div>);
 
   if (view === "loading") return wrap(<div className="panel" style={{ textAlign: "center", color: "#6B5863" }}><span className="mq-ld" />লোড হচ্ছে...</div>);
@@ -488,6 +499,17 @@ export default function ExamClient() {
           <div><i>🚀</i><span>প্রস্তুত হোন<br />এগিয়ে যান</span></div>
         </div>
         {filter !== "all" && <BankExam key={filter} group={filter} onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} />}
+        {filter === "মডেল টেস্ট" && (hist as any[]).some((h) => h.is_auto) && <div className="panel" style={{ marginBottom: 14 }}>
+          <b>আগের তৈরি পরীক্ষা</b>
+          {(hist as any[]).filter((h) => h.is_auto).map((h) => <div key={h.attempt_id} style={{ borderTop: "1px solid #EBDDE6", padding: "10px 0" }}>
+            <div style={{ fontWeight: 600 }}>{h.exam_title} · {bn(h.questions)}টি প্রশ্ন</div>
+            <small>{fmtDT(h.started_at)}{h.status === "submitted" ? ` · নম্বর ${bn(h.obtained_marks)}/${bn(h.total_marks)}` : " · অসম্পূর্ণ"}</small>
+            <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+              <button className="mq-btn o sm" disabled={busy} onClick={() => openHist(h)}>{h.status === "submitted" ? "ফলাফল" : "চালিয়ে যান"}</button>
+              {h.status === "submitted" && <button className="mq-btn sm" disabled={busy} onClick={() => retake(h)}>আবার দিন</button>}
+            </div>
+          </div>)}
+        </div>}
         {filter === "all" && exams.length === 0 && !err && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এখন কোনো পরীক্ষা চালু নেই। শীঘ্রই নতুন পরীক্ষা আসছে।</div>}
         {filter === "all" && exams.length > 0 && shown.length === 0 && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এই বিভাগে এখনো কোনো পরীক্ষা যোগ হয়নি। শীঘ্রই আসছে।</div>}
         <div className="xl">

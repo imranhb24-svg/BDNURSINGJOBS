@@ -60,6 +60,7 @@ const PARTS: Record<string, string[]> = { "বাংলা": ["বাংলা �
 const CUTS: Record<string, number[]> = { "বাংলা": [10], "ইংরেজি": [10], "সাধারণ জ্ঞান": [5, 10] };
 // বিষয়ের ক্রম; তালিকায় নেই এমন নাম শেষে যাবে
 const rank = (n: string) => { const i = SUBJECTS.indexOf(n); return i < 0 ? SUBJECTS.length : i; };
+const PER = [5, 10, 15, 20, 25, 30, 40, 50];
 const MIX = ["বাংলা", "ইংরেজি", "সাধারণ জ্ঞান", "নার্সিং টেকনিক্যাল"];
 
 type Subj = { grp: string; subject: string; total: number; topics: { topic: string; total: number }[] };
@@ -79,6 +80,8 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
   const [part, setPart] = useState(0);
   const [mix, setMix] = useState<string[]>(MIX);
   const [form, setForm] = useState({ name: "", mobile: "", email: "" });
+  const [per, setPer] = useState<Record<string, number>>({});
+  const perOf = (g: string) => per[g] ?? 5;
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -95,7 +98,11 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
     const q = new URLSearchParams(window.location.search);
     const n = Number(q.get("n")), g = q.get("g"), s = q.get("s"), t = q.get("t");
     if ([10, 20, 30, 50, 100, 200].includes(n)) setCount(n);
-    if (g && model) setMix(g.split(",").filter((x) => MIX.includes(x)));
+    if (g && model) {
+      const names = g.split(","), nums = (q.get("c") || "").split(",").map(Number);
+      setMix(names.filter((x) => MIX.includes(x)));
+      setPer(Object.fromEntries(names.map((x, i) => [x, PER.includes(nums[i]) ? nums[i] : 5])));
+    }
     const found = s ? list.find((x) => x.subject === s) : null;
     if (found) {
       const total = t ? Number(found.topics.find((x) => x.topic === t)?.total || 0) : Number(found.total);
@@ -119,7 +126,7 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
     const e = exam || (model ? whole : null);
     if (!e) return;
     const q = new URLSearchParams({ tab: model ? "exam" : grp, n: String(count) });
-    if (model) q.set("g", mix.join(","));
+    if (model) { q.set("g", mix.join(",")); q.set("c", mix.map(perOf).join(",")); }
     else if (e.subject) { q.set("s", e.subject); if (e.topic) q.set("t", e.topic); }
     const url = `${window.location.origin}/exam-preparation?${q}`;
     try {
@@ -137,7 +144,13 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
   async function go() {
     const e = exam || (model ? whole : null);
     if (!e) return;
+    if (model && asked > 200) return setErr("মোট প্রশ্ন ২০০টির বেশি হবে না।");
     setErr(""); setBusy(true);
+    if (model) {
+      try { onStart(await rpc("start_model_test", { p_parts: Object.fromEntries(mix.map((g) => [g, perOf(g)])), p_name: form.name, p_mobile: form.mobile, p_email: form.email || null }), form); }
+      catch (e) { setErr(errText(e)); }
+      return setBusy(false);
+    }
     try { onStart(await rpc("start_bank_exam", { p_subject: e.subject, p_count: count, p_name: form.name, p_mobile: form.mobile, p_email: form.email || null, p_topic: e.topic, p_group: model ? mix.join(",") : e.group || null }), form); }
     catch (e) { setErr(errText(e)); }
     setBusy(false);
@@ -153,11 +166,18 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
   const whole: Pick = { subject: null, topic: null, group: model ? undefined : grp, total: model ? list.filter((s) => mix.includes(s.grp)).reduce((n, s) => n + Number(s.total), 0) : subs.reduce((n, s) => n + Number(s.total), 0) };
   const shownExam = model ? whole : exam;
   const two = PARTS[grp];
+  const availOf = (g: string) => list.filter((s) => s.grp === g).reduce((n, s) => n + Number(s.total), 0);
+  const asked = mix.reduce((n, g) => n + perOf(g), 0);
+  const planned = model ? mix.reduce((n, g) => n + Math.min(perOf(g), availOf(g)), 0) : Math.min(count, shownExam?.total || 0);
   const picker = model && (
     <div>
       <p style={{ margin: "0 0 6px", fontWeight: 700 }}>বিষয় বেছে নিন (এক বা একাধিক)</p>
       <div className="xpick">{MIX.map((g) => <button type="button" key={g} aria-pressed={mix.includes(g)} className={mix.includes(g) ? "mq-chip on" : "mq-chip"} onClick={() => setMix((m) => m.includes(g) ? m.filter((x) => x !== g) : [...m, g])}>{mix.includes(g) ? "✓ " : ""}{g}</button>)}</div>
-      <p style={{ margin: "10px 0 0", fontWeight: 700 }}>কয়টি প্রশ্ন?</p>
+      <p style={{ margin: "10px 0 6px", fontWeight: 700 }}>কোন বিষয় থেকে কয়টি প্রশ্ন?</p>
+      <div style={{ display: "grid", gap: 6 }}>{mix.map((g) => <label key={g} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+        <span>{g}</span>
+        <select style={{ ...field, width: 110 }} value={perOf(g)} onChange={(e) => setPer((o) => ({ ...o, [g]: Number(e.target.value) }))}>{PER.map((n) => <option key={n} value={n}>{bn(n)}টি</option>)}</select>
+      </label>)}</div>
     </div>
   );
 
@@ -169,10 +189,10 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
         {picker}
         {!shownExam.total ? <p>{model && !mix.length ? "অন্তত একটি বিষয় বেছে নিন।" : "শীঘ্রই প্রশ্ন যোগ হবে।"}</p> : <>
           {!model && <b>{bnName(shownExam.topic || "") || bnName(shownExam.subject || "") || (shownExam.group ? `${shownExam.group}: সব টপিক মিলিয়ে পরীক্ষা` : "")}</b>}
-          <div className="mq-chips">{[10, 20, 30, 50, 100, 200].map((n) => <button key={n} className={count === n ? "mq-chip on" : "mq-chip"} onClick={() => setCount(n)}>{bn(n)}টি</button>)}</div>
+          {!model && <div className="mq-chips">{[10, 20, 30, 50, 100, 200].map((n) => <button key={n} className={count === n ? "mq-chip on" : "mq-chip"} onClick={() => setCount(n)}>{bn(n)}টি</button>)}</div>}
           <input style={field} placeholder="আপনার নাম" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <input style={field} placeholder="মোবাইল নম্বর" inputMode="tel" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} />
-          <p style={{ margin: 0, fontSize: 14 }}>{bn(Math.min(count, shownExam.total))}টি প্রশ্ন · সময় {bn(Math.min(count, shownExam.total))} মিনিট{neg > 0 ? ` · ভুল উত্তরে ${bn(neg)} নম্বর কাটা` : ""}</p>
+          <p style={{ margin: 0, fontSize: 14 }}>{bn(planned)}টি প্রশ্ন · সময় {bn(planned)} মিনিট{neg > 0 ? ` · ভুল উত্তরে ${bn(neg)} নম্বর কাটা` : ""}</p>
           <button className="mq-btn" disabled={busy} onClick={go}>{busy ? "..." : "পরীক্ষা শুরু করুন"}</button>
           <button type="button" className="xshare" onClick={share}>🔗 এই পরীক্ষার লিংক শেয়ার করুন</button>
           {shared && <p role="status">{shared}</p>}
