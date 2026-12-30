@@ -741,5 +741,4 @@ button.mc-btn{border:0;font-family:inherit;cursor:pointer}
 a.xhm.xhm{display:none}
 a.xwa.xwa{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 }
-.mcqbar{grid-template-columns:1fr 1fr}
 `;
