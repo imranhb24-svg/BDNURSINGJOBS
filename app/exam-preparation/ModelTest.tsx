@@ -48,6 +48,31 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
     : chosen.some((s) => !per[s.g]) ? "নির্বাচিত প্রতিটি বিষয়ে অন্তত ১টি প্রশ্ন দিন।"
     : short.length ? short.map((s) => `${s.name}-এ আছে ${bn(avail[s.g] || 0)}টি প্রশ্ন`).join(", ") + "। সংখ্যা কমান।"
     : sum > 200 ? "মোট প্রশ্ন ২০০টির বেশি হবে না।" : "";
+  const parts = () => Object.fromEntries(chosen.map((s) => [s.g, per[s.g]]));
+
+  async function go() {
+    if (problem || busy) return;
+    setBusy(true); setErr("");
+    try {
+      const d = await rpc<any>("start_model_test_v2", { p_parts: parts(), p_name: form.name, p_mobile: form.mobile, p_email: form.email || null });
+      onStart(d, form);
+    } catch (e) {
+      setErr((e as Error)?.message === "not_enough" ? "পর্যাপ্ত প্রশ্ন নেই। সংখ্যা কমান।" : errText(e));
+    } finally { setBusy(false); }
+  }
+
+  async function share() {
+    const q = new URLSearchParams(window.location.search);
+    q.delete("id"); q.set("tab", "exam");
+    q.set("g", chosen.map((s) => s.g).join(","));
+    q.set("c", chosen.map((s) => per[s.g]).join(","));
+    const url = `${window.location.origin}${window.location.pathname}?${q}`;
+    try {
+      if (navigator.share) await navigator.share({ title: "BDNursingJobs মডেল টেস্ট", url });
+      else { await navigator.clipboard.writeText(url); setShared("লিংক কপি হয়েছে"); }
+    } catch {}
+  }
+
   return (
     <div className="mt">
       <style>{CSS}</style>
