@@ -1,5 +1,6 @@
 "use client";
 import BankExam, { GROUPS, groupsOf } from "./BankExam";
+import ModelTest from "./ModelTest";
 import { useEffect, useRef, useState } from "react";
 import { rpc, errText, bn, fmtDT, fmtDur, TYPE_LABEL } from "../lib/mcq";
 import { subjectImage } from "../lib/subjectImage";
@@ -493,12 +494,12 @@ export default function ExamClient() {
         <div className="mq-chips" role="tablist">
           {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => chooseTab(t)}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "সব পরীক্ষা" : t}</button>)}
         </div>
-        <div className="xs">
+        {filter !== "মডেল টেস্ট" && <div className="xs">
           <div><i>?</i><span><b>{total === null ? "—" : bn(total)}</b>মোট প্রশ্ন</span></div>
           <div><i>📖</i><span><b>৪</b>বিষয়</span></div>
           <div><i>🚀</i><span>প্রস্তুত হোন<br />এগিয়ে যান</span></div>
-        </div>
-        {filter !== "all" && <BankExam key={filter} group={filter} onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} />}
+        </div>}
+        {filter === "মডেল টেস্ট" ? <ModelTest onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} /> : filter !== "all" && <BankExam key={filter} group={filter} onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} />}
         {filter === "মডেল টেস্ট" && (hist as any[]).some((h) => h.is_auto) && <div className="panel" style={{ marginBottom: 14 }}>
           <b>আগের তৈরি পরীক্ষা</b>
           {(hist as any[]).filter((h) => h.is_auto).map((h) => <div key={h.attempt_id} style={{ borderTop: "1px solid #EBDDE6", padding: "10px 0" }}>
