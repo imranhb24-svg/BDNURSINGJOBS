@@ -6,8 +6,8 @@ import { site } from "../site";
 export type SeoDefaults = { site_name: string; title_suffix: string; tagline: string; description: string; image: string; logo: string };
 export const DEFAULT_SHARE_IMAGE = "/og-default.png";
 const FALLBACK: SeoDefaults = {
-  site_name: "BD Nursing Jobs",
-  title_suffix: "BD Nursing Jobs",
+  site_name: "BDNursingJobs",
+  title_suffix: "BDNursingJobs",
   tagline: "Built for Your Career.",
   description: "বাংলাদেশের নার্সিং চাকরি, নিয়োগ বিজ্ঞপ্তি ও নার্সিং ক্যারিয়ার বিষয়ক প্ল্যাটফর্ম।",
   image: "",

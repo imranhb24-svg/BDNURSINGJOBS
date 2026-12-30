@@ -27,8 +27,8 @@ const GROUPS: { key: string; title: string; note?: string; fields: FieldDef[] }[
     { k: "about", l: "সংক্ষিপ্ত পরিচিতি", area: true }, { k: "copyright", l: "কপিরাইট লেখা", hint: "বছরের আগে © চিহ্ন নিজে বসে" },
   ] },
   { key: "seo", title: "SEO ও শেয়ার প্রিভিউ (গ্লোবাল)", note: "কনটেন্টে আলাদা SEO না দিলে এই ডিফল্ট ব্যবহার হবে। ছবি ফাঁকা রাখলে সাইটের নিজস্ব ডিফল্ট ছবি (/og-default.png) দেখাবে।", fields: [
-    { k: "site_name", l: "ওয়েবসাইটের নাম", hint: "যেমন: BD Nursing Jobs" },
-    { k: "title_suffix", l: "টাইটেলের শেষে যা বসবে", hint: "যেমন: BD Nursing Jobs" },
+    { k: "site_name", l: "ওয়েবসাইটের নাম", hint: "যেমন: BDNursingJobs" },
+    { k: "title_suffix", l: "টাইটেলের শেষে যা বসবে", hint: "যেমন: BDNursingJobs" },
     { k: "tagline", l: "ট্যাগলাইন", hint: "যেমন: Built for Your Career." },
     { k: "description", l: "ডিফল্ট SEO ডিসক্রিপশন", area: true },
     { k: "logo", l: "ওয়েবসাইট লোগো", img: true, hint: "লিংক দিন অথবা আপলোড করুন (বর্গাকার ছবি ভালো)" },
@@ -77,9 +77,9 @@ const GROUPS: { key: string; title: string; note?: string; fields: FieldDef[] }[
     { k: "cta", l: "নিচের বক্সের লেখা" },
     { k: "cta_b", l: "নিচের বক্সের বাটন" },
   ] },
-  { key: "counters", title: "হোমপেজের সংখ্যা", note: "আসল সংখ্যা ইংরেজি অঙ্কে লিখুন। ফাঁকা রাখলে দেখাবে না। পরীক্ষায় অংশগ্রহণ নিজে থেকে গোনা হয়।", fields: [
+  { key: "counters", title: "হোমপেজের সংখ্যা", note: "CV-র আসল সংখ্যা ইংরেজি অঙ্কে লিখুন, ফাঁকা রাখলে ০ দেখাবে। MCQ প্রশ্ন ও পরীক্ষায় অংশগ্রহণ নিজে থেকে গোনা হয়।", fields: [
     { k: "cv", l: "কতজন CV বানিয়েছেন" },
-    { k: "visitors", l: "মোট ভিজিটর" }, { k: "mcq", l: "মোট MCQ প্রশ্ন" },
+    { k: "visitors", l: "মোট ভিজিটর" }, { k: "mcq", l: "মোট MCQ প্রশ্ন (ব্যবহার হয় না, নিজে থেকে গোনা হয়)" },
   ] },
   { key: "slides", title: "হিরো স্লাইড ২, ৩, ৪", note: "স্লাইড ১ উপরের হিরো বক্সে। ঘর ফাঁকা রাখলে আগের লেখা ও ছবি থাকবে।", fields: [
     { k: "s2_pill", l: "স্লাইড 2: উপরের ছোট লেখা" },

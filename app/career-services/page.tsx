@@ -8,7 +8,7 @@ import SiteShell from "../components/SiteShell";
 import PageHead from "../components/PageHead";
 
 const base: Metadata = {
-  title: "ক্যারিয়ার | Bdnursingjobs",
+  title: "ক্যারিয়ার | BDNursingJobs",
   description: "নার্সদের জন্য CV তৈরি, কভার লেটার, চাকরিতে আবেদন সহায়তা ও ক্যারিয়ার গাইডলাইন এক জায়গায়।",
 };
 export async function generateMetadata(): Promise<Metadata> { return pageMeta("/career-services", base); }

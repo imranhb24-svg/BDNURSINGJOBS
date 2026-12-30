@@ -7,7 +7,7 @@ import CoursesView from "./CoursesView";
 import { sbGet, type Row } from "../lib/supabase";
 
 export const dynamic = "force-dynamic";
-const base: Metadata = { title: "অনলাইন কোর্স | Bdnursingjobs", description: "নার্সদের দক্ষতা বাড়ানোর কোর্স, স্টাডি নোট ও লার্নিং ম্যাটেরিয়াল।" };
+const base: Metadata = { title: "অনলাইন কোর্স | BDNursingJobs", description: "নার্সদের দক্ষতা বাড়ানোর কোর্স, স্টাডি নোট ও লার্নিং ম্যাটেরিয়াল।" };
 export async function generateMetadata(): Promise<Metadata> { return pageMeta("/courses", base); }
 
 type C = Row & { category?: string | null; is_featured?: boolean };

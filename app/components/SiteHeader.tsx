@@ -12,7 +12,7 @@ export const nav: Item[] = [
   { href: "/cv-service", label: "CV তৈরি", sub: [["CV তৈরি", "/cv-service"], ["কভার লেটার", "/cv-service"], ["আবেদন সেবা", "/cv-service"]] },
   { href: "/news", label: "নিউজ" },
   { href: "/results", label: "রেজাল্ট" },
-  { href: "/exam-preparation", label: "পরীক্ষার প্রস্তুতি" },
+  { href: "/exam-preparation", label: "বিষয়ভিত্তিক MCQ", sub: [["বিষয়ভিত্তিক MCQ", "/exam-preparation?tab=read"], ["মডেল টেস্ট", "/exam-preparation?tab=exam"]] },
   { href: "/articles", label: "আরও", sub: [["অনলাইন কোর্স", "/courses"], ["আর্টিকেল", "/articles"], ["যোগাযোগ", "/contact"], ["আমাদের সম্পর্কে", "/about"]] },
 ];
 
@@ -32,7 +32,7 @@ export default function SiteHeader() {
             l.sub ? (
               <div key={l.label} className="xdd">
                 <Link href={l.href} className={on(l.href) ? "on" : ""}>{l.label}<Ico name="chev" size={14} /></Link>
-                <div className="xdm">{l.sub.map(([t, h]) => <Link key={t} href={h}>{t}</Link>)}</div>
+                <div className="xdm">{l.sub.map(([t, h]) => h.startsWith("/exam") ? <a key={t} href={h}>{t}</a> : <Link key={t} href={h}>{t}</Link>)}</div>
               </div>
             ) : (
               <Link key={l.label} href={l.href} className={on(l.href) ? "on" : ""}>
@@ -54,6 +54,7 @@ export default function SiteHeader() {
         {nav.map((l) => (
           <div key={l.label}>
             <Link href={l.href} className={on(l.href) ? "on" : ""}>{l.label}</Link>
+            {l.href === "/exam-preparation" && <a href="/exam-preparation?tab=exam" className="sub">মডেল টেস্ট</a>}
             {l.sub && l.href === "/jobs" && l.sub.slice(1).map(([t, h]) => <Link key={t} href={h} className="sub">{t}</Link>)}
           </div>
         ))}

@@ -5,7 +5,7 @@ import PageHead from "../components/PageHead";
 import { searchAll } from "../lib/search";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "সার্চ | Bdnursingjobs", robots: { index: false } };
+export const metadata: Metadata = { title: "সার্চ | BDNursingJobs", robots: { index: false } };
 
 const HREF: Record<string, string> = { jobs: "/jobs", news: "/news", articles: "/articles", mcq: "/exam-preparation", results: "/results", courses: "/courses" };
 

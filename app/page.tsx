@@ -17,7 +17,7 @@ import type { Job } from "./jobs/data";
 export const dynamic = "force-dynamic";
 
 const base: Metadata = {
-  title: "Bdnursingjobs | বাংলাদেশের নার্সদের চাকরি ও ক্যারিয়ার প্ল্যাটফর্ম",
+  title: "BDNursingJobs | বাংলাদেশের নার্সদের চাকরি ও ক্যারিয়ার প্ল্যাটফর্ম",
   description: "সরকারি ও বেসরকারি নার্সিং চাকরির বিজ্ঞপ্তি, রেজাল্ট, নিউজ, CV তৈরি ও MCQ প্রস্তুতি এক জায়গায়।",
 };
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,14 +35,14 @@ const tiles = [
   { icon: "job", href: "/jobs", t: "চাকরি", d: "সরকারি ও বেসরকারি নিয়োগ" },
   { icon: "cv", href: "/career-services", t: "ক্যারিয়ার", d: "CV তৈরি ও ক্যারিয়ার গাইড" },
   { icon: "news", href: "/news", t: "সংবাদ", d: "নার্সিং ও স্বাস্থ্য খাতের খবর" },
-  { icon: "mcq", href: "/exam-preparation", t: "পরীক্ষার প্রস্তুতি", d: "MCQ, কুইজ ও মডেল টেস্ট" },
+  { icon: "mcq", href: "/exam-preparation", t: "বিষয়ভিত্তিক MCQ", d: "মডেল টেস্ট" },
   { icon: "res", href: "/results", t: "ফলাফল", d: "ভর্তি ও নিয়োগ পরীক্ষার ফলাফল" },
 ];
 
 const services = [
   { t: "চাকরির বিজ্ঞপ্তি ও আবেদন সহায়তা", href: "/jobs" },
   { t: "প্রফেশনাল CV ও কভার লেটার", href: "/cv-service" },
-  { t: "MCQ প্রস্তুতি", href: "/exam-preparation" },
+  { t: "বিষয়ভিত্তিক MCQ", href: "/exam-preparation" },
   { t: "নার্সিং ক্যারিয়ার গাইডলাইন", href: "/articles" },
 ];
 
@@ -60,24 +60,25 @@ function CvArt() {
   );
 }
 
-// মোট পরীক্ষার্থী (একই মোবাইল নম্বর একবার)
-async function examTakers() {
+// ডাটাবেস থেকে আসল সংখ্যা
+async function rpcData(name: string): Promise<any> {
   try {
-    const r = await fetch(`${sbUrl}/rest/v1/rpc/count_exam_takers`, { method: "POST", headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, "Content-Type": "application/json" }, body: "{}", cache: "no-store" });
-    return r.ok ? Number(await r.json()) || 0 : 0;
+    const r = await fetch(`${sbUrl}/rest/v1/rpc/${name}`, { method: "POST", headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, "Content-Type": "application/json" }, body: "{}", cache: "no-store" });
+    return r.ok ? await r.json() : null;
   } catch {
-    return 0;
+    return null;
   }
 }
 
 export default async function HomePage() {
-  const [jobs, recent, st, news, takers, articles] = await Promise.all([
+  const [jobs, recent, st, news, attempts, articles, bank] = await Promise.all([
     sbGet<Job>("jobs", "is_featured=eq.true&order=created_at.desc&limit=3"),
     sbGet<Job>("jobs", "order=created_at.desc&limit=30"),
     getSettings(),
     sbGet<Row>("news", "order=created_at.desc&limit=5"),
-    examTakers(),
+    rpcData("count_exam_takers"),
     sbGet<Row>("articles", "order=created_at.desc&limit=3"),
+    rpcData("mcq_study_index"),
   ]);
   // হোমপেজে শুধু চিহ্নিত (Featured) চাকরি দেখায়; একটাও না থাকলে অংশটি লুকানো থাকে
   const h = st.hero;
@@ -88,13 +89,14 @@ export default async function HomePage() {
     ...recent.filter((j) => !isClosed(j.deadline)).map((j) => ({ href: `/jobs/${j.id}`, title: j.org ? `${j.title}, ${j.org}` : j.title, at: j.created_at || "" })),
     ...articles.map((a) => ({ href: `/articles/${a.id}`, title: a.title, at: a.created_at || "" })),
   ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 4);
-  // শূন্য হলে ঘরটি দেখানো হয় না
-  const mcq = Number(st.counters.mcq) || 0;
+  // তিনটি ঘর সবসময় থাকে। সংখ্যা আনা না গেলে "—" দেখায়, বানানো সংখ্যা নয়।
+  const mcq = Array.isArray(bank) ? bank.reduce((n: number, x: any) => n + (Number(x.total) || 0), 0) : null;
+  const num = (n: number | null) => (n === null ? "—" : bn(n));
   const stats = [
-    { i: "M9 11l3 3 8-8M20 12v7H4V5h11", v: `${bn(mcq)}+`, n: mcq, l: "MCQ প্রশ্ন" },
-    { i: "M6 3h9l4 4v14H6zM9 12h7M9 16h7", v: `${bn(Number(st.counters.cv) || 0)}+`, n: Number(st.counters.cv) || 0, l: "জন CV তৈরি করেছেন" },
-    { i: "M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15.5c3-1 8 .5 8 4.5", v: bn(takers), n: takers, l: "পরীক্ষায় অংশগ্রহণ" },
-  ].filter((x) => x.n > 0);
+    { i: "M9 11l3 3 8-8M20 12v7H4V5h11", v: num(mcq), l: "মোট MCQ প্রশ্ন" },
+    { i: "M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15.5c3-1 8 .5 8 4.5", v: num(attempts === null ? null : Number(attempts)), l: "পরীক্ষায় অংশগ্রহণ" },
+    { i: "M6 3h9l4 4v14H6zM9 12h7M9 16h7", v: bn(Number(st.counters.cv) || 0), l: "CV তৈরি" },
+  ];
   // Featured চাকরির পর বাকি চলমান চাকরি দিয়ে কলামটি ভরা হয়
   const listJobs = [...jobs.filter((j) => !isClosed(j.deadline)), ...recent.filter((j) => !isClosed(j.deadline) && !jobs.some((f) => f.id === j.id))].slice(0, 5);
   const heroD = safeHref(h.image) || "/hero-hospital.jpg";
@@ -107,7 +109,7 @@ export default async function HomePage() {
     }),
   ];
   const top = news[0];
-  const statsBand = stats.length > 0 && (
+  const statsBand = (
         <div className="xstats hm-stats">
           {stats.map((x) => (
             <div key={x.l} className="xstc"><span className="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={x.i} /></svg></span><b>{x.v}</b><span>{x.l}</span></div>
@@ -130,9 +132,8 @@ export default async function HomePage() {
 
       <section className="wrap">
         <div className="mcqbar">
-          <div><i aria-hidden="true">?</i><span><b>১০,০০০+</b>MCQ প্রশ্ন</span></div>
-          <Link href="/exam-preparation?tab=read"><i aria-hidden="true">📖</i><span><b>পড়ুন</b>ফ্রি পড়াশোনা</span></Link>
-          <Link href="/exam-preparation?tab=exam"><i aria-hidden="true">📝</i><span><b>পরীক্ষা দিন</b>নিজে বানান</span></Link>
+          <a href="/exam-preparation?tab=read"><i aria-hidden="true">📖</i><span><b>বিষয়ভিত্তিক MCQ</b></span></a>
+          <a href="/exam-preparation?tab=exam"><i aria-hidden="true">📝</i><span><b>মডেল টেস্ট</b></span></a>
         </div>
         <div className="xfeat" style={{ marginTop: 8 }}>
           {tiles.map((x) => (
@@ -227,9 +228,9 @@ export default async function HomePage() {
           </div>
             <div className="hm-promo">
               <span className="hm-ic"><Ico name="star" size={26} fill /></span>
-              <b>ফ্রি মডেল টেস্ট</b>
-              <p>MCQ ও কুইজ দিয়ে নিয়োগ পরীক্ষার প্রস্তুতি যাচাই করুন।</p>
-              <Link href="/exam-preparation" className="xgold">পরীক্ষা দিন →</Link>
+              <b>মডেল টেস্ট</b>
+              <p>নিয়োগ পরীক্ষার আগে নিজেকে যাচাই করুন।</p>
+              <a href="/exam-preparation?tab=exam" className="xgold">পরীক্ষা দিন →</a>
             </div>
           </div>
         </div>

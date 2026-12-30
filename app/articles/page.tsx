@@ -9,7 +9,7 @@ import { sbGet, type Row } from "../lib/supabase";
 import { itemMeta } from "../lib/seo";
 
 export const dynamic = "force-dynamic";
-const base: Metadata = { title: "আর্টিকেল | Bdnursingjobs", description: "নার্সিং শিক্ষা ও পেশাগত বিষয়ে প্রয়োজনীয় লেখা।" };
+const base: Metadata = { title: "আর্টিকেল | BDNursingJobs", description: "নার্সিং শিক্ষা ও পেশাগত বিষয়ে প্রয়োজনীয় লেখা।" };
 
 export async function generateMetadata({ searchParams }: { searchParams?: Promise<{ id?: string }> }): Promise<Metadata> {
   const sp = searchParams ? await searchParams : undefined;

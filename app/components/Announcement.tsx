@@ -8,7 +8,7 @@ export default async function Announcement({ visible, text, link }: { visible: s
   let msg = text.trim();
   if (visible !== "yes" || !msg) {
     const n = await sbCount("jobs");
-    msg = n > 0 ? `সর্বশেষ আপডেট: ${n.toLocaleString("bn-BD")}টি চাকরির বিজ্ঞপ্তি প্রকাশিত হয়েছে` : "Bdnursingjobs-এ স্বাগতম";
+    msg = n > 0 ? `সর্বশেষ আপডেট: ${n.toLocaleString("bn-BD")}টি চাকরির বিজ্ঞপ্তি প্রকাশিত হয়েছে` : "BDNursingJobs-এ স্বাগতম";
   }
   const href = visible === "yes" ? safeHref(link) : "";
   const inner = (<><Ico name="mega" size={18} /><span>{msg}</span></>);

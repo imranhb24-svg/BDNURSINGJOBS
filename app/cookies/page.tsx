@@ -3,13 +3,13 @@ import { pageMeta } from "../lib/seo";
 import TextPage from "../components/TextPage";
 import { site } from "../site";
 
-const base: Metadata = { title: "কুকি নীতি | Bdnursingjobs" };
+const base: Metadata = { title: "কুকি নীতি | BDNursingJobs" };
 export async function generateMetadata(): Promise<Metadata> { return pageMeta("/cookies", base); }
 
 export default function Page() {
   return (
     <TextPage title="কুকি নীতি" crumb="কুকি নীতি">
-      <p>এই পাতায় বলা হয়েছে Bdnursingjobs ওয়েবসাইটে কুকি ও অনুরূপ প্রযুক্তি কীভাবে ব্যবহার হয়।</p>
+      <p>এই পাতায় বলা হয়েছে BDNursingJobs ওয়েবসাইটে কুকি ও অনুরূপ প্রযুক্তি কীভাবে ব্যবহার হয়।</p>
       <h2>কুকি কী</h2>
       <p>কুকি হলো ছোট টেক্সট ফাইল, যা আপনি সাইট দেখলে আপনার ব্রাউজারে সংরক্ষিত হতে পারে। এর মাধ্যমে সাইট আপনার পছন্দ মনে রাখতে ও ঠিকভাবে চলতে পারে।</p>
       <h2>আমরা যেভাবে ব্যবহার করি</h2>

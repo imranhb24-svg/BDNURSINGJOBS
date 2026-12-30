@@ -7,7 +7,7 @@ export type HeadKind = "career" | "result" | "jobs" | "exam" | "course" | "news"
 // crumb → ছবির ধরন (নতুন prop না দিলেও সব পেজে মানানসই ছবি আসে)
 const BY_CRUMB: Record<string, HeadKind> = {
   "ক্যারিয়ার": "career", "CV সার্ভিস": "cv", "রেজাল্ট": "result", "ফলাফল": "result", "কোর্স": "course", "চাকরি": "jobs",
-  "পরীক্ষার প্রস্তুতি": "exam", "অনলাইন কোর্স": "course", "নিউজ": "news", "আর্টিকেল": "article",
+  "বিষয়ভিত্তিক MCQ": "exam", "অনলাইন কোর্স": "course", "নিউজ": "news", "আর্টিকেল": "article",
 };
 
 const DEFAULT_IMG: Partial<Record<HeadKind, string>> = {

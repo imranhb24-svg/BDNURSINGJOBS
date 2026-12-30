@@ -108,6 +108,7 @@ const CSS = `
 .mq-btn.bo{background:#fff;color:#B00070;border:1.5px solid #B00070}
 @media(max-width:380px){.mq-banner{font-size:16px}.mq-row{font-size:13px}.mq-cand{font-size:15px}.mq-st4>div{font-size:10.5px}.mq-st4 b{font-size:17px}.mq-cardbtns .mq-btn{font-size:14px}}
 @media print{.mq-btn,.mq-chips{display:none!important}}
+.mq-exam{padding-bottom:32px}
 .mq-exam .mq-exinfo{background:#fff;border:1px solid #EBDDE6;border-radius:14px;padding:8px 12px;margin-bottom:6px}
 .mq-exam .mq-exser{font-size:15px;font-weight:700;line-height:1.3;color:#2A1E27}
 .mq-exam .mq-exsub{font-size:clamp(19px,4.6vw,24px);font-weight:800;line-height:1.2;color:#B00070;margin-top:1px}
@@ -174,6 +175,10 @@ export default function ExamClient() {
   const [view, setView] = useState<"loading" | "list" | "register" | "exam" | "result">("loading");
   const [exams, setExams] = useState<ExamInfo[]>([]);
   const [filter, setFilter] = useState("all");
+  const [total, setTotal] = useState<number | null>(null);
+  useEffect(() => {
+    rpc<{ total: number }[]>("mcq_study_index", {}).then((l) => setTotal((l || []).reduce((n, x) => n + (Number(x.total) || 0), 0))).catch(() => {});
+  }, []);
   useEffect(() => {
     const tab = new URLSearchParams(window.location.search).get("tab");
     if (tab === "read") setFilter("বাংলা");
@@ -242,7 +247,7 @@ export default function ExamClient() {
   const tabUrl = (t: string) => (t === "all" ? "/exam-preparation" : `/exam-preparation?tab=${encodeURIComponent(t)}`);
   function chooseTab(t: string) {
     setFilter(t);
-    try { window.history.replaceState(null, "", tabUrl(t)); } catch {}
+    try { window.history.replaceState(null, "", tabUrl(t)); window.dispatchEvent(new Event("bnj-tab")); } catch {}
   }
 
   function showList() {
@@ -466,8 +471,8 @@ export default function ExamClient() {
           {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => chooseTab(t)}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "সব পরীক্ষা" : t}</button>)}
         </div>
         <div className="xs">
-          <div><i>?</i><span><b>১০,০০০+</b>মোট প্রশ্ন</span></div>
-          <div><i>📖</i><span><b>১৩+</b>বিষয়</span></div>
+          <div><i>?</i><span><b>{total === null ? "—" : bn(total)}</b>মোট প্রশ্ন</span></div>
+          <div><i>📖</i><span><b>৪</b>বিষয়</span></div>
           <div><i>🚀</i><span>প্রস্তুত হোন<br />এগিয়ে যান</span></div>
         </div>
         {filter !== "all" && <BankExam key={filter} group={filter} onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} />}
@@ -493,7 +498,7 @@ export default function ExamClient() {
             );
           })}
         </div>
-        <a className="xb" href="/courses"><i aria-hidden="true">🎯</i><span><b>সঠিক প্রস্তুতি, সফল ক্যারিয়ার!</b>BD Nursing Jobs – আপনার ক্যারিয়ারের নির্ভরযোগ্য সহযোগী</span></a>
+        <a className="xb" href="/courses"><i aria-hidden="true">🎯</i><span><b>সঠিক প্রস্তুতি, সফল ক্যারিয়ার!</b>BDNursingJobs – আপনার ক্যারিয়ারের নির্ভরযোগ্য সহযোগী</span></a>
       </>
     );
   }
@@ -602,7 +607,7 @@ export default function ExamClient() {
             </svg>
             <div className="mq-ch">
               <div style={{ position: "relative" }}>
-                <img src={LOGO} alt="BDNURSINGJOBS" />
+                <img src={LOGO} alt="BDNursingJobs" />
                 <div className="mq-tl">Built for Your Career.</div>
               </div>
             </div>

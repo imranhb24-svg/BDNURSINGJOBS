@@ -3,7 +3,7 @@ import { pageMeta } from "../lib/seo";
 import TextPage from "../components/TextPage";
 import { site, waLink } from "../site";
 
-const base: Metadata = { title: "যোগাযোগ | Bdnursingjobs" };
+const base: Metadata = { title: "যোগাযোগ | BDNursingJobs" };
 export async function generateMetadata(): Promise<Metadata> { return pageMeta("/contact", base); }
 
 export default function Page() {

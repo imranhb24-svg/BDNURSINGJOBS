@@ -36,7 +36,7 @@ export default function NewsImage({
     const topic = TOPICS.find((t) => t.re.test(alt)) ?? DEFAULT_TOPIC;
     const big = markWidth >= 50;
     return (
-      <span className={fallbackClassName ?? className} style={{ ...style, ...fallbackStyle, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: big ? 8 : 0, padding: big ? 14 : 4, boxSizing: "border-box", overflow: "hidden", textAlign: "center", background: `linear-gradient(135deg, ${topic.from}, ${topic.to})`, color: "#fff" }} role="img" aria-label={alt || "BD Nursing Jobs"}>
+      <span className={fallbackClassName ?? className} style={{ ...style, ...fallbackStyle, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: big ? 8 : 0, padding: big ? 14 : 4, boxSizing: "border-box", overflow: "hidden", textAlign: "center", background: `linear-gradient(135deg, ${topic.from}, ${topic.to})`, color: "#fff" }} role="img" aria-label={alt || "BDNursingJobs"}>
         <svg viewBox="0 0 48 48" style={{ flex: "0 1 auto", width: big ? 110 : "88%", height: big ? 110 : "88%", minHeight: 0 }} aria-hidden="true">
           <circle cx="24" cy="24" r="22" fill="#fff" opacity=".12" />
           <circle cx="24" cy="24" r="16" fill="#fff" />

@@ -6,7 +6,7 @@ import PageHead from "../components/PageHead";
 import CvServices from "./CvServices";
 
 const base: Metadata = {
-  title: "CV ও ক্যারিয়ার সার্ভিস | Bdnursingjobs",
+  title: "CV ও ক্যারিয়ার সার্ভিস | BDNursingJobs",
   description:
     "নার্সদের জন্য CV তৈরি, রিভিউ, কভার লেটার ও সরকারি-বেসরকারি চাকরিতে আবেদন সহযোগিতা।",
 };

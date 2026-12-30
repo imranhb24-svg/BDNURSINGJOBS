@@ -12,7 +12,7 @@ import { jpCss } from "./jobsCss";
 export const dynamic = "force-dynamic";
 
 const baseMeta: Metadata = {
-  title: "নার্সিং চাকরির নিয়োগ বিজ্ঞপ্তি | Bdnursingjobs",
+  title: "নার্সিং চাকরির নিয়োগ বিজ্ঞপ্তি | BDNursingJobs",
   description: "বাংলাদেশের সরকারি ও বেসরকারি নার্সিং চাকরির সর্বশেষ নিয়োগ বিজ্ঞপ্তি।",
 };
 

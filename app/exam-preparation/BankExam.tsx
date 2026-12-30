@@ -31,7 +31,7 @@ function SubjectRow({ name, total, onTitle, onRead, onExam }: { name: string; to
   return (
     <div className="xr">
       <span className="xr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={d} /></svg></span>
-      <span className="xr-main" onClick={onTitle}><b>{bnName(name)}</b><small>{onTitle ? "টপিক দেখতে চাপুন" : `${bnName(name)} | ${bn(total)}টি প্রশ্ন`}</small></span>
+      <span className="xr-main" onClick={onTitle}><b>{bnName(name)}</b><small>{onTitle ? "টপিক দেখতে চাপুন" : `${bn(total)}টি প্রশ্ন`}</small></span>
       <button type="button" className="xr-read" disabled={!total} onClick={onRead}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={BOOK} /></svg>পড়ুন</button>
       <button type="button" className="xr-go" disabled={!total} onClick={onExam}>▶ পরীক্ষা দিন</button>
     </div>
@@ -123,7 +123,7 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
     else if (e.subject) { q.set("s", e.subject); if (e.topic) q.set("t", e.topic); }
     const url = `${window.location.origin}/exam-preparation?${q}`;
     try {
-      if (navigator.share) await navigator.share({ title: "BD Nursing Jobs MCQ পরীক্ষা", url });
+      if (navigator.share) await navigator.share({ title: "BDNursingJobs MCQ পরীক্ষা", url });
       else { await navigator.clipboard.writeText(url); setShared("লিংক কপি হয়েছে"); }
     } catch {}
   }

@@ -6,6 +6,7 @@ import SocialIcons from "./SocialIcons";
 import { GlobalSearch } from "./SearchUI";
 import Ico from "./xicons";
 import WhatsAppButton from "./WhatsAppButton";
+import BottomNav from "./BottomNav";
 import { css } from "./siteCss";
 import { LOGO_WHITE, LOGO_W, LOGO_H } from "./logoData";
 import { getSettings } from "../lib/settings";
@@ -47,7 +48,7 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
           <hr className="xf2-hr" />
           <h3 className="xf2-h">গুরুত্বপূর্ণ লিংক</h3>
           <nav className="xf2-links" aria-label="গুরুত্বপূর্ণ লিংক">
-            <Link href="/courses">শিক্ষা</Link><Link href="/news">সংবাদ</Link><Link href="/career-services">ক্যারিয়ার</Link><Link href="/jobs">চাকরি</Link><Link href="/results">ফলাফল</Link><Link href="/exam-preparation">প্রস্তুতি</Link>
+            <Link href="/courses">শিক্ষা</Link><Link href="/news">সংবাদ</Link><Link href="/career-services">ক্যারিয়ার</Link><Link href="/jobs">চাকরি</Link><Link href="/results">ফলাফল</Link><a href="/exam-preparation?tab=read">বিষয়ভিত্তিক MCQ</a><a href="/exam-preparation?tab=exam">মডেল টেস্ট</a>
             <span className="xf2-more" aria-hidden="true">›</span>
           </nav>
           <hr className="xf2-hr" />
@@ -67,11 +68,12 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
           <hr className="xf2-hr" />
           <div className="xf2-copy">
             <span>© {new Date().getFullYear()} {st.footer.copyright}</span>
-            <span className="xf2-by">Designed by <b>BDNURSINGJOBS</b></span>
+            <span className="xf2-by">Designed by <b>BDNursingJobs</b></span>
           </div>
         </div>
       </footer>
       <WhatsAppButton />
+      <BottomNav />
     </div>
   );
 }

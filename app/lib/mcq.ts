@@ -19,7 +19,7 @@ const ERR: Record<string, string> = {
   invalid_mobile: "সঠিক মোবাইল নম্বর দিন (যেমন 01XXXXXXXXX)।",
   invalid_email: "ইমেইল ঠিকানা সঠিক নয়।",
   exam_not_found: "পরীক্ষাটি পাওয়া যায়নি।",
-  payment_required: "এটি পেইড পরীক্ষা। পরীক্ষার প্রস্তুতি পাতায় পেমেন্ট করুন; অনুমোদন হলে একই মোবাইল নম্বর ও TrxID দিয়ে শুরু করুন।",
+  payment_required: "এটি পেইড পরীক্ষা। মডেল টেস্ট পাতায় পেমেন্ট করুন; অনুমোদন হলে একই মোবাইল নম্বর ও TrxID দিয়ে শুরু করুন।",
   duplicate_trx: "এই TrxID আগে জমা দেওয়া হয়েছে।",
   invalid_trx: "সঠিক TrxID দিন।",
   paid_not_available: "এই পরীক্ষা এখন চালু নেই।",

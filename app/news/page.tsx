@@ -8,7 +8,7 @@ import { sbGet, type Row } from "../lib/supabase";
 import { itemMeta } from "../lib/seo";
 
 export const dynamic = "force-dynamic";
-const base: Metadata = { title: "নিউজ | Bdnursingjobs", description: "নার্সিং ও স্বাস্থ্য বিষয়ক সর্বশেষ সংবাদ।" };
+const base: Metadata = { title: "নিউজ | BDNursingJobs", description: "নার্সিং ও স্বাস্থ্য বিষয়ক সর্বশেষ সংবাদ।" };
 
 export async function generateMetadata({ searchParams }: { searchParams?: Promise<{ id?: string }> }): Promise<Metadata> {
   const sp = searchParams ? await searchParams : undefined;
