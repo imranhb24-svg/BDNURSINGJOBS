@@ -250,6 +250,18 @@ export default function ExamClient() {
     try { window.history.replaceState(null, "", tabUrl(t)); window.dispatchEvent(new Event("bnj-tab")); } catch {}
   }
 
+  // নিচের মেনু থেকে ট্যাব বদল (শুধু তালিকা দেখা অবস্থায়)
+  useEffect(() => {
+    const on = (e: Event) => {
+      if (view !== "list") return;
+      e.preventDefault();
+      chooseTab((e as CustomEvent<string>).detail);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    window.addEventListener("bnj-go", on);
+    return () => window.removeEventListener("bnj-go", on);
+  }, [view]);
+
   function showList() {
     try { window.history.replaceState(null, "", tabUrl(filter)); } catch {}
     setSel(null); loadList();
