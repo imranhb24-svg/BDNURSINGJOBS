@@ -497,7 +497,7 @@ export default function ExamClient() {
       <>
         {err && <div className="mq-err">{err} <button className="mq-btn o sm" style={{ marginLeft: 8 }} onClick={loadList}>আবার চেষ্টা</button></div>}
         <div className="mq-chips" role="tablist">
-          {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => chooseTab(t)}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "সব পরীক্ষা" : t}</button>)}
+          {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => chooseTab(t)}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "লাইভ পরীক্ষা" : t}</button>)}
         </div>
         {filter !== "মডেল টেস্ট" && <div className="xs">
           <div><i>?</i><span><b>{total === null ? "—" : bn(total)}</b>মোট প্রশ্ন</span></div>
@@ -516,7 +516,7 @@ export default function ExamClient() {
             </div>
           </div>)}
         </div>}
-        {filter === "all" && exams.length === 0 && !err && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এখন কোনো পরীক্ষা চালু নেই। শীঘ্রই নতুন পরীক্ষা আসছে।</div>}
+        {filter === "all" && exams.length === 0 && !err && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এখন কোনো লাইভ পরীক্ষা চালু নেই। প্রতি সপ্তাহে নতুন পরীক্ষা আসবে।</div>}
         {filter === "all" && exams.length > 0 && shown.length === 0 && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এই বিভাগে এখনো কোনো পরীক্ষা যোগ হয়নি। শীঘ্রই আসছে।</div>}
         <div className="xl">
           {(filter === "all" || filter === "গত বছরের প্রশ্ন" ? shown : []).map((e, idx) => {

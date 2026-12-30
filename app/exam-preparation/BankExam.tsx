@@ -59,7 +59,13 @@ const BN: Record<string, string> = {
 const bnName = (n: string) => BN[n] || n;
 const PARTS: Record<string, string[]> = { "বাংলা": ["বাংলা ব্যাকরণ", "বাংলা সাহিত্য"], "ইংরেজি": ["English Grammar", "English Literature"], "সাধারণ জ্ঞান": ["বাংলাদেশ", "আন্তর্জাতিক", "বিজ্ঞান ও ICT"] };
 // নির্ধারিত টপিক তালিকার কোথায় পরের ভাগ শুরু
-const CUTS: Record<string, number[]> = { "বাংলা": [10], "ইংরেজি": [10], "সাধারণ জ্ঞান": [5, 10] };
+const CUTS: Record<string, number[]> = { "বাংলা": [10], "ইংরেজি": [12], "সাধারণ জ্ঞান": [5, 10] };
+// যুক্ত টপিক আলাদা করে দেখানো
+const SPLIT: Record<string, string[]> = {
+  "Article and Preposition": ["Article", "Preposition"],
+  "Tense, Right Form of Verbs and Subject-Verb Agreement": ["Tense", "Right Form of Verbs and Subject-Verb Agreement"],
+};
+const split = (list: { name: string }[]) => list.flatMap((x) => SPLIT[x.name]?.map((name) => ({ name })) || [x]);
 // বিষয়ের ক্রম; তালিকায় নেই এমন নাম শেষে যাবে
 const rank = (n: string) => { const i = SUBJECTS.indexOf(n); return i < 0 ? SUBJECTS.length : i; };
 const PER = [5, 10, 15, 20, 25, 30, 40, 50];
@@ -226,7 +232,7 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
         {cur ? <>
           {(TAXONOMY[cur.subject]
             // নির্ধারিত বিষয়ে শুধু নির্ধারিত মূল টপিক, নির্দিষ্ট ক্রমে
-            ? TAXONOMY[cur.subject].filter((_, i) => !two || (CUTS[grp] || []).filter((c) => i >= c).length === part).map((x) => ({ topic: x.name, total: cur.topics.find((t) => t.topic === x.name)?.total || 0 }))
+            ? split(TAXONOMY[cur.subject]).filter((_, i) => !two || (CUTS[grp] || []).filter((c) => i >= c).length === part).map((x) => ({ topic: x.name, total: cur.topics.find((t) => t.topic === x.name)?.total || 0 }))
             : cur.topics
           ).map((t) => row({ subject: cur.subject, topic: t.topic, total: Number(t.total) }, t.topic))}
           {!TAXONOMY[cur.subject] && !cur.topics.length && row({ subject: cur.subject, topic: null, total: Number(cur.total) }, cur.subject)}
