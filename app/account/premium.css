@@ -26,3 +26,23 @@ button.pm-tile{font:inherit;font-weight:700;font-size:12.5px;color:inherit;text-
 .pm-tile span{flex:1}
 .pm-tile i{font-style:normal;color:#B0006D;font-size:20px}
 .pm-panel .pm-row{padding:8px 12px}
+
+/* হালকা রঙের সাজ: লেআউট অপরিবর্তিত */
+.pm-head{background:linear-gradient(135deg,#fff 30%,#fde3f4 75%,#f9d0ec);box-shadow:0 4px 14px #B0006D14}
+.pm-panel{box-shadow:0 4px 14px #B0006D12}
+.pm-panel h3{background:linear-gradient(100deg,#4A0029,#7d0050);border-bottom:2px solid #ffd97a}
+.pm-panel .pm-grid2{background:#fff6fc}
+.pm-tile>svg:first-child,.pm-panel .pm-row>svg{box-sizing:content-box;padding:6px;border-radius:12px;background:#fde3f4}
+.pm-tile>svg:first-child{width:18px;height:18px}
+button.pm-tile:nth-child(2)>svg:first-child{background:#efe5ff;fill:#6b35b8}
+button.pm-tile:nth-child(3)>svg:first-child{background:#fff0d6;fill:#b86e00}
+button.pm-tile:nth-child(4)>svg:first-child{background:#e0f0ff;fill:#1667b0}
+button.pm-tile:nth-child(5)>svg:first-child{background:#dff5e8;fill:#13804a}
+button.pm-tile:nth-child(6)>svg:first-child{background:#ffe6e6;fill:#c0353f}
+.pm-tile>svg:last-child{fill:#c56aa6}
+
+/* সাদা কার্ড, গাঢ় লেখা; রং শুধু আইকন ও বর্ডারে */
+.pm-head{background:linear-gradient(135deg,#fff 55%,#fdeaf6)}
+.pm-panel .pm-grid2{background:#fff}
+.pm button.pm-tile{background:#fff;color:#2b0018}
+.pm-tile small,.pm-row small{color:#4a3344;font-size:12px}
