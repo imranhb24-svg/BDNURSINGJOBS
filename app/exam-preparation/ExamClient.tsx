@@ -16,7 +16,7 @@ type Review = { id: number; question: string; a: string; b: string; c: string; d
 type Brk = { subject: string; total: number; correct: number; wrong: number; unanswered: number; marks: number; obtained: number };
 type Result = { status: "submitted"; attempt_id: string; candidate_name: string; exam_title: string; exam_type: string; negative_marking: number; negative_deducted: number | null; total_questions: number; correct: number; wrong: number; unanswered: number; total_marks: number; obtained_marks: number; percentage: number; passed: boolean | null; pass_marks: number | null; submitted_at: string; time_taken_seconds: number | null; rank: number | null; participants: number | null; breakdown: Brk[]; review_available: boolean; review: Review[] | null };
 type Local = { id: string; token: string };
-type Hist = { attempt_id: string; exam_title: string; exam_type: string; status: string; started_at: string; submitted_at: string | null; obtained_marks: number | null; total_marks: number | null; percentage: number | null; passed: boolean | null };
+type Hist = { attempt_id: string; exam_title: string; exam_type: string; status: string; started_at: string; submitted_at: string | null; obtained_marks: number | null; total_marks: number | null; percentage: number | null; passed: boolean | null; subjects?: string[] };
 
 const CSS = `
 .mq-root,.mq-root *{font-family:'BNJ Digits','SolaimanLipi','Hind Siliguri',sans-serif;box-sizing:border-box}
@@ -457,6 +457,18 @@ export default function ExamClient() {
     setImgBusy(false);
   }
 
+  async function removeHist(h: Hist) {
+    const it = readLocal().find((x) => x.id === h.attempt_id);
+    if (!it || !window.confirm("পরীক্ষাটি চিরতরে মুছে ফেলবেন? আর ফেরত আনা যাবে না।")) return;
+    setErr(""); setBusy(true);
+    try {
+      await rpc("delete_mcq_attempt", { p_attempt: it.id, p_token: it.token });
+      forget(it.id);
+      setHist((list) => list.filter((x) => x.attempt_id !== it.id));
+    } catch (e) { setErr(errText(e)); }
+    setBusy(false);
+  }
+
   async function openHist(h: Hist) {
     const it = readLocal().find((x) => x.id === h.attempt_id);
     if (!it) return;
@@ -508,11 +520,12 @@ export default function ExamClient() {
         {filter === "মডেল টেস্ট" && (hist as any[]).some((h) => h.is_auto) && <div className="panel" style={{ marginBottom: 14 }}>
           <b>আগের তৈরি পরীক্ষা</b>
           {(hist as any[]).filter((h) => h.is_auto).map((h) => <div key={h.attempt_id} style={{ borderTop: "1px solid #EBDDE6", padding: "10px 0" }}>
-            <div style={{ fontWeight: 600 }}>{h.exam_title} · {bn(h.questions)}টি প্রশ্ন</div>
+            <div style={{ fontWeight: 600 }}>{h.subjects?.length ? `${h.subjects.join(", ")} মডেল টেস্ট` : h.exam_title} · {bn(h.questions)}টি প্রশ্ন</div>
             <small>{fmtDT(h.started_at)}{h.status === "submitted" ? ` · নম্বর ${bn(h.obtained_marks)}/${bn(h.total_marks)}` : " · অসম্পূর্ণ"}</small>
             <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
               <button className="mq-btn o sm" disabled={busy} onClick={() => openHist(h)}>{h.status === "submitted" ? "ফলাফল" : "চালিয়ে যান"}</button>
               {h.status === "submitted" && <button className="mq-btn sm" disabled={busy} onClick={() => retake(h)}>আবার দিন</button>}
+              <button className="mq-btn o sm" style={{ marginLeft: "auto", color: "#B3261E", borderColor: "#B3261E" }} disabled={busy} onClick={() => removeHist(h)}>মুছুন</button>
             </div>
           </div>)}
         </div>}
