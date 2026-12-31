@@ -27,3 +27,29 @@ export async function POST(req: Request) {
     },
   });
 }
+
+// অস্থায়ী পরীক্ষা: কোনো key-র মান দেখায় না, কোনো ডাটাও লেখে না
+export async function GET() {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+  const out: Record<string, unknown> = {
+    url_set: !!sbUrl,
+    key_set: !!key,
+    key_type: key.startsWith("sb_secret_") ? "secret" : key.startsWith("sb_publishable_") ? "publishable (ভুল)" : key.startsWith("eyJ") ? "jwt" : key ? "অচেনা" : "নেই",
+    key_has_space: key !== key.trim(),
+  };
+  if (sbUrl && key) {
+    try {
+      const r = await fetch(`${sbUrl}/rest/v1/rpc/guest_start_exam`, {
+        method: "POST",
+        headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_guest: crypto.randomUUID(), p_ip: "", p_fn: "check", a: {} }),
+      });
+      const d: any = await r.json().catch(() => ({}));
+      out.status = r.status;
+      out.result = d.message === "forbidden" ? "OK" : d.message;
+    } catch (e) {
+      out.result = (e as Error).message;
+    }
+  }
+  return Response.json(out, { headers: { "Cache-Control": "no-store" } });
+}
