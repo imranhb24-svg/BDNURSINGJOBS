@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import "./menu.css";
 
 const MODEL = "/exam-preparation?tab=" + encodeURIComponent("মডেল টেস্ট");
 const ICON = {
@@ -12,6 +13,7 @@ const ICON = {
   more: "M5 12h.01M12 12h.01M19 12h.01",
 };
 const MORE: [string, string, string][] = [
+  ["লগইন", "/account", "M14 4h6v16h-6M4 12h11M11 8l4 4-4 4"],
   ["ফলাফল", "/results", "M5 3h14v18H5zM8.5 12l2.5 2.5 4.5-5"],
   ["CV তৈরি", "/cv-service", "M6 3h9l4 4v14H6zM9 12h7M9 16h7"],
   ["নার্সিং শিক্ষা", "/courses", "M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"],

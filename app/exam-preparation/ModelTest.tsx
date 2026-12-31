@@ -82,7 +82,7 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
       <style>{CSS}</style>
       <div className="mt-hero">
         <i aria-hidden="true">🎯</i>
-        <div><h2>মডেল টেস্ট</h2><p>নিজেকে যাচাই করুন, সফলতার জন্য এগিয়ে যান!</p></div>
+        <div><h2>মডেল টেস্ট</h2><p>পরীক্ষা দিন, প্রস্তুতি যাচাই করুন!</p></div>
       </div>
       <div className="mt-stats">
         <div><i>?</i><span><b>{total === null ? "—" : bn(total)}</b>মোট প্রশ্ন</span></div>
