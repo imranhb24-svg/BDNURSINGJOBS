@@ -1,0 +1,12 @@
+.pm{display:grid;gap:12px;color:#3d0a35}
+.pm-card{border:1px solid #f0bfe3;border-radius:20px;background:linear-gradient(135deg,#fff,#fde6f6);padding:14px}
+.pm-dark{border:0;background:linear-gradient(135deg,#b0006d,#5c0038);color:#fff;text-align:center}
+.pm-gold{display:inline-block;background:#ffc933;color:#4a002e;border-radius:99px;padding:3px 12px;font-weight:700}
+.pm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-weight:700;font-size:14px}
+.pm-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pm-tile{display:flex;gap:8px;align-items:center;background:#fce4f6;border:1px solid #f0bfe3;border-radius:16px;padding:8px;font-weight:700;font-size:13px;line-height:1.35}
+.pm svg{flex:none;fill:#b0006d}
+.pm-row{display:flex;gap:14px;align-items:center;width:100%;padding:13px 2px;border:0;border-bottom:1px solid #edd3e8;background:none;font:inherit;font-weight:700;color:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.pm-row i{margin-left:auto;font-style:normal;color:#b0006d;font-size:22px}
+.pm-btn{display:block;width:100%;border:1px solid #b0006d;border-radius:99px;padding:12px;font:inherit;font-weight:700;background:linear-gradient(90deg,#b0006d,#7a004c);color:#fff;text-align:center;text-decoration:none;cursor:pointer}
+.pm-line{background:#fff;color:#8a0055}
