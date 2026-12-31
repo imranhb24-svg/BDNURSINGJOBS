@@ -81,15 +81,15 @@ export default function Account() {
         <div className="pm-ava"><Icon n="user" s={40} /></div>
         <div className="pm-info">
           <b>{me.name}<svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="ভেরিফায়েড" style={{ marginLeft: 6, verticalAlign: "-2px" }}><path fill="#1877F2" d="M12 1l2.6 2.1 3.3-.2.9 3.2 2.8 1.8L20.4 11l1.2 3.1-2.8 1.8-.9 3.2-3.3-.2L12 21l-2.6-2.1-3.3.2-.9-3.2-2.8-1.8L3.6 11 2.4 7.900l2.800-1.800.9-3.200 3.300.2z" /><path d="M7.500 11.200l3 3 6-6" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg></b>
-          <span className={me.premium ? "pm-gold" : "pm-free"}>{me.premium ? "👑 Premium" : "ফ্রি সদস্য"}</span>
-          <small>📞 {me.mobile}</small>
+          <span className={me.premium ? "pm-gold" : "pm-free"}>{me.premium ? <><Icon n="crown" s={14} /> Premium</> : "ফ্রি সদস্য"}</span>
+          <small><Icon n="phone" s={13} /> {me.mobile}</small>
           <small>সদস্যতা: {fmtDT(me.created)}</small>
           <small>ID: {me.id.slice(0, 8)}</small>
         </div>
         <div className="pm-side">
           <small>{me.premium ? "✅ প্রিমিয়াম সক্রিয়" : "🔒 প্রিমিয়াম নিষ্ক্রিয়"}</small>
           <small>{me.premium ? `মেয়াদ: ${fmtDT(me.until)}` : `৳${bn(me.price)} / ${bn(me.days)} দিন`}</small>
-          <button className="pm-btn" onClick={() => toggle("pay")}>{me.premium ? "Renew" : "👑 Premium নিন"}</button>
+          <button className="pm-btn" onClick={() => toggle("pay")}>{me.premium ? "Renew" : <><Icon n="crown" s={15} /> Premium নিন</>}</button>
         </div>
       </div>
       {tab === "pay" && (
@@ -104,7 +104,7 @@ export default function Account() {
       )}
       {msg && <p role="status">{msg}</p>}
       <div className="pm-panel">
-        <h3>👑 প্রিমিয়াম সুবিধাসমূহ</h3>
+        <h3><Icon n="crown" /> প্রিমিয়াম সুবিধাসমূহ</h3>
         <div className="pm-grid2">
           {FEATURES.map(([i, t, s, to]) => (
             <button className="pm-tile" key={t} onClick={() => !me.premium ? window.dispatchEvent(new Event("bnj-premium")) : to.startsWith("/") ? location.assign(to) : toggle(to)}>
@@ -138,7 +138,7 @@ export default function Account() {
         </div>
       )}
       <div className="pm-panel">
-        <h3>⚙️ অ্যাকাউন্ট অপশন</h3>
+        <h3><Icon n="gear" /> অ্যাকাউন্ট অপশন</h3>
         {row("edit", "user", "প্রোফাইল এডিট করুন", "নাম আপডেট করুন")}
         {tab === "edit" && <div className="sbx">{field("newname", "নতুন নাম")}<button className="pm-btn" onClick={() => run("update")}>সেভ করুন</button></div>}
         {row("pass", "lock", "পাসওয়ার্ড পরিবর্তন", "নিরাপত্তার জন্য")}

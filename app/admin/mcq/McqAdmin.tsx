@@ -107,7 +107,7 @@ function analyze(rows: string[][], existing: Set<string>): { items: PRow[]; fata
 
 const CSS = `
 .ma *{box-sizing:border-box}
-.ma{font-family:'BNJ Digits','SolaimanLipi','Hind Siliguri',sans-serif;background:#F6F1F5;min-height:100vh;color:#2A1E27;padding-bottom:60px}
+.ma{font-family:'Baloo Da 2','Hind Siliguri',sans-serif;background:#F6F1F5;min-height:100vh;color:#2A1E27;padding-bottom:60px}
 .ma a{color:inherit;text-decoration:none}
 .ma .top{background:#4A0029;color:#fff;position:sticky;top:0;z-index:10}
 .ma .top .in{max-width:1000px;margin:0 auto;padding:0 20px;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
