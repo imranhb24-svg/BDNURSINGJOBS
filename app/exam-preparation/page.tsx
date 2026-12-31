@@ -4,6 +4,7 @@ import SiteShell from "../components/SiteShell";
 import PageHead from "../components/PageHead";
 import ExamClient from "./ExamClient";
 import "./exam.css";
+import PremiumPopup from "./PremiumPopup";
 
 const base: Metadata = {
   title: "বিষয়ভিত্তিক MCQ | BDNursingJobs",
@@ -20,6 +21,7 @@ export default function Page() {
     <SiteShell>
       <PageHead title="বিষয়ভিত্তিক MCQ" crumb="বিষয়ভিত্তিক MCQ" intro="MCQ, কুইজ ও মডেল টেস্টের মাধ্যমে নিয়োগ ও ভর্তি বিষয়ভিত্তিক MCQ নিন।" />
       <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
+        <PremiumPopup />
         <ExamClient />
       </section>
     </SiteShell>

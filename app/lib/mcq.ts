@@ -2,14 +2,17 @@ import { sbUrl, sbKey } from "./supabase";
 
 // Supabase ফাংশন (RPC) ডাকার সহায়ক। ত্রুটির কোড Error.message-এ আসে।
 export async function rpc<T = any>(fn: string, args: Record<string, unknown>, token?: string): Promise<T> {
-  const r = await fetch(`${sbUrl}/rest/v1/rpc/${fn}`, {
+  // পরীক্ষা শুরু সার্ভারের মাধ্যমে হয়, যাতে দৈনিক সীমা যাচাই করা যায়
+  const start = /^(start_|retake_)/.test(fn);
+  const r = await fetch(start ? "/api/exam/start" : `${sbUrl}/rest/v1/rpc/${fn}`, {
     method: "POST",
-    headers: { apikey: sbKey, Authorization: `Bearer ${token || sbKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify(args),
+    headers: start ? { "Content-Type": "application/json" } : { apikey: sbKey, Authorization: `Bearer ${token || sbKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify(start ? { fn, args } : args),
   });
   const t = await r.text();
   let d: any = null;
   try { d = t ? JSON.parse(t) : null; } catch {}
+  if (d?.message === "daily_limit" && typeof window !== "undefined") window.dispatchEvent(new Event("bnj-premium"));
   if (!r.ok) throw new Error((d && d.message) || "error");
   return d as T;
 }
@@ -33,6 +36,8 @@ const ERR: Record<string, string> = {
   in_progress: "পরীক্ষা এখনো চলছে।",
   forbidden: "এই কাজের অনুমতি নেই।",
 };
+ERR.daily_limit = "আপনার আজকের দৈনিক পরীক্ষার সীমা শেষ।";
+ERR.free_questions = "ফ্রি পরীক্ষায় সর্বোচ্চ ২০টি প্রশ্ন নেওয়া যাবে।";
 ERR.all_seen = "এখানে আপনার জন্য নতুন প্রশ্ন আর বাকি নেই। “আগের তৈরি পরীক্ষা” থেকে আবার দিতে পারেন।";
 export const errText = (e: unknown) => ERR[(e as Error)?.message] || "সংযোগে সমস্যা হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।";
 

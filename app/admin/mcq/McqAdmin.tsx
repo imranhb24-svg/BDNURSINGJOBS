@@ -10,6 +10,7 @@ type Bank = Omit<Ques, "exam_id" | "position"> & { created_at?: string };
 type Att = { id: string; candidate_name: string; mobile: string; email: string | null; started_at: string; submitted_at: string | null; status: string; total_questions: number | null; correct_count: number | null; wrong_count: number | null; unanswered_count: number | null; total_marks: number | null; obtained_marks: number | null; percentage: number | null; passed: boolean | null };
 
 import Payments from "./Payments";
+import Members from "./Members";
 
 async function api(path: string, token: string, init: RequestInit = {}) {
   const r = await fetch(`${sbUrl}/rest/v1/${path}`, { ...init, headers: { apikey: sbKey, Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(init.headers || {}) } });
@@ -439,7 +440,7 @@ export default function McqAdmin() {
           {([["exams", "পরীক্ষা"], ["questions", "প্রশ্ন"], ["bank", "প্রশ্নব্যাংক"], ["results", "ফলাফল ও মেধা তালিকা"], ["pay", "পেমেন্ট"]] as const).map(([k, l]) => <button key={k} className={tab === k ? "gb on" : "gb"} onClick={() => setTab(k)}>{l}</button>)}
         </div>
 
-        {tab === "pay" && <Payments token={token} />}
+        {tab === "pay" && <><Payments token={token} /><Members token={token} /></>}
 
         {tab === "exams" && (<>
           <button className="pb" style={{ marginBottom: 14 }} onClick={() => editExam(null)}>+ নতুন পরীক্ষা</button>
