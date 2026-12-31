@@ -28,6 +28,15 @@ export default function BottomNav() {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState("");
   const [tapped, setTapped] = useState(""); // চাপ দেওয়ার সাথে সাথে হাইলাইট
+  const [member, setMember] = useState(false);
+  // লগইন বা লগআউট হলে পঞ্চম বাটন বদলে যায়
+  useEffect(() => {
+    const check = () => fetch("/api/member", { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"action":"me"}' })
+      .then((r) => r.json()).then((d) => setMember(!!d.id)).catch(() => {});
+    check();
+    window.addEventListener("bnj-auth", check);
+    return () => window.removeEventListener("bnj-auth", check);
+  }, [path]);
   useEffect(() => {
     const clear = () => setTapped("");
     clear();
@@ -65,7 +74,7 @@ export default function BottomNav() {
       {open && <div className="bnv-more">{MORE.map(([t, h, d]) => <A key={h} href={h} onClick={(e: React.MouseEvent) => go(e, h)}><Svg d={d} /><span>{t}</span></A>)}</div>}
       <nav className="bnv" aria-label="প্রধান মেনু">
         {items.map(([t, h, d, on]) => <A key={t} href={h} onClick={(e: React.MouseEvent) => go(e, h)} className={(tapped ? tapped === h : on && !open) ? "on" : ""} aria-current={on ? "page" : undefined}><Svg d={d} /><span>{t}</span></A>)}
-        <button type="button" className={more && !tapped ? "on" : ""} aria-expanded={open} onClick={() => setOpen(!open)}><Svg d={ICON.more} /><span>আরও</span></button>
+        {member ? <A href="/account" className={path.startsWith("/account") ? "on" : ""}><Svg d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6" /><span>প্রোফাইল</span></A> : <button type="button" className={more && !tapped ? "on" : ""} aria-expanded={open} onClick={() => setOpen(!open)}><Svg d={ICON.more} /><span>আরও</span></button>}
       </nav>
     </>
   );

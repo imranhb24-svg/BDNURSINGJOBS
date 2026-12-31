@@ -16,6 +16,7 @@ export async function POST(req: Request) {
     body: JSON.stringify(action === "update" ? { p_token: token, a: args ?? {} } : { p_action: action, p_token: token, p_guest: get(req, "bnj_gid") || null, p_ip: req.headers.get("cf-connecting-ip") ?? "", a: args ?? {} }),
   });
   const data: any = await r.json().catch(() => ({}));
+  if (action === "me" && data?.id && !data.premium) data.exams = [];
   const headers = new Headers({ "Cache-Control": "no-store" });
   if (data?.ok && (auth || action === "logout"))
     headers.set("Set-Cookie", `bnj_ms=${auth ? token : ""}; Path=/; Max-Age=${auth ? 2592000 : 0}; HttpOnly; Secure; SameSite=Lax`);

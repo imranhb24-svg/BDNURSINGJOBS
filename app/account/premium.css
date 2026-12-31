@@ -10,3 +10,19 @@
 .pm-row i{margin-left:auto;font-style:normal;color:#b0006d;font-size:22px}
 .pm-btn{display:block;width:100%;border:1px solid #b0006d;border-radius:99px;padding:12px;font:inherit;font-weight:700;background:linear-gradient(90deg,#b0006d,#7a004c);color:#fff;text-align:center;text-decoration:none;cursor:pointer}
 .pm-line{background:#fff;color:#8a0055}
+.pm{color:#4A0029;gap:9px}
+.pm small{display:block;font-weight:400;font-size:11.5px}
+.pm-head{display:flex;gap:10px;align-items:center;padding:10px}
+.pm-ava{border:3px solid #ffc933;border-radius:99px;background:#4A0029;padding:8px;display:flex}
+.pm .pm-ava svg{fill:#fff}
+.pm-info{flex:1;min-width:0;display:grid;justify-items:start;gap:2px}
+.pm-free{background:#eadfe7;border-radius:99px;padding:1px 10px;font-size:12px}
+.pm-side{width:112px;text-align:center;border-left:1px solid #f0bfe3;padding-left:8px;display:grid;gap:4px}
+.pm-side .pm-btn{padding:7px 4px;font-size:12px}
+.pm-panel{border:1px solid #f0bfe3;border-radius:16px;overflow:hidden;background:#fff}
+.pm-panel h3{margin:0;background:#4A0029;color:#fff;font-size:16px;padding:9px 12px}
+.pm-panel .pm-grid2{gap:6px;padding:6px}
+button.pm-tile{font:inherit;font-weight:700;font-size:12.5px;color:inherit;text-align:left;background:#fff;padding:9px 7px;cursor:pointer;min-width:0}
+.pm-tile span{flex:1}
+.pm-tile i{font-style:normal;color:#B0006D;font-size:20px}
+.pm-panel .pm-row{padding:8px 12px}

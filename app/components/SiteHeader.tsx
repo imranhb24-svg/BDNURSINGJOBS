@@ -3,6 +3,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import Ico from "./xicons";
+import Icon from "../account/Icon";
+import "./menu.css";
 import { LOGO, LOGO_W, LOGO_H } from "./logoData";
 
 type Item = { href: string; label: string; sub?: [string, string][] };
@@ -20,6 +22,11 @@ export default function SiteHeader() {
   const [open, setOpen] = useState(false);
   const path = usePathname() || "/";
   const on = (h: string) => (h === "/" ? path === "/" : h === "/articles" ? false : path.startsWith(h));
+  const item = (t: string, h: string, c: string, full?: boolean) => {
+    const A: any = full ? "a" : Link;
+    const icon: any = h === "/" ? "home" : h.startsWith("/jobs") ? "job" : h.startsWith("/exam") ? "book" : h === "/contact" ? "help" : h === "/account" ? "user" : "star";
+    return <A key={t} href={h} className={`mi ${c}`}><Icon n={icon} s={19} />{t}<i>›</i></A>;
+  };
   return (
     <header className="xhdr">
       <div className="wrap xbar">
@@ -53,12 +60,13 @@ export default function SiteHeader() {
       <nav className={open ? "xmnav open" : "xmnav"} onClick={() => setOpen(false)}>
         {nav.map((l) => (
           <div key={l.label}>
-            <Link href={l.href} className={on(l.href) ? "on" : ""}>{l.label}</Link>
-            {l.href === "/exam-preparation" && <a href="/exam-preparation?tab=exam" className="sub">মডেল টেস্ট</a>}
-            {l.sub && l.href === "/jobs" && l.sub.slice(1).map(([t, h]) => <Link key={t} href={h} className="sub">{t}</Link>)}
+            {item(l.label, l.href, on(l.href) ? "on" : "")}
+            {l.href === "/exam-preparation" && item("মডেল টেস্ট", "/exam-preparation?tab=exam", "sub", true)}
+            {l.sub && l.href === "/jobs" && l.sub.slice(1).map(([t, h]) => item(t, h, "sub"))}
           </div>
         ))}
-        <Link href="/contact">যোগাযোগ</Link>
+        {item("যোগাযোগ", "/contact", "")}
+        {item("লগইন / প্রোফাইল", "/account", "")}
       </nav>
     </header>
   );
