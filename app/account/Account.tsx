@@ -80,7 +80,7 @@ export default function Account() {
       <div className="pm-card pm-head">
         <div className="pm-ava"><Icon n="user" s={40} /></div>
         <div className="pm-info">
-          <b>{me.name}<svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="ভেরিফায়েড" style={{ marginLeft: 6, verticalAlign: "-2px" }}><path fill="#1877F2" d="M12 1l2.6 2.1 3.3-.2.9 3.2 2.8 1.8L20.4 11l1.2 3.1-2.8 1.8-.9 3.2-3.3-.2L12 21l-2.6-2.1-3.3.2-.9-3.2-2.8-1.8L3.6 11 2.4 7.900l2.800-1.800.9-3.200 3.300.2z" /><path d="M7.500 11.200l3 3 6-6" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg></b>
+          <b>{me.name}{me.premium && <svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="ভেরিফায়েড" style={{ marginLeft: 6, verticalAlign: "-2px" }}><path fill="#1877F2" d="M12 1l2.6 2.1 3.3-.2.9 3.2 2.8 1.8L20.4 11l1.2 3.1-2.8 1.8-.9 3.2-3.3-.2L12 21l-2.6-2.1-3.3.2-.9-3.2-2.8-1.8L3.6 11 2.4 7.900l2.800-1.800.9-3.200 3.300.2z" /><path d="M7.500 11.200l3 3 6-6" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>}</b>
           <span className={me.premium ? "pm-gold" : "pm-free"}>{me.premium ? <><Icon n="crown" s={14} /> Premium</> : "ফ্রি সদস্য"}</span>
           <small><Icon n="phone" s={13} /> {me.mobile}</small>
           <small>সদস্যতা: {fmtDT(me.created)}</small>
