@@ -27,7 +27,17 @@ export default function CoursesView({ rows }: { rows: CourseRow[] }) {
       {shown.length > 0 && (
         <>
           <h2 className="sech hl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B0006D" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z" /></svg>জনপ্রিয় কোর্স</h2>
-          <div className="mc-list">
+          <div className="mc-list crs">
+            <style>{`
+.crs .xr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:#FCE4F1;border:1px solid #EFB0D6;border-radius:22px;padding:16px}
+.crs .xr-main{display:contents}
+.crs .xr-book{grid-area:1/1;width:44px;height:52px;min-height:0}
+.crs .xr-book>svg{display:none}.crs .xr-book:has(>svg){background:none}.crs .xr-book:has(>svg)::after{content:"📕";font-size:36px}
+.crs .xr-main>a{grid-area:1/2/2/4}
+.crs .xr-main>small{grid-column:1/-1}
+.crs .xr-go{grid-column:1/3;justify-content:center;text-align:center;border-radius:999px;padding:12px;background:#A80A6E;color:#fff}
+.crs .xr>:last-child{grid-column:3;margin:0}
+            `}</style>
             {shown.map((r) => <MediaCard key={r.id} href={`/courses/${r.id}`} img={r.image_url} title={r.title} badges={r.badges} desc={r.summary} btn="এনরোল করুন" />)}
           </div>
           <EndBanner href="/exam-preparation" btn="পরীক্ষা দিন" />

@@ -83,14 +83,10 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
       <div className="mt-hero">
         <i aria-hidden="true">🎯</i>
         <div><h2>মডেল টেস্ট</h2><p>পরীক্ষা দিন, প্রস্তুতি যাচাই করুন!</p></div>
-      </div>
-      <div className="mt-stats">
-        <div><i>?</i><span><b>{total === null ? "—" : bn(total)}</b>মোট প্রশ্ন</span></div>
-        <div><i>📚</i><span><b>{bn(SUBJECTS.length)}</b>বিষয়</span></div>
-        <div><i>🏆</i><span>প্রস্তুত হোন<br />এগিয়ে যান</span></div>
+        <strong>আজকের চর্চা,<br />আগামীর সাফল্য</strong>
       </div>
 
-      <h3 className="mt-title">📖 বিষয় নির্বাচন করুন</h3>
+      <h3 className="mt-title">📖 বিষয় নির্বাচন করুন<small>অন্তত একটি বিষয় বেছে নিন</small></h3>
       <div className="mt-grid">
         {SUBJECTS.map((s) => {
           const on = picked.includes(s.g) && !none(s.g);
@@ -115,7 +111,7 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
         <div>🕒<span>মোট প্রশ্ন<b>{bn(sum)}টি</b></span></div>
         <div>⏱️<span>সময়<b>{bn(sum)} মিনিট</b></span></div>
       </div>
-      <p className="mt-neg">{neg > 0 ? `প্রতি ভুল উত্তরে ${neg === 0.5 ? "০.৫০" : bn(neg)} নম্বর কাটা` : "নেগেটিভ মার্ক নেই"}</p>
+      <p className="mt-neg">{neg > 0 ? `* প্রতি ভুল উত্তরে ${neg === 0.5 ? "০.৫০" : bn(neg)} নম্বর কাটা *` : "নেগেটিভ মার্ক নেই"}</p>
 
       {(err || problem) && <p role="alert" className="mt-msg">{err || problem}{!avail && err && <button type="button" onClick={load}>আবার চেষ্টা</button>}</p>}
       <StartBox form={form} setForm={setForm} onGo={go} onShare={problem ? undefined : share} shared={shared} disabled={!!problem} busy={busy} />
@@ -202,4 +198,23 @@ const CSS = `
 .mt .mt-sum span{display:flex;align-items:baseline;gap:5px}
 .mt .mt-sum b{font-size:15px}
 @media (prefers-reduced-motion:reduce){.mt *{transition:none!important}}
+
+.mt .mt-hero{background:linear-gradient(100deg,#5B0A3C,#A80A6E);border:2px solid #FFD27A;color:#fff;padding:18px 14px}
+.mt .mt-hero h2{color:#FFE7A3;margin:0}.mt .mt-hero p{color:#fff;margin:0}
+.mt .mt-hero>strong{margin-left:auto;border-left:1px solid #FFD27A;padding-left:12px;color:#FFE7A3;font-size:16px;line-height:1.5}
+.mt .mt-title{display:block;text-align:center;background:linear-gradient(100deg,#5B0A3C,#A80A6E);color:#fff;border-radius:999px;padding:10px;margin:14px 0 12px}
+.mt .mt-title small{display:block;font-size:14px;font-weight:400}
+.mt .mt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mt .mt-card{display:flex;flex-direction:row;align-items:center;gap:8px;text-align:left;background:#FCE4F1;border:1px solid #EFB0D6;border-radius:18px;padding:12px 10px;min-height:76px}
+.mt .mt-card>i{background:#fff!important;border-radius:50%;width:36px;height:36px;flex:none;display:grid;place-items:center}
+.mt .mt-card>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.mt .mt-card>em{position:static;width:20px;height:20px;flex:none;border-radius:50%;border:2px solid #9C6B87;background:transparent;display:grid;place-items:center}
+.mt .mt-card[aria-pressed="true"]>em{background:#A80A6E;border-color:#A80A6E;color:#fff}
+.mt .mt-card:disabled{opacity:.65}
+.mt .mt-sum{display:flex;justify-content:space-around;background:linear-gradient(100deg,#5B0A3C,#A80A6E);color:#fff;border:0;border-radius:14px;padding:12px}
+.mt .mt-sum div{display:flex;gap:6px;align-items:center;background:none;border:0;color:#fff}
+.mt .mt-sum span{display:flex;flex-direction:row;gap:5px;color:#fff}.mt .mt-sum b{color:#fff}
+.mt .mt-neg{text-align:center;color:#B0006D;background:none;border:0}
+.mt .sb-go{width:100%;border:0;border-radius:999px;padding:15px;background:linear-gradient(100deg,#5B0A3C,#A80A6E);color:#fff;font-weight:700}
+.mt .sb-go:disabled{background:#8C6880}
 `;

@@ -78,21 +78,9 @@ export default function Account() {
     <div className="pm">
       <PremiumPopup />
       <div className="pm-card pm-head">
-        <div className="pm-ava" style={{ overflow: "hidden", padding: 0 }}>
-<svg viewBox="0 0 80 80" width="100%" height="100%" role="img" aria-label="নার্স অবতার">
-<rect width="80" height="80" fill="#FCE4F1"/>
-<path d="M19 50C14 20 27 14 40 14s26 6 21 36l-6 8H25z" fill="#5B0A3C"/>
-<path d="M12 80c2-17 13-23 28-23s26 6 28 23z" fill="#A80A6E"/>
-<path d="M32 58l8 10 8-10z" fill="#fff"/>
-<ellipse cx="40" cy="40" rx="14" ry="16" fill="#F2C3A0"/>
-<path d="M26 35c9 0 18-3 22-8 1 4 3 7 6 8 0-10-6-16-14-16s-14 6-14 16z" fill="#5B0A3C"/>
-<path d="M25 24l3-14q12-5 24 0l3 14q-15-6-30 0z" fill="#fff"/>
-<path d="M38 11h4v3h3v4h-3v3h-4v-3h-3v-4h3z" fill="#C4117F"/>
-<circle cx="35" cy="41" r="1.7" fill="#3A1028"/><circle cx="45" cy="41" r="1.7" fill="#3A1028"/>
-<path d="M35 48q5 4 10 0" stroke="#8C2F4F" strokeWidth="1.8" fill="none" strokeLinecap="round"/>
-</svg></div>
+        <div className="pm-ava"><Icon n="user" s={40} /></div>
         <div className="pm-info">
-          <b>{me.name}</b>
+          <b>{me.name}<svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="ভেরিফায়েড" style={{ marginLeft: 6, verticalAlign: "-2px" }}><path fill="#1877F2" d="M12 1l2.6 2.1 3.3-.2.9 3.2 2.8 1.8L20.4 11l1.2 3.1-2.8 1.8-.9 3.2-3.3-.2L12 21l-2.6-2.1-3.3.2-.9-3.2-2.8-1.8L3.6 11 2.4 7.900l2.800-1.800.9-3.200 3.300.2z" /><path d="M7.500 11.200l3 3 6-6" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg></b>
           <span className={me.premium ? "pm-gold" : "pm-free"}>{me.premium ? "👑 Premium" : "ফ্রি সদস্য"}</span>
           <small>📞 {me.mobile}</small>
           <small>সদস্যতা: {fmtDT(me.created)}</small>
