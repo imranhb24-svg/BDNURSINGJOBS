@@ -16,8 +16,14 @@ export default function InstallPrompt() {
     const apple = /iphone|ipad|ipod/i.test(navigator.userAgent);
     if (!apple && !/android/i.test(navigator.userAgent)) return;
     setIos(apple);
-    try { if (!sessionStorage.getItem(KEY)) { setShow(true); sessionStorage.setItem(KEY, "1"); } } catch { setShow(true); }
-    const onPrompt = () => setEv((window as any).__bnjInstall || null);
+    const open = () => {
+      try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, "1"); } catch {}
+      setShow(true);
+    };
+    navigator.serviceWorker?.register("/sw.js").catch(() => {});
+    if (apple) open();
+    // Android-এ সরাসরি যোগ করা গেলেই কেবল পপআপ দেখায়
+    const onPrompt = () => { const p = (window as any).__bnjInstall; if (p) { setEv(p); open(); } };
     onPrompt();
     const onDone = () => setShow(false);
     window.addEventListener("bnj-install", onPrompt);

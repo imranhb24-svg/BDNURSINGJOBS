@@ -32,7 +32,7 @@ function SubjectRow({ name, total, onTitle, onRead, onExam }: { name: string; to
   const d = PATHS.find(([r]) => r.test(name))?.[1] || BOOK;
   return (
     <div className="xr">
-      <span className="xr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={d} /></svg></span>
+      <span className="xr-ic" aria-hidden="true">{topicIcon(name) ? <span style={{ fontSize: 20, lineHeight: 1 }}>{topicIcon(name)}</span> : <svg viewBox="0 0 24 24"><path d={d} /></svg>}</span>
       <span className="xr-main" onClick={onTitle}><b>{bnName(name)}</b><small>{onTitle ? "টপিক দেখতে চাপুন" : `${bn(total)}টি প্রশ্ন`}</small></span>
       <button type="button" className="xr-read" disabled={!total} onClick={onRead}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={BOOK} /></svg>পড়ুন</button>
       <button type="button" className="xr-go" disabled={!total} onClick={onExam}>▶ পরীক্ষা দিন</button>
@@ -60,6 +60,22 @@ const bnName = (n: string) => BN[n] || n;
 const PARTS: Record<string, string[]> = { "বাংলা": ["বাংলা ব্যাকরণ", "বাংলা সাহিত্য"], "ইংরেজি": ["English Grammar", "English Literature"], "সাধারণ জ্ঞান": ["বাংলাদেশ", "আন্তর্জাতিক", "বিজ্ঞান ও ICT"] };
 // নির্ধারিত টপিক তালিকার কোথায় পরের ভাগ শুরু
 const CUTS: Record<string, number[]> = { "বাংলা": [10], "ইংরেজি": [12], "সাধারণ জ্ঞান": [5, 10] };
+const PART_LOOK: Record<string, [string, string, string]> = {
+  "বাংলা ব্যাকরণ": ["✍️", "#E9D9FF", "ব্যাকরণ ও বানান"], "বাংলা সাহিত্য": ["📚", "#FFDDB8", "কবি ও রচনা"],
+  "English Grammar": ["Aa", "#CDF2D5", "Rules ও Usage"], "English Literature": ["🖋️", "#CFE6FF", "Writers ও Works"],
+  "বাংলাদেশ": ["🇧🇩", "#CDF2D5", "ইতিহাস ও বিষয়াবলি"], "আন্তর্জাতিক": ["🌍", "#CFE6FF", "বিশ্ব বিষয়াবলি"], "বিজ্ঞান ও ICT": ["🔬", "#FFDDB8", "বিজ্ঞান ও প্রযুক্তি"],
+};
+// টপিকের ক্রম অনুযায়ী ছোট আইকন
+const TOPIC_ICONS: Record<string, string[]> = {
+  "বাংলা": ["🔤", "🔗", "👥", "🎯", "🧩", "⏳", "✅", "🔁", "💬", "🦉", "🏛️", "🪶", "🎭", "👤", "🏆"],
+  "English": ["🧱", "⏰", "🔄", "🗣️", "🅰️", "📍", "🏗️", "🔀", "✅", "📊", "🔁", "💬", "🏛️", "✒️", "📖", "🏆"],
+  "Nursing Technical": ["🩺", "🏥", "🫀", "💊", "🤰", "👶", "🏘️", "🧠", "🚑", "📋"],
+  "General Knowledge": ["🇧🇩", "⚖️", "🗺️", "💰", "📰", "🏺", "🏢", "🤝", "🏙️", "🌐", "🔬", "💻"],
+};
+const topicIcon = (name: string) => {
+  for (const [s, list] of Object.entries(TOPIC_ICONS)) { const i = TAXONOMY[s]?.findIndex((t) => t.name === name) ?? -1; if (i >= 0) return list[i]; }
+  return "";
+};
 // বিষয়ের ক্রম; তালিকায় নেই এমন নাম শেষে যাবে
 const rank = (n: string) => { const i = SUBJECTS.indexOf(n); return i < 0 ? SUBJECTS.length : i; };
 const PER = [5, 10, 15, 20, 25, 30, 40, 50];
@@ -222,7 +238,13 @@ export default function BankExam({ group: grp, onStart }: { group: string; onSta
           <button type="button" className="go" onClick={() => setExam(study)}>পরীক্ষা দিন</button>
         </div>
       </div> : <div>
-        {cur && two && <div className="xpart">{two.map((n, k) => <button type="button" key={n} className={part === k ? "on" : ""} onClick={() => setPart(k)}>{n}</button>)}</div>}
+        {cur && two && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 8, marginBottom: 10 }}>{two.map((n, k) => {
+          const [ic, bg, note] = PART_LOOK[n], on = part === k;
+          return <button type="button" key={n} aria-pressed={on} onClick={() => setPart(k)} style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 64, padding: 8, textAlign: "left", font: "inherit", cursor: "pointer", borderRadius: 16, color: "#24101C", border: on ? "2px solid #9A0064" : "1px solid #F0E1EA", background: on ? "#FDE8F4" : "#fff", boxShadow: "0 8px 20px -10px #7a005038" }}>
+            <span aria-hidden="true" style={{ width: 36, height: 36, flex: "none", borderRadius: "50%", display: "grid", placeItems: "center", background: bg, fontSize: 17, fontWeight: 700 }}>{ic}</span>
+            <span style={{ minWidth: 0, lineHeight: 1.3 }}><b style={{ display: "block", fontSize: 15 }}>{n}</b><small style={{ fontSize: 11, color: "#6F5965" }}>{note}</small></span>
+          </button>;
+        })}</div>}
         {cur ? <>
           {(TAXONOMY[cur.subject]
             // নির্ধারিত বিষয়ে শুধু নির্ধারিত মূল টপিক, নির্দিষ্ট ক্রমে
