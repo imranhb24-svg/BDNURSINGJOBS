@@ -95,7 +95,7 @@ export default async function HomePage() {
   const stats = [
     { i: "M9 11l3 3 8-8M20 12v7H4V5h11", v: num(mcq), l: "মোট MCQ প্রশ্ন" },
     { i: "M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15.5c3-1 8 .5 8 4.5", v: num(attempts === null ? null : Number(attempts)), l: "পরীক্ষায় অংশগ্রহণ" },
-    { i: "M6 3h9l4 4v14H6zM9 12h7M9 16h7", v: bn(Number(st.counters.cv) || 0), l: "CV তৈরি" },
+    { i: "M6 3h9l4 4v14H6zM9 12h7M9 16h7", v: st.counters.cv.trim() || "০", l: "CV তৈরি" },
   ];
   // Featured চাকরির পর বাকি চলমান চাকরি দিয়ে কলামটি ভরা হয়
   const listJobs = [...jobs.filter((j) => !isClosed(j.deadline)), ...recent.filter((j) => !isClosed(j.deadline) && !jobs.some((f) => f.id === j.id))].slice(0, 5);
