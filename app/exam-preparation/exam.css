@@ -54,3 +54,9 @@
 .sbx .sb-share{display:flex;align-items:center;justify-content:center;gap:8px;align-self:center;padding:7px 18px;border-radius:30px;border:1.5px solid #A4006B;background:#fff;color:#8A0059;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 /* রেজিস্ট্রেশন ফর্মেও একই রং */
 .sbx.sbx-reg .mq-in{background:#fff}
+
+.mq-tabs[hidden],[role="tablist"][hidden]{display:none!important}
+.mt-hero{padding:22px 18px!important;gap:14px!important;border:2px solid #ffd97a!important;box-shadow:0 8px 22px #4A002940}
+.mt-hero>*:first-child{font-size:52px!important;width:auto!important;height:auto!important}
+.mt-hero h2{font-size:30px!important;line-height:1.25;color:#ffd97a}
+.mt-hero p{font-size:15px!important;font-weight:600;margin-top:4px}

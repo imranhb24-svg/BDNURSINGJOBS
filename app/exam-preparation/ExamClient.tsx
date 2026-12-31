@@ -1,5 +1,6 @@
 "use client";
 import BankExam, { GROUPS, groupsOf } from "./BankExam";
+import { useMemberForm } from "./StartBox";
 import ModelTest from "./ModelTest";
 import { groupOf } from "./links";
 import { useEffect, useRef, useState } from "react";
@@ -194,6 +195,7 @@ export default function ExamClient() {
   const [sel, setSel] = useState<ExamInfo | null>(null);
   const [trx, setTrx] = useState("");
   const [form, setForm] = useState({ name: "", mobile: "", email: "" });
+  const isMember = useMemberForm(form, setForm);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [ses, setSes] = useState<Session | null>(null);
@@ -508,8 +510,8 @@ export default function ExamClient() {
     return wrap(
       <>
         {err && <div className="mq-err">{err} <button className="mq-btn o sm" style={{ marginLeft: 8 }} onClick={loadList}>আবার চেষ্টা</button></div>}
-        <div className="mq-chips" role="tablist">
-          {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => chooseTab(t)}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "লাইভ পরীক্ষা" : t}</button>)}
+        <div className="mq-chips" role="tablist" hidden={filter === "মডেল টেস্ট"}>
+          {filter !== "মডেল টেস্ট" && types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => chooseTab(t)}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "লাইভ পরীক্ষা" : t}</button>)}
         </div>
         {filter !== "মডেল টেস্ট" && <div className="xs">
           <div><i>?</i><span><b>{total === null ? "—" : bn(total)}</b>মোট প্রশ্ন</span></div>
@@ -563,8 +565,8 @@ export default function ExamClient() {
         <h2 style={{ margin: "8px 0 4px", fontSize: 22 }}>{sel.title}</h2>
         <p style={{ margin: "0 0 14px", color: "#4B3A45" }}>{bn(sel.question_count)}টি প্রশ্ন · {bn(sel.total_marks)} নম্বর · {bn(sel.duration_minutes)} মিনিট{sel.negative_marking > 0 ? ` · প্রতি ভুল উত্তরে প্রশ্নের নম্বরের ${bn(sel.negative_marking)} অংশ কাটা যাবে` : ""}</p>
         <div className="sbx sbx-reg">
-          <label className="mq-lab">পুরো নাম *<input className="mq-in" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoComplete="name" /></label>
-          <label className="mq-lab">মোবাইল নম্বর *<input className="mq-in" inputMode="tel" placeholder="01XXXXXXXXX" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} autoComplete="tel" /></label>
+          {!isMember && <label className="mq-lab">পুরো নাম *<input className="mq-in" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoComplete="name" /></label>}
+          {!isMember && <label className="mq-lab">মোবাইল নম্বর *<input className="mq-in" inputMode="tel" placeholder="01XXXXXXXXX" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} autoComplete="tel" /></label>}
           <label className="mq-lab">ইমেইল (ঐচ্ছিক)<input className="mq-in" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" /></label>
         </div>
         <p style={{ fontSize: 14, color: "#6B5863", lineHeight: 1.5 }}>আপনার তথ্য শুধু পরীক্ষার ফল ও মেধা তালিকার জন্য ব্যবহার হবে, প্রকাশ্যে দেখানো হবে না। শুরু করলেই সময় গণনা শুরু হবে। পাতা রিফ্রেশ করলেও সময় থামবে না এবং সময় শেষ হলে উত্তর নিজে থেকে জমা হবে।</p>
