@@ -155,5 +155,13 @@ const CSS = `
 .mt-msg{margin:0 0 8px;text-align:center;color:#A32020}.mt-msg button{border:0;background:none;text-decoration:underline}
 .mt .sb-go{width:100%;border:0;border-radius:99px;padding:16px;font-size:20px;background:linear-gradient(100deg,#8A0059,#E0087F);color:#fff;box-shadow:0 10px 20px -8px #b0006d99}
 .mt .sb-go:disabled{background:#A9789A;box-shadow:none;cursor:not-allowed}
+/* প্রোফাইল পাতার রঙ: সাদা কার্ড, হালকা বর্ডার, একই হেডার গ্রেডিয়েন্ট */
+.mt-hero,.mt-title,.mt-sum{background:linear-gradient(100deg,#7a0050,#b5096f);box-shadow:0 4px 14px #b0006d14}
+.mt-card,.mt-count{background:#fff;border:1.5px solid #f0bfe3;box-shadow:0 4px 14px #b0006d12}
+.mt-card[aria-pressed="true"]{background:#fdeaf6;border-color:#b0006d;box-shadow:none}
+.mt-neg{background:#fdeaf6;border-color:#f0bfe3;color:#8a0055}
+.mt .sbx{background:none;border:0;box-shadow:none;padding:0}
+.mt .sb-go{background:linear-gradient(90deg,#b0006d,#7a004c);box-shadow:0 4px 14px #b0006d26}
+.mt .sb-go:disabled{background:#b0006d;opacity:.5;box-shadow:none}
 @media (max-width:380px){.mt-hero>strong{display:none}.mt-card{flex-direction:column;text-align:center}}
 `;

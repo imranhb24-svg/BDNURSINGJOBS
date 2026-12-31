@@ -61,3 +61,10 @@ button.pm-tile:nth-child(6)>svg:first-child{background:#ffe6e6;fill:#c0353f}
 .pm-row{font-size:16px;min-height:58px}
 .pm-row span{flex:1;min-width:0}
 @media (max-width:380px){.pm-head{flex-wrap:wrap}.pm-side{width:100%;border-left:0;border-top:1px solid #f0bfe3;padding:8px 0 0}.pm-panel .pm-grid2{grid-template-columns:1fr}}
+
+/* আইকন লেখার পাশেই থাকবে (Tailwind svg-কে block করে) */
+.pm-info>b{display:flex;align-items:center;flex-wrap:wrap}
+.pm-info>small,.pm .pm-btn{display:flex;align-items:center;gap:5px}
+.pm .pm-btn{justify-content:center}
+.pm-gold{display:inline-flex;align-items:center;gap:5px}
+.pm-gold svg{fill:#b0006d}
