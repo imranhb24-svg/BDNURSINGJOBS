@@ -7,6 +7,7 @@ import { GlobalSearch } from "./SearchUI";
 import Ico from "./xicons";
 import WhatsAppButton from "./WhatsAppButton";
 import BottomNav from "./BottomNav";
+import InstallPrompt from "./InstallPrompt";
 import { css } from "./siteCss";
 import { LOGO_WHITE, LOGO_W, LOGO_H } from "./logoData";
 import { getSettings } from "../lib/settings";
@@ -74,6 +75,7 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
       </footer>
       <WhatsAppButton />
       <BottomNav />
+      <InstallPrompt />
     </div>
   );
 }
