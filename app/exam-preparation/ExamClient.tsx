@@ -2,6 +2,7 @@
 import BankExam, { GROUPS, groupsOf } from "./BankExam";
 import { useMemberForm } from "./StartBox";
 import ModelTest from "./ModelTest";
+import { sbUrl, sbKey } from "../lib/supabase";
 import { groupOf } from "./links";
 import { useEffect, useRef, useState } from "react";
 import { rpc, errText, bn, fmtDT, fmtDur, TYPE_LABEL } from "../lib/mcq";
@@ -178,9 +179,11 @@ export default function ExamClient() {
   const [view, setView] = useState<"loading" | "list" | "register" | "exam" | "result">("loading");
   const [exams, setExams] = useState<ExamInfo[]>([]);
   const [filter, setFilter] = useState("all");
-  const [total, setTotal] = useState<number | null>(null);
+  const [stats, setStats] = useState<Record<string, string>>({});
   useEffect(() => {
-    rpc<{ total: number }[]>("mcq_study_index", {}).then((l) => setTotal((l || []).reduce((n, x) => n + (Number(x.total) || 0), 0))).catch(() => {});
+    // অ্যাডমিনের হাতে দেওয়া সংখ্যা; ডাটাবেস থেকে গোনা হয় না
+    fetch(`${sbUrl}/rest/v1/site_settings?key=eq.mcq_stats&select=value`, { headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` }, cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : [])).then((d: any) => setStats(d?.[0]?.value || {})).catch(() => {});
   }, []);
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
@@ -513,11 +516,13 @@ export default function ExamClient() {
         <div className="mq-chips" role="tablist" hidden={filter === "মডেল টেস্ট"}>
           {filter !== "মডেল টেস্ট" && types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => chooseTab(t)}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "লাইভ পরীক্ষা" : t}</button>)}
         </div>
-        {filter !== "মডেল টেস্ট" && <div className="xs">
-          <div><i>?</i><span><b>{total === null ? "—" : bn(total)}</b>মোট প্রশ্ন</span></div>
-          <div><i>📖</i><span><b>৪</b>বিষয়</span></div>
-          <div><i>🚀</i><span>প্রস্তুত হোন<br />এগিয়ে যান</span></div>
-        </div>}
+        {filter !== "মডেল টেস্ট" && (() => {
+          const shown = ([["q", "?", "মোট প্রশ্ন"], ["t", "📖", "মোট টপিক"], ["e", "🚀", "মোট পরীক্ষার্থী"]] as const)
+            .filter(([k]) => stats[`${k}_on`] !== "no" && stats[k]);
+          return shown.length > 0 && <div className="xs" style={{ gridTemplateColumns: `repeat(${shown.length},minmax(0,1fr))` }}>
+            {shown.map(([k, ic, label]) => <div key={k}><i>{ic}</i><span style={{ minWidth: 0, overflowWrap: "anywhere" }}><b>{stats[k].replace(/[0-9]/g, (c) => "০১২৩৪৫৬৭৮৯"[Number(c)])}</b>{label}</span></div>)}
+          </div>;
+        })()}
         {filter === "মডেল টেস্ট" ? <ModelTest onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} /> : filter !== "all" && <BankExam key={filter} group={filter} onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} />}
         {filter === "মডেল টেস্ট" && (hist as any[]).some((h) => h.is_auto) && <div className="panel" style={{ marginBottom: 14 }}>
           <b>আগের তৈরি পরীক্ষা</b>

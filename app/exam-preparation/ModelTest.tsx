@@ -1,10 +1,11 @@
 "use client";
 import StartBox from "./StartBox";
-import { SLUG, groupOf, examUrl } from "./links";
+import { SLUG, groupOf, examUrl, code } from "./links";
 import { useEffect, useState, type ReactNode } from "react";
 import Icon from "../account/Icon";
 import { rpc, errText, bn } from "../lib/mcq";
 
+type Info = Record<string, { total: number; topics: { t: string; n: number }[] }>;
 const SUBJECTS = [
   { g: "বাংলা", name: "বাংলা", note: "ব্যাকরণ ও সাহিত্য", mark: "অ", c: "#A4006B" },
   { g: "ইংরেজি", name: "English", note: "Grammar ও Literature", mark: "A", c: "#D6338F" },
@@ -12,10 +13,14 @@ const SUBJECTS = [
   { g: "নার্সিং টেকনিক্যাল", name: "Nursing Technical", note: "নার্সিংয়ের মূল বিষয়সমূহ", mark: "✚", c: "#EF7FB8" },
 ];
 export default function ModelTest({ onStart }: { onStart: (d: any, form: { name: string; mobile: string; email: string }) => void }) {
-  const [avail, setAvail] = useState<Record<string, number> | null>(null);
+  const [info, setInfo] = useState<Info | null>(null);
   const [neg, setNeg] = useState(0);
   const [picked, setPicked] = useState<string[]>([]);
-  const [per, setPer] = useState<Record<string, number>>({});
+  const [byTopic, setByTopic] = useState<Record<string, boolean>>({});
+  const [topics, setTopics] = useState<Record<string, string[]>>({});
+  const [marks, setMarks] = useState(20);
+  const [premium, setPremium] = useState(false);
+  const [minutes, setMinutes] = useState("");
   const [form, setForm] = useState({ name: "", mobile: "", email: "" });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -23,59 +28,86 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
 
   function load() {
     setErr("");
-    rpc<Record<string, number>>("model_test_availability", {}).then((d) => setAvail(d || {})).catch(() => setErr("প্রশ্নের তথ্য লোড হয়নি।"));
+    return rpc<Info>("model_test_topics", {}).then((d) => { setInfo(d || {}); return d || {}; }).catch(() => { setErr("প্রশ্নের তথ্য লোড হয়নি।"); return null; });
   }
   useEffect(() => {
-    load();
-    rpc<number>("mcq_bank_negative", {}).then((n) => setNeg(Number(n) || 0)).catch(() => {});
-    try { const p = JSON.parse(localStorage.getItem("bnj_mcq_profile") || "null"); if (p) setForm((f) => ({ ...f, ...p })); } catch {}
-    // শেয়ার করা লিংক
+    // শেয়ার করা লিংক: ?mt=english-gk&n=40&t=english:কোড.কোড (পুরনো mt=english10-gk5 লিংকও চলে)
     const q = new URLSearchParams(window.location.search);
-    const short = (q.get("mt") || "").split("-").map((x) => x.match(/^([a-z]+)(\d+)$/)).filter(Boolean) as RegExpMatchArray[];
-    // পুরনো লিংকও (g, c) কাজ করবে
-    const g = short.length ? short.map((x) => groupOf(x[1]) || "") : (q.get("g") || "").split(",");
-    const c = short.length ? short.map((x) => Number(x[2])) : (q.get("c") || "").split(",").map(Number);
-    const ok = g.map((x, i) => [x, c[i]] as const).filter(([x, n]) => SUBJECTS.some((s) => s.g === x) && Number.isInteger(n) && n > 0 && n <= 100);
-    if (ok.length) { setPicked(ok.map(([x]) => x)); setPer(Object.fromEntries(ok)); }
+    const parts = (q.get("mt") || "").split("-").map((x) => x.match(/^([a-z]+)(\d*)$/)).filter(Boolean) as RegExpMatchArray[];
+    const linked = parts.map((x) => [groupOf(x[1]) || "", Number(x[2]) || 0] as const).filter(([g]) => SUBJECTS.some((s) => s.g === g));
+    if (linked.length) {
+      setPicked(SUBJECTS.map((s) => s.g).filter((g) => linked.some(([x]) => x === g)));
+      const n = Number(q.get("n")) || linked.reduce((a, [, c]) => a + c, 0);
+      if (n > 0) setMarks(Math.min(100, Math.floor(n)));
+    }
+    load().then((d) => {
+      if (!d) return;
+      (q.get("t") || "").split("_").filter(Boolean).forEach((part) => {
+        const [slug, codes = ""] = part.split(":"); const g = groupOf(slug);
+        if (!g) return;
+        const want = codes.split(".");
+        setByTopic((p) => ({ ...p, [g]: true }));
+        setTopics((p) => ({ ...p, [g]: (d[g]?.topics || []).filter((x) => want.includes(code(g, x.t))).map((x) => x.t) }));
+      });
+    });
+    rpc<number>("mcq_bank_negative", {}).then((n) => setNeg(Number(n) || 0)).catch(() => {});
+    fetch("/api/member", { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"action":"me"}' })
+      .then((r) => r.json()).then((d) => setPremium(!!d.premium)).catch(() => {});
+    try {
+      const p = JSON.parse(localStorage.getItem("bnj_mcq_profile") || "null"); if (p) setForm((f) => ({ ...f, ...p }));
+      setMinutes(localStorage.getItem("bnj_minutes") || "");
+    } catch {}
   }, []);
 
-  const toggle = (g: string) => {
-    const on = picked.includes(g);
-    setPicked(SUBJECTS.map((s) => s.g).filter((x) => (x === g ? !on : picked.includes(x))));
-    setPer((p) => ({ ...p, [g]: on ? 0 : Math.min(10, avail?.[g] ?? 10) })); setErr(""); setShared("");
-  };
-  const set = (g: string, n: number) => { setPer((p) => ({ ...p, [g]: Math.max(0, Math.min(100, Math.floor(n) || 0)) })); setErr(""); setShared(""); };
-
-  const none = (g: string) => !!avail && !avail[g];
+  const touch = () => { setErr(""); setShared(""); };
+  const none = (g: string) => !!info && !info[g]?.total;
   const chosen = SUBJECTS.filter((s) => picked.includes(s.g) && !none(s.g));
-  const sum = chosen.reduce((n, s) => n + (per[s.g] || 0), 0);
-  const short = avail ? chosen.filter((s) => (per[s.g] || 0) > (avail[s.g] || 0)) : [];
-  const problem = !avail ? "লোড হচ্ছে..." : !chosen.length ? "অন্তত একটি বিষয় বেছে নিন।"
-    : chosen.some((s) => !per[s.g]) ? "নির্বাচিত প্রতিটি বিষয়ে অন্তত ১টি প্রশ্ন দিন।"
-    : short.length ? short.map((s) => `${s.name}-এ আছে ${bn(avail[s.g] || 0)}টি প্রশ্ন`).join(", ") + "। সংখ্যা কমান।"
-    : sum > 100 ? "মোট সর্বোচ্চ ১০০টি প্রশ্ন নেওয়া যাবে।" : "";
-  const parts = () => Object.fromEntries(chosen.map((s) => [s.g, per[s.g]]));
+  const toggle = (g: string) => { setPicked((p) => (p.includes(g) ? p.filter((x) => x !== g) : [...p, g])); touch(); };
+  const usable = SUBJECTS.filter((s) => info && !none(s.g)).map((s) => s.g);
+  const allOn = usable.length > 0 && usable.every((g) => picked.includes(g));
+  const toggleTopic = (g: string, t: string) => {
+    setTopics((p) => { const a = p[g] || []; return { ...p, [g]: a.includes(t) ? a.filter((x) => x !== t) : [...a, t] }; }); touch();
+  };
+
+  // সমান ভাগ; বাকি নম্বর উপরের ক্রমে একটি করে
+  const share1 = (i: number) => (chosen.length ? Math.floor(marks / chosen.length) + (i < marks % chosen.length ? 1 : 0) : 0);
+  const have = (g: string) => byTopic[g]
+    ? (info?.[g]?.topics || []).filter((x) => topics[g]?.includes(x.t)).reduce((a, x) => a + x.n, 0)
+    : info?.[g]?.total || 0;
+  const noTopic = chosen.find((s) => byTopic[s.g] && !topics[s.g]?.length);
+  const short = info ? chosen.map((s, i) => ({ s, need: share1(i), has: have(s.g) })).filter((x) => x.need > x.has) : [];
+  const problem = !info ? "লোড হচ্ছে..." : !chosen.length ? "অন্তত একটি বিষয় বেছে নিন।"
+    : noTopic ? `${noTopic.name}: অন্তত একটি টপিক বেছে নিন।`
+    : marks < chosen.length || marks > 100 ? `মোট নম্বর ${bn(chosen.length)} থেকে ১০০-এর মধ্যে দিন।`
+    : short.length ? short.map((x) => `${x.s.name}: দরকার ${bn(x.need)}টি, আছে ${bn(x.has)}টি`).join("; ") + "। মোট নম্বর কমান বা নির্বাচন বদলান।"
+    : "";
+  const time = premium && minutes ? Number(minutes) : marks;
 
   async function go() {
     if (problem || busy) return;
     setBusy(true); setErr("");
     try {
-      const d = await rpc<any>("start_model_test_v2", { p_parts: parts(), p_name: form.name, p_mobile: form.mobile, p_email: form.email || null });
+      const d = await rpc<any>("start_model_test_v3", {
+        p_config: chosen.map((s) => ({ g: s.g, topics: byTopic[s.g] ? topics[s.g] : null })),
+        p_total: marks, p_name: form.name, p_mobile: form.mobile, p_email: form.email || null,
+        ...(premium ? { _min: minutes } : {}),
+      });
       onStart(d, form);
     } catch (e) {
-      setErr((e as Error)?.message === "not_enough" ? "পর্যাপ্ত প্রশ্ন নেই। সংখ্যা কমান।" : errText(e));
+      if ((e as Error)?.message === "not_enough") { await load(); setErr("পর্যাপ্ত প্রশ্ন নেই। মোট নম্বর কমান বা নির্বাচন বদলান।"); }
+      else setErr(errText(e));
     } finally { setBusy(false); }
   }
 
   async function share() {
-    const url = examUrl(`mt=${chosen.map((s) => `${SLUG[s.g]}${per[s.g]}`).join("-")}`);
+    const t = chosen.filter((s) => byTopic[s.g]).map((s) => `${SLUG[s.g]}:${topics[s.g].map((x) => code(s.g, x)).join(".")}`).join("_");
+    const url = examUrl(`mt=${chosen.map((s) => SLUG[s.g]).join("-")}&n=${marks}${t ? `&t=${t}` : ""}`);
     try {
       if (navigator.share) await navigator.share({ title: "BDNursingJobs মডেল টেস্ট", url });
       else { await navigator.clipboard.writeText(url); setShared("লিংক কপি হয়েছে"); }
     } catch {}
   }
 
-  const total = avail ? Object.values(avail).reduce((a, b) => a + b, 0) : null;
   const LOOK: Record<string, [ReactNode, string, string]> = {
     "বাংলা": [<Icon n="book" s={26} />, "#E3F0FF", "#0B73D9"], "ইংরেজি": ["Aa", "#FFE0F0", "#8A0059"],
     "সাধারণ জ্ঞান": [<Icon n="bulb" s={26} />, "#FFF1D2", "#E09200"],
@@ -92,7 +124,8 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
         <strong>আজকের চর্চা,<br />আগামীর সাফল্য</strong>
       </div>
 
-      <h3 className="mt-title">পরীক্ষার বিষয় নির্বাচন করুন<small>অন্তত একটি বিষয় বেছে নিন</small></h3>
+      <h3 className="mt-title">পরীক্ষার বিষয় নির্বাচন করুন<small>কোন কোন বিষয়ে পরীক্ষা দিতে চান? এক বা একাধিক বিষয় নির্বাচন করুন।</small></h3>
+      {usable.length > 1 && <button type="button" className="mt-all" onClick={() => { setPicked(allOn ? [] : usable); touch(); }}>{allOn ? "সব বাতিল করুন" : "✓ সব বিষয় নির্বাচন"}</button>}
       <div className="mt-grid">
         {SUBJECTS.map((s) => {
           const on = picked.includes(s.g) && !none(s.g);
@@ -103,22 +136,48 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
         })}
       </div>
 
-      {chosen.length > 0 && <h3 className="mt-title mt-gap">প্রশ্ন সংখ্যা নির্ধারণ করুন</h3>}
-      {chosen.map((s) => <div className="mt-count" key={s.g}>
-        {icon(s.g)}
-        <span><b>{s.name}</b><small>কতটি প্রশ্ন নিতে চান?</small></span>
-        <button type="button" aria-label={`${s.name} প্রশ্ন কমান`} onClick={() => set(s.g, Math.max(1, (per[s.g] || 0) - 5))}>−</button>
-        <input inputMode="numeric" aria-label={`${s.name} প্রশ্নসংখ্যা লিখুন`} value={per[s.g] ? bn(per[s.g]) : ""} placeholder="০" onFocus={(e) => e.target.select()} onChange={(e) => set(s.g, Number(e.target.value.replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c))).replace(/\D/g, "")))} />
-        <button type="button" className="plus" aria-label={`${s.name} প্রশ্ন বাড়ান`} onClick={() => set(s.g, (per[s.g] || 0) + 5)}>+</button>
+      {chosen.map((s, i) => <div className="mt-box" key={s.g}>
+        <div className="mt-head">{icon(s.g)}<b>{s.name}</b><em>{bn(share1(i))} নম্বর</em></div>
+        <div className="mt-mode" role="group" aria-label={`${s.name} পরীক্ষার ধরন`}>
+          {[false, true].map((v) => <button type="button" key={String(v)} aria-pressed={!!byTopic[s.g] === v} onClick={() => { setByTopic((p) => ({ ...p, [s.g]: v })); touch(); }}>{v ? "টপিকভিত্তিক পরীক্ষা" : "সম্পূর্ণ বিষয়"}</button>)}
+        </div>
+        {byTopic[s.g] && <div className="mt-topics">
+          {(info?.[s.g]?.topics || []).map((x) => <button type="button" key={x.t} disabled={!x.n} aria-pressed={!!topics[s.g]?.includes(x.t)} onClick={() => toggleTopic(s.g, x.t)}>{x.t} <small>{bn(x.n)}</small></button>)}
+          {!info?.[s.g]?.topics.length && <small>এই বিষয়ে এখনো কোনো টপিক নেই।</small>}
+        </div>}
       </div>)}
 
+      {chosen.length > 0 && <div className="mt-box">
+        <div className="mt-row"><b>মোট নম্বর</b>
+          <input inputMode="numeric" aria-label="মোট নম্বর লিখুন" value={marks ? bn(marks) : ""} onFocus={(e) => e.target.select()} onChange={(e) => { setMarks(Math.min(100, Number(e.target.value.replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c))).replace(/\D/g, "")))); touch(); }} />
+        </div>
+        <div className="mt-topics">{[20, 30, 50, 60, 80, 100].map((n) => <button type="button" key={n} aria-pressed={marks === n} onClick={() => { setMarks(n); touch(); }}>{bn(n)}</button>)}</div>
+        <small>প্রতি প্রশ্নে ১ নম্বর, তাই মোট প্রশ্ন = মোট নম্বর।</small>
+        <div className="mt-row"><b>সময়</b>
+          {premium ? <select aria-label="পরীক্ষার সময়" value={minutes} onChange={(e) => setMinutes(e.target.value)}>
+            <option value="">স্বাভাবিক ({bn(marks)} মিনিট)</option>
+            {[5, 10, 15, 20, 30, 45, 60, 90, 120].map((m) => <option key={m} value={m}>{bn(m)} মিনিট</option>)}
+          </select> : <span>{bn(marks)} মিনিট</span>}
+        </div>
+        {!premium && <small>নিজের মতো সময় ঠিক করা প্রিমিয়াম সুবিধা।</small>}
+      </div>}
+
       <div className="mt-sum">
-        <div><Icon n="clock" /><span>মোট প্রশ্ন<b>{bn(sum)}টি</b></span></div>
-        <div><Icon n="clock" /><span>সময়<b>{bn(sum)} মিনিট</b></span></div>
+        <div><Icon n="clock" /><span>মোট প্রশ্ন<b>{bn(chosen.length ? marks : 0)}টি</b></span></div>
+        <div><Icon n="clock" /><span>সময়<b>{bn(chosen.length ? time : 0)} মিনিট</b></span></div>
       </div>
       <p className="mt-neg">{neg > 0 ? `* প্রতি ভুল উত্তরে ${neg === 0.5 ? "০.৫০" : bn(neg)} নম্বর কাটা *` : "নেগেটিভ মার্ক নেই"}</p>
 
-      {(err || (problem && !(avail && !chosen.length))) && <p role="alert" className="mt-msg">{err || problem}{!avail && err && <button type="button" onClick={load}>আবার চেষ্টা</button>}</p>}
+      {chosen.length > 0 && <div className="mt-box mt-review">
+        <b>পরীক্ষার সারাংশ</b>
+        {chosen.map((s, i) => <div key={s.g}>
+          <div className="mt-row"><span><b>{s.name}</b> · {byTopic[s.g] ? "টপিকভিত্তিক" : "সম্পূর্ণ বিষয়"}</span><span>{bn(share1(i))} নম্বর</span></div>
+          {byTopic[s.g] && <small>{topics[s.g]?.join(" • ") || "কোনো টপিক বাছা হয়নি"}</small>}
+        </div>)}
+        <div className="mt-row"><b>মোট {bn(marks)} নম্বর · {bn(marks)}টি প্রশ্ন · {bn(time)} মিনিট</b></div>
+      </div>}
+
+      {(err || (problem && !(info && !chosen.length))) && <p role="alert" className="mt-msg">{err || problem}{!info && err && <button type="button" onClick={load}>আবার চেষ্টা</button>}</p>}
       <StartBox form={form} setForm={setForm} onGo={go} onShare={problem ? undefined : share} shared={shared} disabled={!!problem} busy={busy} />
     </div>
   );
@@ -137,17 +196,13 @@ const CSS = `
 .mt-title{margin:14px 0 12px;padding:10px;border-radius:22px;background:linear-gradient(100deg,#E0087F,#B5096F);color:#fff;text-align:center;font-size:19px}
 .mt-title small{display:block;font-size:13px;font-weight:500}.mt-title:not(:has(small)){font-size:16px}
 .mt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.mt-card,.mt-count{border:1.5px solid #F29BD0;border-radius:18px;background:linear-gradient(180deg,#fff,#FFF2F9);box-shadow:0 6px 16px -8px #b0006d55}
+.mt-card{border:1.5px solid #F29BD0;border-radius:18px;background:linear-gradient(180deg,#fff,#FFF2F9);box-shadow:0 6px 16px -8px #b0006d55}
 .mt-card{display:flex;align-items:center;gap:9px;padding:12px 10px;min-height:92px;text-align:left}
-.mt-card>i,.mt-count>i{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:21px;font-weight:700}
-.mt-card span,.mt-count span{flex:1;min-width:0;line-height:1.35;overflow-wrap:anywhere}
-.mt-card b,.mt-count b{display:block;font-size:17px}.mt-card small,.mt-count small{display:block;font-size:12.5px;font-weight:500}
+.mt-card>i,.mt-head>i{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:21px;font-weight:700}
+.mt-card span{flex:1;min-width:0;line-height:1.35;overflow-wrap:anywhere}
+.mt-card b{display:block;font-size:17px}.mt-card small{display:block;font-size:12.5px;font-weight:500}
 .mt-card[aria-pressed="true"]{border-color:#B5096F;background:#FCE0F0;box-shadow:0 0 0 2px #B5096F}
 .mt .mt-card:disabled{opacity:.65;cursor:not-allowed}
-.mt-count{display:flex;align-items:center;gap:7px;padding:9px;margin-bottom:8px}
-.mt-count button{width:44px;height:44px;flex:none;border:0;border-radius:12px;background:#FCDDF0;color:#8A0059;font-size:24px}
-.mt .mt-count button.plus{background:#B5096F;color:#fff}
-.mt-count input{width:48px;border:0;background:none;text-align:center;font-size:22px;font-weight:700}
 .mt-sum{display:grid;grid-template-columns:1fr 1fr;margin-top:12px;padding:13px 4px;border-radius:22px;background:linear-gradient(100deg,#7A0050,#B5096F);color:#fff}
 .mt-sum>div{display:flex;align-items:center;justify-content:center;gap:7px}.mt-sum>div+div{border-left:1px solid #fff8}
 .mt-sum span{display:flex;flex-wrap:wrap;gap:5px;align-items:baseline;font-weight:600}.mt-sum b{font-size:17px}
@@ -157,11 +212,35 @@ const CSS = `
 .mt .sb-go:disabled{background:#A9789A;box-shadow:none;cursor:not-allowed}
 /* প্রোফাইল পাতার রঙ: সাদা কার্ড, হালকা বর্ডার, একই হেডার গ্রেডিয়েন্ট */
 .mt-hero,.mt-title,.mt-sum{background:linear-gradient(100deg,#7a0050,#b5096f);box-shadow:0 4px 14px #b0006d14}
-.mt-card,.mt-count{background:#fff;border:1.5px solid #f0bfe3;box-shadow:0 4px 14px #b0006d12}
+.mt-card{background:#fff;border:1.5px solid #f0bfe3;box-shadow:0 4px 14px #b0006d12}
 .mt-card[aria-pressed="true"]{background:#fdeaf6;border-color:#b0006d;box-shadow:none}
 .mt-neg{background:#fdeaf6;border-color:#f0bfe3;color:#8a0055}
 .mt .sbx{background:none;border:0;box-shadow:none;padding:0}
 .mt .sb-go{background:linear-gradient(90deg,#b0006d,#7a004c);box-shadow:0 4px 14px #b0006d26}
 .mt .sb-go:disabled{background:#b0006d;opacity:.5;box-shadow:none}
+/* পাতলা ও হালকা সংস্করণ */
+.mt-title{margin:10px 0 8px;border-radius:16px;font-size:17px;padding:9px 12px}.mt-title small{font-size:12.5px}
+.mt-grid{gap:8px}
+.mt-card{border-width:1px;border-radius:14px;min-height:72px;padding:9px;box-shadow:0 2px 8px #b0006d0d}
+.mt-card>i{width:40px;height:40px;font-size:18px}.mt-card b{font-size:15.5px}
+.mt-card[aria-pressed="true"]{border-width:1px;box-shadow:0 0 0 1px #b0006d}
+.mt-all{display:block;margin:0 0 8px auto;border:1px solid #f0bfe3;border-radius:99px;background:#fff;padding:3px 12px;font-size:13px!important;font-weight:700}
+.mt-box{display:grid;gap:7px;margin-top:8px;padding:10px;border:1px solid #f0bfe3;border-radius:14px;background:#fff;box-shadow:0 2px 8px #b0006d0d}
+.mt-box small{font-size:12px;color:#74516a}
+.mt-head,.mt-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mt-head>i{width:30px;height:30px;font-size:14px}.mt-head>i svg{width:18px;height:18px}.mt-head>b{flex:1}
+.mt-head em{font-style:normal;font-size:12.5px;font-weight:700;background:#fdeaf6;border-radius:99px;padding:2px 10px}
+.mt-mode{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mt-mode button,.mt-topics button{border:1px solid #f0bfe3;background:#fff;border-radius:10px;padding:6px 10px;font-size:13px!important;font-weight:600}
+.mt-topics{display:flex;flex-wrap:wrap;gap:6px}.mt-topics button{border-radius:99px;text-align:left}
+.mt .mt-mode button[aria-pressed="true"],.mt .mt-topics button[aria-pressed="true"]{background:#b0006d;border-color:#b0006d;color:#fff}
+.mt .mt-topics button[aria-pressed="true"] small{color:#fff}
+.mt-topics button:disabled{opacity:.45;cursor:not-allowed}
+.mt-box input,.mt-box select{width:80px;border:1px solid #f0bfe3;border-radius:10px;background:#fff;text-align:center;padding:4px;font-size:16px}
+.mt-box select{width:auto}
+.mt-review>div{border-top:1px solid #f7dcef;padding-top:6px;font-size:13.5px}
+.mt-sum{margin-top:8px;padding:9px 4px;border-radius:14px}
+.mt-neg{margin:8px 0;padding:6px;font-size:13.5px}
+.mt .sb-go{padding:12px;font-size:18px}
 @media (max-width:380px){.mt-hero>strong{display:none}.mt-card{flex-direction:column;text-align:center}}
 `;

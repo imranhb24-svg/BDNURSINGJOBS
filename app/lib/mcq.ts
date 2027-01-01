@@ -7,7 +7,7 @@ export async function rpc<T = any>(fn: string, args: Record<string, unknown>, to
   const r = await fetch(start ? "/api/exam/start" : `${sbUrl}/rest/v1/rpc/${fn}`, {
     method: "POST",
     headers: start ? { "Content-Type": "application/json" } : { apikey: sbKey, Authorization: `Bearer ${token || sbKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify(start ? { fn, args: { ...args, _min: typeof localStorage === "undefined" ? "" : localStorage.getItem("bnj_minutes") || "" } } : args),
+    body: JSON.stringify(start ? { fn, args: { _min: typeof localStorage === "undefined" ? "" : localStorage.getItem("bnj_minutes") || "", ...args } } : args),
   });
   const t = await r.text();
   let d: any = null;

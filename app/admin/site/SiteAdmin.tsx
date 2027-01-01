@@ -4,7 +4,13 @@ import { sbUrl, sbKey } from "../../lib/supabase";
 import { DEFAULTS } from "../../lib/settings";
 
 type FieldDef = { k: string; l: string; area?: boolean; hint?: string; select?: [string, string][]; img?: boolean };
+const ONOFF: [string, string][] = [["yes", "চালু"], ["no", "বন্ধ"]];
 const GROUPS: { key: string; title: string; note?: string; fields: FieldDef[] }[] = [
+  { key: "mcq_stats", title: "MCQ পাতার পরিসংখ্যান", note: "এখানে লেখা সংখ্যাই MCQ পাতায় দেখাবে, নিজে থেকে বদলাবে না। সংখ্যা ফাঁকা থাকলে বা বন্ধ করলে সেটি দেখাবে না।", fields: [
+    { k: "q_on", l: "মোট প্রশ্ন: দেখাবে?", select: ONOFF }, { k: "q", l: "মোট প্রশ্ন: সংখ্যা" },
+    { k: "t_on", l: "মোট টপিক: দেখাবে?", select: ONOFF }, { k: "t", l: "মোট টপিক: সংখ্যা" },
+    { k: "e_on", l: "মোট পরীক্ষার্থী: দেখাবে?", select: ONOFF }, { k: "e", l: "মোট পরীক্ষার্থী: সংখ্যা" },
+  ] },
   { key: "announcement", title: "উপরের ঘোষণা বার", note: "সাইটের একদম উপরের পাতলা বারের লেখা।", fields: [
     { k: "visible", l: "কী দেখাবে", select: [["auto", "স্বয়ংক্রিয় (চাকরির সংখ্যা)"], ["yes", "আমার লেখা ঘোষণা"], ["no", "কিছুই না"]] },
     { k: "text", l: "ঘোষণার লেখা", hint: "উপরে 'আমার লেখা ঘোষণা' বাছলে এটা দেখাবে" },
@@ -106,6 +112,7 @@ const GROUPS: { key: string; title: string; note?: string; fields: FieldDef[] }[
   { key: "cv", title: "CV সেবা", fields: [{ k: "price", l: "CV-র দাম (টাকা)", hint: "ফাঁকা রাখলে হোমপেজে দাম দেখাবে না। যেমন: ১০০" }] },
 ];
 const EMPTY: Record<string, Record<string, string>> = {
+  mcq_stats: { q_on: "yes", q: "", t_on: "yes", t: "", e_on: "yes", e: "" },
   announcement: { visible: "auto", text: "", link: "" },
   hero: { pill: "", headline: "", highlight: "", subline: "", placeholder: "", image: "", image_m: "" },
   general: { email: "", whatsapp: "", phone: "", address: "" },
@@ -212,7 +219,10 @@ export default function SiteAdmin() {
     setBusy(key);
     try {
       const value: Record<string, string> = {};
-      for (const [k, v] of Object.entries(vals[key])) value[k] = String(v ?? "").trim().slice(0, 600);
+      for (const [k, v] of Object.entries(vals[key])) {
+        const t = String(v ?? "").trim();
+        value[k] = key === "mcq_stats" ? t : t.slice(0, 600);
+      }
       await api("site_settings?on_conflict=key", token, { method: "POST", body: JSON.stringify({ key, value, updated_at: new Date().toISOString() }), headers: { Prefer: "resolution=merge-duplicates,return=minimal" } });
       say("সংরক্ষণ হয়েছে। সাইটে প্রায় ১ মিনিটের মধ্যে দেখা যাবে।");
     } catch { say("সংরক্ষণ করা যায়নি। SQL চালানো হয়েছে কি না দেখুন।", true); }
