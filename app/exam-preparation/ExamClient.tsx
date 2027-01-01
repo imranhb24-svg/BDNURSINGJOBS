@@ -210,6 +210,7 @@ export default function ExamClient() {
   const [result, setResult] = useState<Result | null>(null);
   const [rvFilter, setRvFilter] = useState<"all" | "wrong" | "none" | "ok">("all");
   const [hist, setHist] = useState<Hist[]>([]);
+  const [allHist, setAllHist] = useState(false);
   const offset = useRef(0);
   const viewRef = useRef<string>("loading");
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -566,9 +567,9 @@ export default function ExamClient() {
           </div>;
         })()}
         {filter === "মডেল টেস্ট" ? <ModelTest onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} /> : filter !== "all" && <BankExam key={filter} group={filter} onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} />}
-        {filter === "মডেল টেস্ট" && (hist as any[]).some((h) => h.is_auto) && <div className="panel" style={{ marginBottom: 14 }}>
+        {filter === "মডেল টেস্ট" && (hist as any[]).some((h) => h.is_auto) && <div className="panel" style={{ maxWidth: 560, margin: "0 auto 14px" }}>
           <b>আগের তৈরি পরীক্ষা</b>
-          {(hist as any[]).filter((h) => h.is_auto).map((h) => <div key={h.attempt_id} style={{ borderTop: "1px solid #EBDDE6", padding: "10px 0" }}>
+          {(hist as any[]).filter((h) => h.is_auto).slice(0, allHist ? undefined : 5).map((h) => <div key={h.attempt_id} style={{ borderTop: "1px solid #EBDDE6", padding: "10px 0" }}>
             <div style={{ fontWeight: 600 }}>{h.subjects?.length ? `${h.subjects.join(", ")} মডেল টেস্ট` : h.exam_title} · {bn(h.questions)}টি প্রশ্ন</div>
             <small>{fmtDT(h.started_at)}{h.status === "submitted" ? ` · নম্বর ${bn(h.obtained_marks)}/${bn(h.total_marks)}` : " · অসম্পূর্ণ"}</small>
             <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
@@ -577,6 +578,7 @@ export default function ExamClient() {
               <button className="mq-btn o sm" style={{ marginLeft: "auto", color: "#B3261E", borderColor: "#B3261E" }} disabled={busy} onClick={() => removeHist(h)}>মুছুন</button>
             </div>
           </div>)}
+          {!allHist && (hist as any[]).filter((h) => h.is_auto).length > 5 && <button type="button" className="mq-btn o sm" onClick={() => setAllHist(true)}>আরও দেখুন</button>}
         </div>}
         {filter === "all" && exams.length === 0 && !err && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এখন কোনো লাইভ পরীক্ষা চালু নেই। প্রতি সপ্তাহে নতুন পরীক্ষা আসবে।</div>}
         {filter === "all" && exams.length > 0 && shown.length === 0 && <div className="panel" style={{ textAlign: "center", color: "#6B5863" }}>এই বিভাগে এখনো কোনো পরীক্ষা যোগ হয়নি। শীঘ্রই আসছে।</div>}

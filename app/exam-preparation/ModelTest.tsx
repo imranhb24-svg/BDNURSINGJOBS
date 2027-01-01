@@ -196,7 +196,7 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
 
 const CSS = `
 .pagehead+section.wrap{margin-top:12px!important}.pagehead{display:none}
-.mt{max-width:560px;margin:0 auto 90px;color:#4A0029}
+.mt{max-width:560px;margin:0 auto 14px;color:#4A0029}
 .mt button,.mt input{font:inherit;color:inherit}.mt button{cursor:pointer}
 .mt button:focus-visible,.mt input:focus-visible{outline:3px solid #EF7FB8;outline-offset:2px}
 .mt i{font-style:normal}.mt svg{fill:currentColor}.mt svg[fill="none"]{fill:none}
