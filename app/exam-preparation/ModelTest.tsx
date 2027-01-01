@@ -19,6 +19,7 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
   const [byTopic, setByTopic] = useState<Record<string, boolean>>({});
   const [topics, setTopics] = useState<Record<string, string[]>>({});
   const [marks, setMarks] = useState(20);
+  const [custom, setCustom] = useState<Record<string, number> | null>(null);
   const [premium, setPremium] = useState(false);
   const [minutes, setMinutes] = useState("");
   const [form, setForm] = useState({ name: "", mobile: "", email: "" });
@@ -62,20 +63,26 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
   const touch = () => { setErr(""); setShared(""); };
   const none = (g: string) => !!info && !info[g]?.total;
   const chosen = SUBJECTS.filter((s) => picked.includes(s.g) && !none(s.g));
-  const toggle = (g: string) => { setPicked((p) => (p.includes(g) ? p.filter((x) => x !== g) : [...p, g])); touch(); };
+  const toggle = (g: string) => { setPicked((p) => (p.includes(g) ? p.filter((x) => x !== g) : [...p, g])); setCustom(null); touch(); };
   const toggleTopic = (g: string, t: string) => {
     setTopics((p) => { const a = p[g] || []; return { ...p, [g]: a.includes(t) ? a.filter((x) => x !== t) : [...a, t] }; }); touch();
   };
 
   // সমান ভাগ; বাকি নম্বর উপরের ক্রমে একটি করে
-  const share1 = (i: number) => (chosen.length ? Math.floor(marks / chosen.length) + (i < marks % chosen.length ? 1 : 0) : 0);
+  const share1 = (i: number) => (custom ? custom[chosen[i].g] || 0 : chosen.length ? Math.floor(marks / chosen.length) + (i < marks % chosen.length ? 1 : 0) : 0);
   const have = (g: string) => byTopic[g]
     ? (info?.[g]?.topics || []).filter((x) => topics[g]?.includes(x.t)).reduce((a, x) => a + x.n, 0)
     : info?.[g]?.total || 0;
+  const num = (v: string) => Number(v.replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c))).replace(/\D/g, ""));
+  const setShare = (g: string, v: string) => {
+    const next = Object.fromEntries(chosen.map((s, i) => [s.g, s.g === g ? Math.min(100, num(v)) : share1(i)]));
+    setCustom(next); setMarks(Object.values(next).reduce((a, n) => a + n, 0)); touch();
+  };
   const noTopic = chosen.find((s) => byTopic[s.g] && !topics[s.g]?.length);
   const short = info ? chosen.map((s, i) => ({ s, need: share1(i), has: have(s.g) })).filter((x) => x.need > x.has) : [];
   const problem = !info ? "লোড হচ্ছে..." : !chosen.length ? "অন্তত একটি বিষয় বেছে নিন।"
     : noTopic ? `${noTopic.name}: অন্তত একটি টপিক বেছে নিন।`
+    : chosen.some((_, i) => !share1(i)) && marks >= chosen.length ? "প্রতিটি বিষয়ে অন্তত ১ নম্বর দিন।"
     : marks < chosen.length || marks > 100 ? `মোট নম্বর ${bn(chosen.length)} থেকে ১০০-এর মধ্যে দিন।`
     : short.length ? short.map((x) => `${x.s.name}: দরকার ${bn(x.need)}টি, আছে ${bn(x.has)}টি`).join("; ") + "। মোট নম্বর কমান বা নির্বাচন বদলান।"
     : "";
@@ -86,7 +93,7 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
     setBusy(true); setErr("");
     try {
       const d = await rpc<any>("start_model_test_v3", {
-        p_config: chosen.map((s) => ({ g: s.g, topics: byTopic[s.g] ? topics[s.g] : null })),
+        p_config: chosen.map((s) => ({ g: s.g, topics: byTopic[s.g] ? topics[s.g] : null, ...(custom ? { n: custom[s.g] } : {}) })),
         p_total: marks, p_name: form.name, p_mobile: form.mobile, p_email: form.email || null,
         ...(premium ? { _min: minutes } : {}),
       });
@@ -134,7 +141,7 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
       </div>
 
       {chosen.map((s, i) => <div className="mt-box" key={s.g}>
-        <div className="mt-head">{icon(s.g)}<b>{s.name}</b><em>{bn(share1(i))} নম্বর</em></div>
+        <div className="mt-head">{icon(s.g)}<b>{s.name}</b><em><input inputMode="numeric" aria-label={`${s.name} নম্বর`} value={share1(i) ? bn(share1(i)) : ""} onFocus={(e) => e.target.select()} onChange={(e) => setShare(s.g, e.target.value)} /> নম্বর ✎</em></div>
         <div className="mt-mode" role="group" aria-label={`${s.name} পরীক্ষার ধরন`}>
           {[false, true].map((v) => <button type="button" key={String(v)} aria-pressed={!!byTopic[s.g] === v} onClick={() => { setByTopic((p) => ({ ...p, [s.g]: v })); touch(); }}>{v ? "টপিকভিত্তিক পরীক্ষা" : "সম্পূর্ণ বিষয়"}</button>)}
         </div>
@@ -144,11 +151,11 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
         </div>}
       </div>)}
 
-      {chosen.length > 0 && <div className="mt-box">
+      {chosen.length > 0 && <div className="mt-box mt-marks">
         <div className="mt-row"><b>মোট নম্বর</b>
-          <input inputMode="numeric" aria-label="মোট নম্বর লিখুন" value={marks ? bn(marks) : ""} onFocus={(e) => e.target.select()} onChange={(e) => { setMarks(Math.min(100, Number(e.target.value.replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c))).replace(/\D/g, "")))); touch(); }} />
+          <input inputMode="numeric" aria-label="মোট নম্বর লিখুন" value={marks ? bn(marks) : ""} onFocus={(e) => e.target.select()} onChange={(e) => { setCustom(null); setMarks(Math.min(100, Number(e.target.value.replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c))).replace(/\D/g, "")))); touch(); }} />
         </div>
-        <div className="mt-topics">{[20, 30, 50, 60, 80, 100].map((n) => <button type="button" key={n} aria-pressed={marks === n} onClick={() => { setMarks(n); touch(); }}>{bn(n)}</button>)}</div>
+        <div className="mt-topics">{[20, 30, 50, 60, 80, 100].map((n) => <button type="button" key={n} aria-pressed={marks === n} onClick={() => { setCustom(null); setMarks(n); touch(); }}>{bn(n)}</button>)}</div>
         <small>প্রতি প্রশ্নে ১ নম্বর, তাই মোট প্রশ্ন = মোট নম্বর।</small>
         <div className="mt-row"><b>সময়</b>
           {premium ? <select aria-label="পরীক্ষার সময়" value={minutes} onChange={(e) => setMinutes(e.target.value)}>
@@ -258,4 +265,12 @@ const CSS = `
 .mt .mt-neg{margin:6px 0;padding:3px}
 .mt .sb-go{padding:7px;font-size:17px}
 @media (max-width:380px){.mt .mt-card{flex-direction:row;text-align:left}}
+/* উপরের অংশে হালকা ফাঁকা, মোট নম্বরের ঘর আঁটো */
+.mt .mt-title{margin:12px 0}
+.mt .mt-grid{gap:11px}
+.mt .mt-box{margin-top:12px;gap:9px}
+.mt .mt-box.mt-marks{gap:3px;padding:5px 8px}
+.mt .mt-marks input,.mt .mt-marks select{padding:1px 4px}
+.mt .mt-marks .mt-topics button{padding:1px 10px}
+.mt .mt-head em input{width:38px;padding:0;font-size:14px;font-weight:700;border-radius:6px}
 `;
