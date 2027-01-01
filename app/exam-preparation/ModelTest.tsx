@@ -48,9 +48,9 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
       (q.get("t") || "").split("_").filter(Boolean).forEach((part) => {
         const [slug, codes = ""] = part.split(":"); const g = groupOf(slug);
         if (!g) return;
-        const want = codes.split(".");
+        const skip = codes.startsWith("~"), want = codes.replace("~", "").split(".");
         setByTopic((p) => ({ ...p, [g]: true }));
-        setTopics((p) => ({ ...p, [g]: (d[g]?.topics || []).filter((x) => want.includes(code(g, x.t))).map((x) => x.t) }));
+        setTopics((p) => ({ ...p, [g]: (d[g]?.topics || []).filter((x) => (want.includes(code(g, x.t)) || want.includes(code(g, x.t).slice(-4))) !== skip).map((x) => x.t) }));
       });
     });
     rpc<number>("mcq_bank_negative", {}).then((n) => setNeg(Number(n) || 0)).catch(() => {});
@@ -109,7 +109,14 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
   }
 
   async function share() {
-    const t = chosen.filter((s) => byTopic[s.g] && topics[s.g].length < (info?.[s.g]?.topics || []).length).map((s) => `${SLUG[s.g]}:${topics[s.g].map((x) => code(s.g, x)).join(".")}`).join("_");
+    // সব টপিক বাছা থাকলে কিছুই যোগ হয় না; অর্ধেকের বেশি বাছা থাকলে শুধু বাদ দেওয়াগুলো (~) যায়
+    const t = chosen.filter((s) => byTopic[s.g]).map((s) => {
+      const all = (info?.[s.g]?.topics || []).map((x) => x.t);
+      const on = all.filter((x) => topics[s.g]?.includes(x)), off = all.filter((x) => !on.includes(x));
+      if (!off.length) return "";
+      const skip = off.length < on.length;
+      return `${SLUG[s.g]}:${skip ? "~" : ""}${(skip ? off : on).map((x) => code(s.g, x).slice(-4)).join(".")}`;
+    }).filter(Boolean).join("_");
     const url = examUrl(`mt=${chosen.map((s) => `${SLUG[s.g]}${countOf(s.g)}`).join("-")}${t ? `&t=${t}` : ""}`);
     try {
       if (navigator.share) await navigator.share({ title: "BDNursingJobs মডেল টেস্ট", url });
