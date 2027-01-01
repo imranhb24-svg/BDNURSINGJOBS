@@ -23,7 +23,7 @@ export default async function SiteShell({ children, ad = true }: { children: Rea
   return (
     <div className="site" lang="bn">
       <style>{css}</style>
-      <div className="xtop">
+      <div className={st.announcement.visible === "no" ? "xtop xtop-empty" : "xtop"}>
         <div className="wrap xtopin">
           <Announcement visible={st.announcement.visible} text={st.announcement.text} link={st.announcement.link} />
           <span className="xtr">

@@ -19,7 +19,7 @@ a{color:inherit;text-decoration:none}
 .xsb{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:rgba(255,255,255,.14);transition:background .2s}
 .xsb.big{width:38px;height:38px}
 .xsb:hover{background:rgba(255,255,255,.28)}
-@media (max-width:520px){.xtr .xsoc{display:none}.xann{font-size:13px}}
+@media (max-width:520px){.xtr .xsoc{display:none}.xtop-empty{display:none}.xann{font-size:13px}}
 .xhdr{position:sticky;top:0;z-index:50;background:#fff;box-shadow:0 2px 14px rgba(61,10,42,.09)}
 .xbar{display:flex;align-items:center;justify-content:space-between;height:76px;gap:12px}
 .xlogo{display:flex;flex-direction:column;gap:3px;flex:0 0 auto}

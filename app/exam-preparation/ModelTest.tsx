@@ -109,8 +109,8 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
   }
 
   async function share() {
-    const t = chosen.filter((s) => byTopic[s.g]).map((s) => `${SLUG[s.g]}:${topics[s.g].map((x) => code(s.g, x)).join(".")}`).join("_");
-    const url = examUrl(`mt=${chosen.map((s) => `${SLUG[s.g]}${countOf(s.g)}`).join("-")}&n=${total}${t ? `&t=${t}` : ""}`);
+    const t = chosen.filter((s) => byTopic[s.g] && topics[s.g].length < (info?.[s.g]?.topics || []).length).map((s) => `${SLUG[s.g]}:${topics[s.g].map((x) => code(s.g, x)).join(".")}`).join("_");
+    const url = examUrl(`mt=${chosen.map((s) => `${SLUG[s.g]}${countOf(s.g)}`).join("-")}${t ? `&t=${t}` : ""}`);
     try {
       if (navigator.share) await navigator.share({ title: "BDNursingJobs মডেল টেস্ট", url });
       else { await navigator.clipboard.writeText(url); setShared("লিংক কপি হয়েছে"); }
