@@ -86,6 +86,7 @@ export function classify(question: string, options: string[], subject = "", topi
 
 export type Old = { id: number; question: string; option_a: string; option_b: string; option_c: string; option_d: string; subject: string | null; topic: string | null };
 const grams = (s: string) => { const x = norm(s), g = new Set<string>(); for (let i = 0; i < x.length - 2; i++) g.add(x.slice(i, i + 3)); if (!g.size) g.add(x); return g; };
+const quoted = (s: string) => (s.match(/‘[^’]+’/g) || []).map((t) => t.normalize("NFC")).join("|");
 /** ০–১০০ সাদৃশ্য; ৭৫ বা বেশি হলে সম্ভাব্য ডুপ্লিকেট। বাংলা–ইংরেজি অনুবাদ ধরতে পারে না। */
 export function dupIndex(list: Old[]) {
   const items: { o: Old; g: Set<string> }[] = [], inv = new Map<string, number[]>();
@@ -99,6 +100,9 @@ export function dupIndex(list: Old[]) {
     shared.forEach((c, i) => {
       const e = items[i], sim = c / (g.size + e.g.size - c);
       if (sim < 0.55) return;
+      // উদ্ধৃতির ভেতরের শব্দ আলাদা হলে (যেমন ‘নাক’ আর ‘গায়ক’) আলাদা প্রশ্ন
+      const x = quoted(n.question), y = quoted(e.o.question);
+      if (x && y && x !== y) return;
       const b = opts(e.o), same = opts(n).filter((x) => b.includes(x)).length / 4;
       const score = Math.round((sim === 1 ? 1 : sim * 0.75 + same * 0.25) * 100);
       if (score >= 75 && score > (best?.score || 0)) best = { old: e.o, score };
