@@ -12,12 +12,12 @@ const ERR: Record<string, string> = {
 };
 const STATUS: Record<string, string> = { pending: "অপেক্ষমাণ", approved: "অনুমোদিত", rejected: "বাতিল" };
 const FEATURES = [
-  ["star", "আনলিমিটেড MCQ পরীক্ষা", "যেকোনো সময়", "/exam-preparation"],
-  ["book", "পছন্দমতো প্রশ্ন নির্বাচন", "বিষয় ও সংখ্যা বেছে নিন", "/exam-preparation"],
-  ["job", "সব বিষয়ের পরীক্ষা", "মডেল টেস্ট", "/exam-preparation?tab=exam"],
-  ["clock", "পরীক্ষার সময় নির্ধারণ", "নিজের মতো সময়", "time"],
-  ["user", "পরীক্ষার ইতিহাস", "সব পরীক্ষা দেখুন", "history"],
-  ["help", "বিস্তারিত ফলাফল", "উত্তর ও ব্যাখ্যা", "history"],
+  ["star", "আনলিমিটেড MCQ পরীক্ষা", "যেকোনো সময় যত খুশি MCQ অনুশীলন।", `/exam-preparation?tab=${encodeURIComponent("নার্সিং টেকনিক্যাল")}`],
+  ["book", "নিজের মতো পরীক্ষা তৈরি", "বিষয়, টপিক ও প্রশ্নসংখ্যা নিজেই নির্বাচন।", "/exam-preparation?tab=exam"],
+  ["job", "প্রিমিয়াম মডেল টেস্ট", "পূর্ণাঙ্গ ও পরীক্ষার আদলে তৈরি মডেল টেস্ট।", "/exam-preparation"],
+  ["help", "বিস্তারিত প্রশ্নের ব্যাখ্যা", "সঠিক উত্তর, ব্যাখ্যা ও শেখার উপকরণ।", "/account/learn?v=explain"],
+  ["user", "পারফরম্যান্স বিশ্লেষণ", "কোন বিষয়ে ভালো ও কোন বিষয়ে দুর্বল তা জানুন।", "/account/learn?v=stats"],
+  ["clock", "পরীক্ষার ইতিহাস ও অগ্রগতি", "আগের পরীক্ষা, নম্বর ও উন্নতির রেকর্ড দেখুন।", "history"],
 ] as const;
 const api = (action: string, args?: object) =>
   fetch("/api/member", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, args }) })

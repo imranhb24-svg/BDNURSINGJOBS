@@ -555,6 +555,7 @@ export default function ExamClient() {
     return wrap(
       <>
         {err && <div className="mq-err">{err} <button className="mq-btn o sm" style={{ marginLeft: 8 }} onClick={loadList}>আবার চেষ্টা</button></div>}
+        {filter !== "মডেল টেস্ট" && <a className="mq-btn o sm" style={{ display: "block", textAlign: "center", marginBottom: 10 }} href="/account/learn?v=wrong">ভুল প্রশ্ন পুনরায় অনুশীলন</a>}
         <div className="mq-chips" role="tablist" hidden={filter === "মডেল টেস্ট"}>
           {filter !== "মডেল টেস্ট" && types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => chooseTab(t)}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "লাইভ পরীক্ষা" : t}</button>)}
         </div>
