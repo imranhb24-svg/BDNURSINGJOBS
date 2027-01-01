@@ -556,18 +556,18 @@ export default function ExamClient() {
     return wrap(
       <>
         {err && <div className="mq-err">{err} <button className="mq-btn o sm" style={{ marginLeft: 8 }} onClick={loadList}>আবার চেষ্টা</button></div>}
-        <div className="mq-chips" role="tablist" hidden={filter === "মডেল টেস্ট"}>
-          {filter !== "মডেল টেস্ট" && types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => chooseTab(t)}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "লাইভ পরীক্ষা" : t}</button>)}
+        <div className={filter === "মডেল টেস্ট" ? "mq-chips mt-wide" : "mq-chips"} role="tablist">
+          {types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => chooseTab(t)}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "লাইভ পরীক্ষা" : t}</button>)}
         </div>
-        {filter !== "মডেল টেস্ট" && (() => {
+        {(() => {
           const shown = ([["q", "?", "মোট প্রশ্ন"], ["t", <svg width="19" height="19" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M2 5c4-1 7 0 9 2v13c-2-2-5-2-9-1zM22 5c-4-1-7 0-9 2v13c2-2 5-2 9-1z" /></svg>, "মোট টপিক"], ["e", <svg width="19" height="19" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zm0 2c-4 0-7 2-7 5v2h14v-2c0-3-3-5-7-5zm8-2a3 3 0 100-6 3 3 0 000 6zm1 2h-2c1.3 1.2 2 2.9 2 5v2h4v-2c0-3-2-5-4-5z" /></svg>, "মোট পরীক্ষার্থী"]] as const)
             .filter(([k]) => stats[`${k}_on`] !== "no");
-          return shown.length > 0 && <div className="xs" style={{ gridTemplateColumns: `repeat(${shown.length},minmax(0,1fr))` }}>
+          return shown.length > 0 && <div className={filter === "মডেল টেস্ট" ? "xs mt-wide" : "xs"} style={{ gridTemplateColumns: `repeat(${shown.length},minmax(0,1fr))` }}>
             {shown.map(([k, ic, label]) => <div key={k}><i>{ic}</i><span style={{ minWidth: 0, overflowWrap: "anywhere" }}><b>{stats[k] ? stats[k].replace(/[0-9]/g, (c) => "০১২৩৪৫৬৭৮৯"[Number(c)]) : "—"}</b>{label}</span></div>)}
           </div>;
         })()}
         {filter === "মডেল টেস্ট" ? <ModelTest onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} /> : filter !== "all" && <BankExam key={filter} group={filter} onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} />}
-        {filter === "মডেল টেস্ট" && (hist as any[]).some((h) => h.is_auto) && <div className="panel" style={{ maxWidth: 560, margin: "0 auto 14px" }}>
+        {filter === "মডেল টেস্ট" && (hist as any[]).some((h) => h.is_auto) && <div className="panel mt-hist">
           <b>আগের তৈরি পরীক্ষা</b>
           {(hist as any[]).filter((h) => h.is_auto).slice(0, allHist ? undefined : 5).map((h) => <div key={h.attempt_id} style={{ borderTop: "1px solid #EBDDE6", padding: "10px 0" }}>
             <div style={{ fontWeight: 600 }}>{h.subjects?.length ? `${h.subjects.join(", ")} মডেল টেস্ট` : h.exam_title} · {bn(h.questions)}টি প্রশ্ন</div>
