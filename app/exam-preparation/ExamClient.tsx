@@ -410,8 +410,6 @@ export default function ExamClient() {
     ansRef.current = next; setAnswers(next); flush();
   }
   // পরীক্ষার মাঝে অন্য পেজে গেলে: সতর্কবার্তা, তারপর উত্তর জমা
-  const viewRef = useRef(view);
-  viewRef.current = view;
   function sendOnLeave() {
     const s = sesRef.current;
     if (!s || submitting.current) return;
