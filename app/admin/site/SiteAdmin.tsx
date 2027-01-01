@@ -6,7 +6,7 @@ import { DEFAULTS } from "../../lib/settings";
 type FieldDef = { k: string; l: string; area?: boolean; hint?: string; select?: [string, string][]; img?: boolean };
 const ONOFF: [string, string][] = [["yes", "চালু"], ["no", "বন্ধ"]];
 const GROUPS: { key: string; title: string; note?: string; fields: FieldDef[] }[] = [
-  { key: "mcq_stats", title: "MCQ পাতার পরিসংখ্যান", note: "এখানে লেখা সংখ্যাই MCQ পাতায় দেখাবে, নিজে থেকে বদলাবে না। সংখ্যা ফাঁকা থাকলে বা বন্ধ করলে সেটি দেখাবে না।", fields: [
+  { key: "mcq_stats", title: "MCQ পাতার পরিসংখ্যান", note: "এখানে লেখা সংখ্যাই MCQ পাতায় দেখাবে, নিজে থেকে বদলাবে না। বন্ধ করলে সেটি দেখাবে না। সংখ্যা ফাঁকা থাকলে — দেখাবে।", fields: [
     { k: "q_on", l: "মোট প্রশ্ন: দেখাবে?", select: ONOFF }, { k: "q", l: "মোট প্রশ্ন: সংখ্যা" },
     { k: "t_on", l: "মোট টপিক: দেখাবে?", select: ONOFF }, { k: "t", l: "মোট টপিক: সংখ্যা" },
     { k: "e_on", l: "মোট পরীক্ষার্থী: দেখাবে?", select: ONOFF }, { k: "e", l: "মোট পরীক্ষার্থী: সংখ্যা" },
@@ -269,7 +269,7 @@ export default function SiteAdmin() {
                 {f.select ? <select className="inp" value={vals[g.key][f.k] || f.select[0][0]} onChange={(e) => setVals({ ...vals, [g.key]: { ...vals[g.key], [f.k]: e.target.value } })}>{f.select.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
                   : f.area ? <textarea className="inp" value={vals[g.key][f.k] || ""} onChange={(e) => setVals({ ...vals, [g.key]: { ...vals[g.key], [f.k]: e.target.value } })} />
                   : f.img ? <><input className="inp" placeholder="https://..." value={vals[g.key][f.k] || ""} onChange={(e) => setVals({ ...vals, [g.key]: { ...vals[g.key], [f.k]: e.target.value } })} /><input className="inp" style={{ paddingTop: 9 }} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy === "up"} onChange={(e) => { uploadImg(e.target.files?.[0], g.key, f.k); e.target.value = ""; }} />{vals[g.key][f.k] && <><img src={vals[g.key][f.k]} alt="প্রিভিউ" style={{ width: "100%", maxWidth: 320, borderRadius: 10, border: "1px solid #E0CCD8" }} /><button type="button" className="gb" style={{ color: "#B3261E", width: "fit-content" }} onClick={() => setVals({ ...vals, [g.key]: { ...vals[g.key], [f.k]: "" } })}>ছবি মুছুন</button></>}</>
-                : <input className="inp" value={vals[g.key][f.k] || ""} onChange={(e) => setVals({ ...vals, [g.key]: { ...vals[g.key], [f.k]: e.target.value } })} />}
+                : <input className="inp" inputMode={g.key === "mcq_stats" ? "numeric" : undefined} value={vals[g.key][f.k] || ""} onChange={(e) => setVals({ ...vals, [g.key]: { ...vals[g.key], [f.k]: g.key === "mcq_stats" ? e.target.value.replace(/[^0-9০-৯]/g, "") : e.target.value } })} />}
                 {f.hint && <small>{f.hint}</small>}</label>
             ))}
             <button className="pb" disabled={busy === g.key} onClick={() => save(g.key)}>{busy === g.key ? "সংরক্ষণ হচ্ছে..." : "সংরক্ষণ করুন"}</button>

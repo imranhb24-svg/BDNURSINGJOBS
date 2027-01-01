@@ -517,10 +517,10 @@ export default function ExamClient() {
           {filter !== "মডেল টেস্ট" && types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => chooseTab(t)}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "লাইভ পরীক্ষা" : t}</button>)}
         </div>
         {filter !== "মডেল টেস্ট" && (() => {
-          const shown = ([["q", "?", "মোট প্রশ্ন"], ["t", "📖", "মোট টপিক"], ["e", "🚀", "মোট পরীক্ষার্থী"]] as const)
-            .filter(([k]) => stats[`${k}_on`] !== "no" && stats[k]);
+          const shown = ([["q", "?", "মোট প্রশ্ন"], ["t", "📖", "মোট টপিক"], ["e", "👥", "মোট পরীক্ষার্থী"]] as const)
+            .filter(([k]) => stats[`${k}_on`] !== "no");
           return shown.length > 0 && <div className="xs" style={{ gridTemplateColumns: `repeat(${shown.length},minmax(0,1fr))` }}>
-            {shown.map(([k, ic, label]) => <div key={k}><i>{ic}</i><span style={{ minWidth: 0, overflowWrap: "anywhere" }}><b>{stats[k].replace(/[0-9]/g, (c) => "০১২৩৪৫৬৭৮৯"[Number(c)])}</b>{label}</span></div>)}
+            {shown.map(([k, ic, label]) => <div key={k}><i>{ic}</i><span style={{ minWidth: 0, overflowWrap: "anywhere" }}><b>{stats[k] ? stats[k].replace(/[0-9]/g, (c) => "০১২৩৪৫৬৭৮৯"[Number(c)]) : "—"}</b>{label}</span></div>)}
           </div>;
         })()}
         {filter === "মডেল টেস্ট" ? <ModelTest onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} /> : filter !== "all" && <BankExam key={filter} group={filter} onStart={(d, p) => { lsSet("bnj_mcq_profile", JSON.stringify(p)); remember(d.attempt_id, d.token); begin(d); }} />}
