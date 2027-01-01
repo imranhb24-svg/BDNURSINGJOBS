@@ -558,7 +558,6 @@ export default function ExamClient() {
         <div className="mq-chips" role="tablist" hidden={filter === "মডেল টেস্ট"}>
           {filter !== "মডেল টেস্ট" && types.map((t) => <button key={t} role="tab" aria-selected={filter === t} className={filter === t ? "mq-chip on" : "mq-chip"} onClick={() => chooseTab(t)}>{CHIP_IC[icon[t] || t] ?? CHIP_IC.model}{t === "all" ? "লাইভ পরীক্ষা" : t}</button>)}
         </div>
-        {filter !== "মডেল টেস্ট" && <a className="mq-btn o sm" style={{ display: "block", textAlign: "center", marginBottom: 10 }} href="/account/learn?v=wrong">ভুল প্রশ্ন পুনরায় অনুশীলন</a>}
         {filter !== "মডেল টেস্ট" && (() => {
           const shown = ([["q", "?", "মোট প্রশ্ন"], ["t", <svg width="19" height="19" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M2 5c4-1 7 0 9 2v13c-2-2-5-2-9-1zM22 5c-4-1-7 0-9 2v13c2-2 5-2 9-1z" /></svg>, "মোট টপিক"], ["e", <svg width="19" height="19" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zm0 2c-4 0-7 2-7 5v2h14v-2c0-3-3-5-7-5zm8-2a3 3 0 100-6 3 3 0 000 6zm1 2h-2c1.3 1.2 2 2.9 2 5v2h4v-2c0-3-2-5-4-5z" /></svg>, "মোট পরীক্ষার্থী"]] as const)
             .filter(([k]) => stats[`${k}_on`] !== "no");

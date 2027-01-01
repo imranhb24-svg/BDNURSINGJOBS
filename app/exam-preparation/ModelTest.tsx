@@ -6,6 +6,7 @@ import Icon from "../account/Icon";
 import { rpc, errText, bn } from "../lib/mcq";
 
 type Info = Record<string, { total: number; topics: { t: string; n: number }[] }>;
+const DEFAULT_COUNT = 10;
 const SUBJECTS = [
   { g: "বাংলা", name: "বাংলা", note: "ব্যাকরণ ও সাহিত্য", mark: "অ", c: "#A4006B" },
   { g: "ইংরেজি", name: "English", note: "Grammar ও Literature", mark: "A", c: "#D6338F" },
@@ -18,8 +19,7 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
   const [picked, setPicked] = useState<string[]>([]);
   const [byTopic, setByTopic] = useState<Record<string, boolean>>({});
   const [topics, setTopics] = useState<Record<string, string[]>>({});
-  const [marks, setMarks] = useState(20);
-  const [custom, setCustom] = useState<Record<string, number> | null>(null);
+  const [counts, setCounts] = useState<Record<string, number>>({});
   const [premium, setPremium] = useState(false);
   const [minutes, setMinutes] = useState("");
   const [form, setForm] = useState({ name: "", mobile: "", email: "" });
@@ -38,8 +38,10 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
     const linked = parts.map((x) => [groupOf(x[1]) || "", Number(x[2]) || 0] as const).filter(([g]) => SUBJECTS.some((s) => s.g === g));
     if (linked.length) {
       setPicked(SUBJECTS.map((s) => s.g).filter((g) => linked.some(([x]) => x === g)));
-      const n = Number(q.get("n")) || linked.reduce((a, [, c]) => a + c, 0);
-      if (n > 0) setMarks(Math.min(100, Math.floor(n)));
+      // নতুন লিংকে প্রতিটি বিষয়ের সংখ্যা থাকে; পুরনো ?n= লিংকে সমান ভাগ
+      const n = Math.min(100, Math.floor(Number(q.get("n")) || 0));
+      const k = linked.length;
+      setCounts(Object.fromEntries(linked.map(([g, c], i) => [g, Math.min(100, c || (n >= k ? Math.floor(n / k) + (i < n % k ? 1 : 0) : DEFAULT_COUNT))])));
     }
     load().then((d) => {
       if (!d) return;
@@ -63,50 +65,52 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
   const touch = () => { setErr(""); setShared(""); };
   const none = (g: string) => !!info && !info[g]?.total;
   const chosen = SUBJECTS.filter((s) => picked.includes(s.g) && !none(s.g));
-  const toggle = (g: string) => { setPicked((p) => (p.includes(g) ? p.filter((x) => x !== g) : [...p, g])); setCustom(null); touch(); };
+  const toggle = (g: string) => { setPicked((p) => (p.includes(g) ? p.filter((x) => x !== g) : [...p, g])); touch(); };
   const toggleTopic = (g: string, t: string) => {
     setTopics((p) => { const a = p[g] || []; return { ...p, [g]: a.includes(t) ? a.filter((x) => x !== t) : [...a, t] }; }); touch();
   };
 
-  // সমান ভাগ; বাকি নম্বর উপরের ক্রমে একটি করে
-  const share1 = (i: number) => (custom ? custom[chosen[i].g] || 0 : chosen.length ? Math.floor(marks / chosen.length) + (i < marks % chosen.length ? 1 : 0) : 0);
+  // প্রতিটি বিষয়ের MCQ সংখ্যা আলাদা; ১ MCQ = ১ নম্বর, তাই মোট = যোগফল
+  const countOf = (g: string) => counts[g] ?? DEFAULT_COUNT;
+  const total = chosen.reduce((a, s) => a + countOf(s.g), 0);
   const have = (g: string) => byTopic[g]
     ? (info?.[g]?.topics || []).filter((x) => topics[g]?.includes(x.t)).reduce((a, x) => a + x.n, 0)
     : info?.[g]?.total || 0;
   const num = (v: string) => Number(v.replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c))).replace(/\D/g, ""));
-  const setShare = (g: string, v: string) => {
-    const next = Object.fromEntries(chosen.map((s, i) => [s.g, s.g === g ? Math.min(100, num(v)) : share1(i)]));
-    setCustom(next); setMarks(Object.values(next).reduce((a, n) => a + n, 0)); touch();
-  };
+  const setCount = (g: string, v: string) => { setCounts((p) => ({ ...p, [g]: Math.min(100, num(v)) })); touch(); };
   const noTopic = chosen.find((s) => byTopic[s.g] && !topics[s.g]?.length);
-  const short = info ? chosen.map((s, i) => ({ s, need: share1(i), has: have(s.g) })).filter((x) => x.need > x.has) : [];
+  const short = info ? chosen.map((s) => ({ s, need: countOf(s.g), has: have(s.g) })).filter((x) => x.need > x.has) : [];
+  const zero = chosen.find((s) => !countOf(s.g));
+  const custom = premium && minutes !== "";
+  const badTime = custom && (Number(minutes) < 5 || Number(minutes) > 180);
+  const time = custom ? Number(minutes) : total;
   const problem = !info ? "লোড হচ্ছে..." : !chosen.length ? "অন্তত একটি বিষয় বেছে নিন।"
     : noTopic ? `${noTopic.name}: অন্তত একটি টপিক বেছে নিন।`
-    : chosen.some((_, i) => !share1(i)) && marks >= chosen.length ? "প্রতিটি বিষয়ে অন্তত ১ নম্বর দিন।"
-    : marks < chosen.length || marks > 100 ? `মোট নম্বর ${bn(chosen.length)} থেকে ১০০-এর মধ্যে দিন।`
-    : short.length ? short.map((x) => `${x.s.name}: দরকার ${bn(x.need)}টি, আছে ${bn(x.has)}টি`).join("; ") + "। মোট নম্বর কমান বা নির্বাচন বদলান।"
+    : zero ? `${zero.name}: অন্তত ১টি MCQ দিন।`
+    : total > 100 ? `এক পরীক্ষায় সর্বোচ্চ ১০০টি MCQ নেওয়া যাবে (এখন ${bn(total)}টি)।`
+    : short.length ? short.map((x) => `${x.s.name}: দরকার ${bn(x.need)}টি, আছে ${bn(x.has)}টি`).join("; ") + "। MCQ সংখ্যা কমান বা নির্বাচন বদলান।"
+    : badTime ? "সময় ৫ থেকে ১৮০ মিনিটের মধ্যে দিন।"
     : "";
-  const time = premium && minutes ? Number(minutes) : marks;
 
   async function go() {
     if (problem || busy) return;
     setBusy(true); setErr("");
     try {
       const d = await rpc<any>("start_model_test_v3", {
-        p_config: chosen.map((s) => ({ g: s.g, topics: byTopic[s.g] ? topics[s.g] : null, ...(custom ? { n: custom[s.g] } : {}) })),
-        p_total: marks, p_name: form.name, p_mobile: form.mobile, p_email: form.email || null,
+        p_config: chosen.map((s) => ({ g: s.g, topics: byTopic[s.g] ? topics[s.g] : null, n: countOf(s.g) })),
+        p_total: total, p_name: form.name, p_mobile: form.mobile, p_email: form.email || null,
         ...(premium ? { _min: minutes } : {}),
       });
       onStart(d, form);
     } catch (e) {
-      if ((e as Error)?.message === "not_enough") { await load(); setErr("পর্যাপ্ত প্রশ্ন নেই। মোট নম্বর কমান বা নির্বাচন বদলান।"); }
+      if ((e as Error)?.message === "not_enough") { await load(); setErr("পর্যাপ্ত প্রশ্ন নেই। MCQ সংখ্যা কমান বা নির্বাচন বদলান।"); }
       else setErr(errText(e));
     } finally { setBusy(false); }
   }
 
   async function share() {
     const t = chosen.filter((s) => byTopic[s.g]).map((s) => `${SLUG[s.g]}:${topics[s.g].map((x) => code(s.g, x)).join(".")}`).join("_");
-    const url = examUrl(`mt=${chosen.map((s) => SLUG[s.g]).join("-")}&n=${marks}${t ? `&t=${t}` : ""}`);
+    const url = examUrl(`mt=${chosen.map((s) => `${SLUG[s.g]}${countOf(s.g)}`).join("-")}&n=${total}${t ? `&t=${t}` : ""}`);
     try {
       if (navigator.share) await navigator.share({ title: "BDNursingJobs মডেল টেস্ট", url });
       else { await navigator.clipboard.writeText(url); setShared("লিংক কপি হয়েছে"); }
@@ -140,8 +144,8 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
         })}
       </div>
 
-      {chosen.map((s, i) => <div className="mt-box" key={s.g}>
-        <div className="mt-head">{icon(s.g)}<b>{s.name}</b><em><input inputMode="numeric" aria-label={`${s.name} নম্বর`} value={share1(i) ? bn(share1(i)) : ""} onFocus={(e) => e.target.select()} onChange={(e) => setShare(s.g, e.target.value)} /> নম্বর ✎</em></div>
+      {chosen.map((s) => <div className="mt-box" key={s.g}>
+        <div className="mt-head">{icon(s.g)}<b>{s.name}</b><em><input inputMode="numeric" aria-label={`${s.name} MCQ সংখ্যা`} value={countOf(s.g) ? bn(countOf(s.g)) : ""} onFocus={(e) => e.target.select()} onChange={(e) => setCount(s.g, e.target.value)} /> টি MCQ ✎</em></div>
         <div className="mt-mode" role="group" aria-label={`${s.name} পরীক্ষার ধরন`}>
           {[false, true].map((v) => <button type="button" key={String(v)} aria-pressed={!!byTopic[s.g] === v} onClick={() => { setByTopic((p) => ({ ...p, [s.g]: v })); touch(); }}>{v ? "টপিকভিত্তিক পরীক্ষা" : "সম্পূর্ণ বিষয়"}</button>)}
         </div>
@@ -151,38 +155,34 @@ export default function ModelTest({ onStart }: { onStart: (d: any, form: { name:
         </div>}
       </div>)}
 
-      {chosen.length > 0 && <div className="mt-box mt-marks">
-        <div className="mt-row"><b>মোট নম্বর</b>
-          <input inputMode="numeric" aria-label="মোট নম্বর লিখুন" value={marks ? bn(marks) : ""} onFocus={(e) => e.target.select()} onChange={(e) => { setCustom(null); setMarks(Math.min(100, Number(e.target.value.replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c))).replace(/\D/g, "")))); touch(); }} />
-        </div>
-        <div className="mt-topics">{[20, 30, 50, 60, 80, 100].map((n) => <button type="button" key={n} aria-pressed={marks === n} onClick={() => { setCustom(null); setMarks(n); touch(); }}>{bn(n)}</button>)}</div>
-        <small>প্রতি প্রশ্নে ১ নম্বর, তাই মোট প্রশ্ন = মোট নম্বর।</small>
+      {chosen.length > 0 && <div className="mt-box mt-time">
         <div className="mt-row"><b>সময়</b>
-          {premium ? <select aria-label="পরীক্ষার সময়" value={minutes} onChange={(e) => setMinutes(e.target.value)}>
-            <option value="">স্বাভাবিক ({bn(marks)} মিনিট)</option>
-            {[5, 10, 15, 20, 30, 45, 60, 90, 120].map((m) => <option key={m} value={m}>{bn(m)} মিনিট</option>)}
-          </select> : <span>{bn(marks)} মিনিট</span>}
+          {premium ? <span><input inputMode="numeric" aria-label="পরীক্ষার সময় (মিনিট)" aria-invalid={badTime} placeholder={bn(total)} value={minutes ? bn(Number(minutes)) : ""} onChange={(e) => { const n = num(e.target.value); setMinutes(n ? String(Math.min(999, n)) : ""); touch(); }} /> মিনিট</span> : <span>{bn(total)} মিনিট</span>}
         </div>
-        {!premium && <small>নিজের মতো সময় ঠিক করা প্রিমিয়াম সুবিধা।</small>}
+        <small>{premium ? "৫–১৮০ মিনিট লিখুন; খালি রাখলে প্রতি MCQ-তে ১ মিনিট।" : "নিজের মতো সময় ঠিক করা প্রিমিয়াম সুবিধা।"}</small>
+        <small>প্রতিটি MCQ-এর মান ১ নম্বর।</small>
       </div>}
 
       <div className="mt-sum">
-        <div><Icon n="clock" /><span>মোট প্রশ্ন<b>{bn(chosen.length ? marks : 0)}টি</b></span></div>
+        <div><Icon n="clock" /><span>মোট প্রশ্ন<b>{bn(total)}টি</b></span></div>
         <div><Icon n="clock" /><span>সময়<b>{bn(chosen.length ? time : 0)} মিনিট</b></span></div>
       </div>
       <p className="mt-neg">{neg > 0 ? `* প্রতি ভুল উত্তরে ${neg === 0.5 ? "০.৫০" : bn(neg)} নম্বর কাটা *` : "নেগেটিভ মার্ক নেই"}</p>
 
-      {chosen.length > 0 && <div className="mt-box mt-review">
-        <b>পরীক্ষার সারাংশ</b>
-        {chosen.map((s, i) => <div key={s.g}>
-          <div className="mt-row"><span><b>{s.name}</b> · {byTopic[s.g] ? "টপিকভিত্তিক" : "সম্পূর্ণ বিষয়"}</span><span>{bn(share1(i))} নম্বর</span></div>
-          {byTopic[s.g] && <small>{topics[s.g]?.join(" • ") || "কোনো টপিক বাছা হয়নি"}</small>}
-        </div>)}
-        <div className="mt-row"><b>মোট {bn(marks)} নম্বর · {bn(marks)}টি প্রশ্ন · {bn(time)} মিনিট</b></div>
-      </div>}
-
       {(err || (problem && !(info && !chosen.length))) && <p role="alert" className="mt-msg">{err || problem}{!info && err && <button type="button" onClick={load}>আবার চেষ্টা</button>}</p>}
-      <StartBox form={form} setForm={setForm} onGo={go} onShare={problem ? undefined : share} shared={shared} disabled={!!problem} busy={busy} />
+      <StartBox form={form} setForm={setForm} onGo={go} onShare={problem ? undefined : share} shared={shared} disabled={!!problem} busy={busy}
+        summary={chosen.length > 0 && <div className="mt-box mt-review">
+          <b>পরীক্ষার সারাংশ</b>
+          {chosen.map((s) => <div key={s.g}>
+            <div className="mt-row"><span><b>{s.name}</b> · {byTopic[s.g] ? "টপিকভিত্তিক" : "সম্পূর্ণ বিষয়"}</span><span>{bn(countOf(s.g))}টি MCQ</span></div>
+            {byTopic[s.g] && <small>{topics[s.g]?.join(" • ") || "কোনো টপিক বাছা হয়নি"}</small>}
+          </div>)}
+          <div className="mt-row"><span>মোট MCQ</span><b>{bn(total)}টি</b></div>
+          <div className="mt-row"><span>সময়</span><b>{bn(time)} মিনিট</b></div>
+          <div className="mt-row"><span>প্রতিটি MCQ-এর মান</span><b>১ নম্বর</b></div>
+          <div className="mt-row"><span>মোট নম্বর</span><b>{bn(total)}</b></div>
+        </div>}
+        below={<a className="mq-btn o sm mt-wrong" href="/account/learn?v=wrong">ভুল প্রশ্ন পুনরায় অনুশীলন</a>} />
     </div>
   );
 }
@@ -265,13 +265,14 @@ const CSS = `
 .mt .mt-neg{margin:6px 0;padding:3px}
 .mt .sb-go{padding:7px;font-size:17px}
 @media (max-width:380px){.mt .mt-card{flex-direction:row;text-align:left}}
-/* উপরের অংশে হালকা ফাঁকা, মোট নম্বরের ঘর আঁটো */
+/* উপরের অংশে হালকা ফাঁকা */
 .mt .mt-title{margin:12px 0}
 .mt .mt-grid{gap:11px}
 .mt .mt-box{margin-top:12px;gap:9px}
-.mt .mt-box.mt-marks{gap:3px;padding:5px 8px}
-.mt .mt-marks input,.mt .mt-marks select{padding:1px 4px}
-.mt .mt-marks .mt-topics button{padding:1px 10px}
-.mt .mt-head em input{width:38px;padding:0;font-size:14px;font-weight:700;border-radius:6px}
+.mt .mt-box.mt-time{gap:3px;padding:5px 8px}
+.mt .mt-time input{padding:1px 4px;min-height:36px}
+.mt a.mt-wrong{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.mt .mt-review{margin-top:0}
+.mt .mt-head em input{width:46px;min-height:32px;padding:0;font-size:14px;font-weight:700;border-radius:6px}
 .mt .mt-title{background:#fce4f2;border:1px solid #f6c3e3;color:#7a0050;box-shadow:none}
 `;

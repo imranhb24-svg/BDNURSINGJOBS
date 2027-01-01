@@ -60,3 +60,34 @@
 .mt-hero>*:first-child{font-size:40px!important;width:auto!important;height:auto!important}
 .mt-hero h2{font-size:25px!important;line-height:1.25;color:#ffd97a}
 .mt-hero p{font-size:14px!important;font-weight:600;margin-top:4px}
+
+/* মোবাইলে আঁটো ফাঁকা: "ভুল প্রশ্ন পুনরায় অনুশীলন" বোতামের মাপ (ফাঁকা ১০px, পাশে ১২px, উচ্চতা ৩৮px) */
+@media(max-width:640px){
+html .mq-root .panel{padding:10px 12px}
+html .mq-root .mq-chips{margin-bottom:10px;gap:8px}
+html .mq-root .mq-chips[role=tablist]{padding:6px}
+html .mq-root [role=tablist] .mq-chip{min-height:38px}
+html .mq-root .xs{padding:8px 4px;margin-bottom:10px}
+html .mq-root .xl{gap:8px}
+html .mq-root .xb{margin:10px 0;padding:10px 12px;gap:10px}
+html .mq-root .xh{margin:10px 0;padding:8px 12px}
+html .mq-root .xq{margin-bottom:10px;padding:10px 12px}
+html .mq-root .xq-t{margin-bottom:8px;gap:8px}
+html .mq-root .xo{margin-top:6px;padding:6px 10px}
+html .mq-root .xq-ex{margin-top:8px;padding:8px 10px}
+html .mq-root .sbx{padding:10px 12px;gap:8px;border-radius:14px}
+html .mq-root .mt .sbx{padding:0}
+html .mq-root .mq-lab{gap:3px}
+html .mq-root .mq-in{min-height:44px}
+html .mq-root .mq-card{padding:10px}
+html .mq-root .mq-mid{margin:8px 0}
+html .mq-root .mq-cardbtns{margin-top:8px}
+html .mq-root .mq-sb{margin-bottom:8px}
+html .mq-root .mt{margin-bottom:10px}
+html .mq-root .mt .mt-title{margin:10px 0}
+html .mq-root .mt .mt-grid{gap:8px}
+html .mq-root .mt .mt-box{margin-top:10px;gap:6px}
+html .mq-root .mt .mt-box.mt-time{gap:3px}
+html .mq-root .mt .sbx .mt-review{margin-top:0}
+html .mq-root .mt .mt-mode button,html .mq-root .mt .mt-box .mt-chips button{min-height:36px}
+}
