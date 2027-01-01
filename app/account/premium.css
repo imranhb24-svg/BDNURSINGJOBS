@@ -68,3 +68,5 @@ button.pm-tile:nth-child(6)>svg:first-child{background:#ffe6e6;fill:#c0353f}
 .pm .pm-btn{justify-content:center}
 .pm-gold{display:inline-flex;align-items:center;gap:5px}
 .pm-gold svg{fill:#b0006d}
+
+.pm .pm-head{background:#fce4f2!important;border-color:#f6c3e3!important}

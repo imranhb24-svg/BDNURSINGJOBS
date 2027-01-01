@@ -273,4 +273,5 @@ const CSS = `
 .mt .mt-marks input,.mt .mt-marks select{padding:1px 4px}
 .mt .mt-marks .mt-topics button{padding:1px 10px}
 .mt .mt-head em input{width:38px;padding:0;font-size:14px;font-weight:700;border-radius:6px}
+.mt .mt-title{background:#fce4f2;border:1px solid #f6c3e3;color:#7a0050;box-shadow:none}
 `;
