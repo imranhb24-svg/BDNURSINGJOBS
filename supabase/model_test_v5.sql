@@ -19,7 +19,7 @@ language sql stable security definer set search_path = public, pg_temp as $$
   from (select distinct grp from public.mcq_subjects) g
 $$;
 
--- p_config: [{"g":"বাংলা","topics":null}, {"g":"ইংরেজি","topics":["Tense"]}]
+-- p_config: [{"g":"বাংলা","topics":null,"n":20}, {"g":"ইংরেজি","topics":["Tense"],"n":30}]  (n না দিলে সমান ভাগ)
 create or replace function public.start_model_test_v3(p_config jsonb, p_total int, p_name text, p_mobile text, p_email text default null)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
 declare
@@ -37,18 +37,23 @@ begin
   if (select count(distinct e->>'g') from jsonb_array_elements(p_config) e where e->>'g' = any(v_order)) <> v_k then raise exception 'no_questions'; end if;
   if exists (select 1 from jsonb_array_elements(p_config) e where jsonb_typeof(e->'topics') not in ('null','array') or e->'topics' = '[]'::jsonb)
     then raise exception 'no_questions'; end if;
+  -- বিষয়ভিত্তিক নম্বর দিলে সবগুলোতেই দিতে হবে এবং যোগফল মোট নম্বরের সমান হবে
+  if exists (select 1 from jsonb_array_elements(p_config) e where e ? 'n') then
+    if exists (select 1 from jsonb_array_elements(p_config) e where coalesce(e->>'n','') !~ '^[1-9][0-9]{0,2}$') then raise exception 'no_questions'; end if;
+    if (select sum((e->>'n')::int) from jsonb_array_elements(p_config) e) <> p_total then raise exception 'no_questions'; end if;
+  end if;
   if (select count(*) from public.exam_attempts where mobile = v_mobile and started_at > now() - interval '10 minutes') >= 5 then raise exception 'too_many'; end if;
   if (select count(*) from public.exam_attempts where started_at > now() - interval '1 minute') >= 300 then raise exception 'busy'; end if;
 
   v_seen := public._mcq_seen(v_mobile);
   for r in
-    select e->>'g' as grp,
+    select e->>'g' as grp, (e->>'n')::int as want,
            case when jsonb_typeof(e->'topics') = 'array' then array(select btrim(x) from jsonb_array_elements_text(e->'topics') x) end as topics,
            row_number() over (order by array_position(v_order, e->>'g')) as i
     from jsonb_array_elements(p_config) e order by i
   loop
     -- সমান ভাগ; বাকি নম্বর প্রথম বিষয়গুলো একটি করে পায়
-    v_n := p_total / v_k + case when r.i <= p_total % v_k then 1 else 0 end;
+    v_n := coalesce(r.want, p_total / v_k + case when r.i <= p_total % v_k then 1 else 0 end);
     select array_agg(id) into v_part from (
       select id from (
         select id, rr, seen, row_number() over (partition by subject, topic order by sr, seen, rr) as rn from (
