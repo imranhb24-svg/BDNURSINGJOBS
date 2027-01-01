@@ -352,8 +352,15 @@ export default function ExamClient() {
       try {
         const { id, token } = JSON.parse(a);
         rpc<any>("resume_mcq_exam", { p_attempt: id, p_token: token })
-          .then((d) => (d.status === "submitted" ? finish(d as Result, token) : begin(d as Session)))
-          .catch(() => { lsSet("bnj_mcq_active", null); loadList(); });
+          .then(async (d) => {
+            if (d.status === "submitted") return finish(d as Result, token);
+            // পেজ ছেড়ে যাওয়ার সময় জমা না হয়ে থাকলে এখন জমা হবে
+            if (lsGet("bnj_mcq_left") !== String(id)) return begin(d as Session);
+            const r = await rpc<Result>("submit_mcq_exam", { p_attempt: id, p_token: token, p_answers: d.answers || {} });
+            lsSet("bnj_mcq_left", null);
+            finish(r, token);
+          })
+          .catch(() => { if (lsGet("bnj_mcq_left") !== String(id)) lsSet("bnj_mcq_active", null); loadList(); });
         return;
       } catch { lsSet("bnj_mcq_active", null); }
     }
@@ -402,6 +409,43 @@ export default function ExamClient() {
     const next = { ...ansRef.current }; delete next[String(qid)];
     ansRef.current = next; setAnswers(next); flush();
   }
+  // পরীক্ষার মাঝে অন্য পেজে গেলে: সতর্কবার্তা, তারপর উত্তর জমা
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  function sendOnLeave() {
+    const s = sesRef.current;
+    if (!s || submitting.current) return;
+    lsSet("bnj_mcq_left", String(s.attempt_id));
+    fetch(`${sbUrl}/rest/v1/rpc/submit_mcq_exam`, { method: "POST", keepalive: true, headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_attempt: s.attempt_id, p_token: s.token, p_answers: ansRef.current }) }).catch(() => {});
+  }
+  useEffect(() => () => { if (viewRef.current === "exam") sendOnLeave(); }, []);
+  useEffect(() => {
+    if (view !== "exam") return;
+    const ask = () => window.confirm("পরীক্ষা ছেড়ে গেলে আপনার উত্তর জমা হয়ে যাবে। জমা দেবেন?");
+    const leave = () => { lsSet("bnj_mcq_left", String(sesRef.current?.attempt_id)); submit(); };
+    const click = (e: MouseEvent) => {
+      const a = (e.target as Element).closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank" || a.getAttribute("href")!.startsWith("#")) return;
+      e.preventDefault(); e.stopPropagation();
+      if (ask()) leave();
+    };
+    const guard = () => window.history.pushState(window.history.state, "", window.location.href);
+    const back = () => { if (ask()) leave(); else guard(); };
+    const shown = (e: PageTransitionEvent) => { if (e.persisted) leave(); };
+    guard();
+    window.addEventListener("click", click, true);
+    window.addEventListener("popstate", back);
+    window.addEventListener("pagehide", sendOnLeave);
+    window.addEventListener("pageshow", shown);
+    return () => {
+      window.removeEventListener("click", click, true);
+      window.removeEventListener("popstate", back);
+      window.removeEventListener("pagehide", sendOnLeave);
+      window.removeEventListener("pageshow", shown);
+    };
+    // eslint-disable-next-line
+  }, [view]);
+
   function toggleMark(qid: number) {
     const m = markRef.current.includes(qid) ? markRef.current.filter((x) => x !== qid) : [...markRef.current, qid];
     markRef.current = m; setMarked(m); flush();
