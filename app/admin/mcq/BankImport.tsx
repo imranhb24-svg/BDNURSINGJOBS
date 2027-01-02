@@ -104,12 +104,13 @@ export default function BankImport({ token, api, parseCSV, loadXLSX, onDone }: P
   // অনুমোদিত সারি ব্যাংকে যায়; নতুন ফাইলের বাকি বৈধ সারি রিভিউতে (শিক্ষার্থীরা দেখে না)
   async function commit() {
     setBusy(true);
-    let added = 0, replaced = 0, review = 0;
+    let added = 0, replaced = 0, review = 0, dupSkipped = 0;
+    const total = rows.length, failed = rows.filter((r) => r.errs.length).length, dupChosen = rows.filter((r) => !r.errs.length && r.act === "skip").length;
     const done = new Set<number>();
     try {
       for (const x of rows.filter((r) => valid(r) && r.ok && placed(r))) {
         if (x.act === "replace" && x.dup?.old.id) { await api(`question_bank?id=eq.${x.dup.old.id}`, token, { method: "PATCH", body: JSON.stringify(x.q), headers: RETURN }); replaced++; }
-        else { await api("question_bank", token, { method: "POST", body: JSON.stringify(x.q), headers: RETURN }); added++; }
+        else { const res = await api("question_bank", token, { method: "POST", body: JSON.stringify(x.q), headers: { Prefer: "return=representation" } }); if (res?.length) added++; else dupSkipped++; }
         done.add(x.key);
         if (x.rid) await api(`question_review?id=eq.${x.rid}`, token, { method: "DELETE" });
       }
@@ -121,7 +122,8 @@ export default function BankImport({ token, api, parseCSV, loadXLSX, onDone }: P
           part.forEach((r) => done.add(r.key)); review += part.length;
         }
       }
-      setMsg(`রিপোর্ট: নতুন ${added}, প্রতিস্থাপন ${replaced}, রিভিউতে ${review}, বাদ/বাকি ${rows.length - done.size}।`);
+      setMsg(`রিপোর্ট: মোট সারি ${total} · আমদানি সফল ${added + replaced} (নতুন ${added}, প্রতিস্থাপন ${replaced}) · ডুপ্লিকেট ${dupChosen + dupSkipped} · ব্যর্থ/ভুল ${failed} · রিভিউতে ${review}।`);
+      await api("rpc/qb_log", token, { method: "POST", body: JSON.stringify({ p_action: "IMPORT", p_detail: { total, added, replaced, duplicate: dupChosen + dupSkipped, failed, review } }) }).catch(() => {});
     } catch { setMsg(`মাঝপথে থেমেছে (যোগ ${added}, প্রতিস্থাপন ${replaced}, রিভিউ ${review})। বাকিগুলো নিচে আছে।`); }
     setRows((r) => r.filter((x) => !done.has(x.key)));
     onDone(); setBusy(false);
@@ -138,6 +140,23 @@ export default function BankImport({ token, api, parseCSV, loadXLSX, onDone }: P
     if (!v) return;
     const [subject, topic] = v.split("::");
     setRows((r) => r.map((x) => (x.sel ? { ...x, q: { ...x.q, subject, topic }, conf: "high" } : x)));
+  }
+
+  // ভুল থাকা সারি সংশোধন করে আবার যাচাই
+  function fix(x: Row) {
+    const q: any = { ...x.q };
+    for (const [k, l] of [["question", "প্রশ্ন"], ["option_a", "Option A"], ["option_b", "Option B"], ["option_c", "Option C"], ["option_d", "Option D"], ["correct", "সঠিক উত্তর (A-D)"], ["explanation", "ব্যাখ্যা"]]) {
+      const v = window.prompt(l, q[k] || "");
+      if (v === null) return;
+      q[k] = v.trim();
+    }
+    q.correct = ANS[q.correct.toLowerCase()] || "";
+    const errs: string[] = [];
+    if (q.question.length < 3 || !q.option_a || !q.option_b || !q.option_c || !q.option_d) errs.push("প্রশ্ন বা অপশন ফাঁকা");
+    if (!q.correct) errs.push("সঠিক উত্তর A–D নয়");
+    if (!q.difficulty) q.difficulty = "medium";
+    if (!(q.marks > 0 && q.marks <= 100)) q.marks = 1;
+    setRows((r) => r.map((y) => (y.key === x.key ? { ...y, q, errs, notes: errs.length ? [] : quality(q) } : y)));
   }
 
   function template() {
@@ -167,6 +186,7 @@ export default function BankImport({ token, api, parseCSV, loadXLSX, onDone }: P
           {queue && <button className="gb r" onClick={dropQueued}>টিক দেওয়া মুছুন</button>}
         </div>
         {rows.slice(page * 25, page * 25 + 25).map((x) => <div key={x.key} className="it">
+          {x.errs.length > 0 && <button type="button" className="gb" onClick={() => fix(x)}>ভুল ঠিক করুন</button>}
           <label className="row"><input type="checkbox" checked={x.sel} onChange={(e) => set(x.key, { sel: e.target.checked })} /><b>{x.key}.</b> {x.q.question}</label>
           {x.errs.length ? <span className="bd bad">{x.errs.join(", ")}</span> : <>
             <div className="row"><span className={x.conf === "high" ? "bd on" : "bd warn"}>{x.conf}</span>{x.notes.map((n) => <span key={n} className="bd warn">{n}</span>)}</div>

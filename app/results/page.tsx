@@ -6,6 +6,7 @@ import PageHead from "../components/PageHead";
 import FilterList from "../components/FilterList";
 import MediaCard, { EndBanner } from "../components/MediaCard";
 import DetailView from "../components/DetailView";
+import ResultChecker from "./ResultChecker";
 import { sbGet, fmtDate, type Row } from "../lib/supabase";
 import { itemMeta } from "../lib/seo";
 
@@ -30,6 +31,7 @@ export default async function Page({ searchParams }: { searchParams?: Promise<{ 
     <SiteShell>
       <PageHead title={st.pages.res_t} crumb="ফলাফল" intro={st.pages.res_i} />
       <section className="wrap" style={{ marginTop: -28, position: "relative" }}>
+        <ResultChecker />
         <ResultSearch results={pdfs} />
         <FilterList
           all="সব ফলাফল"

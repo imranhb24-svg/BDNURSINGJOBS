@@ -7,6 +7,7 @@ import McqAdmin from "./mcq/McqAdmin";
 import AdsAdmin from "./ads/AdsAdmin";
 import SiteAdmin from "./site/SiteAdmin";
 import DemosAdmin from "./demos/DemosAdmin";
+import RcAdmin from "./results-check/RcAdmin";
 
 const bn = (n: number | null | undefined) => (n == null ? "—" : n.toLocaleString("bn-BD"));
 type Stat = { key: string; label: string; value: number | null; sub?: string; href: string; icon: string };
@@ -112,6 +113,7 @@ function Embedded({ item }: { item: AdminItem }) {
     case "/admin/ads": return <AdsAdmin />;
     case "/admin/site": return <SiteAdmin />;
     case "/admin/demos": return <DemosAdmin />;
+    case "/admin/result-check": return <RcAdmin />;
     default: return null;
   }
 }

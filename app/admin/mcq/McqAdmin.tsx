@@ -11,6 +11,7 @@ type Att = { id: string; candidate_name: string; mobile: string; email: string |
 
 import Payments from "./Payments";
 import Members from "./Members";
+import QBank from "./QBank";
 
 async function api(path: string, token: string, init: RequestInit = {}) {
   const r = await fetch(`${sbUrl}/rest/v1/${path}`, { ...init, headers: { apikey: sbKey, Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(init.headers || {}) } });
@@ -279,6 +280,7 @@ export default function McqAdmin() {
 
 
   // ---------- question bank ----------
+  const [qbv, setQbv] = useState(0);
   async function loadBank() {
     try {
       const c = (await rpc<any[]>("mcq_bank_counts", {}, token)) || []; setCounts(c);
@@ -299,42 +301,6 @@ export default function McqAdmin() {
     try { await api("mcq_bank_settings?id=eq.1", token, { method: "PATCH", body: JSON.stringify({ negative_marking: n }), headers: { Prefer: "return=minimal" } }); setNeg(String(n)); say("নেগেটিভ মার্ক সংরক্ষণ হয়েছে।"); }
     catch { say("সংরক্ষণ করা যায়নি। mcq_bank_exam.sql চালানো হয়েছে কি?", true); }
   }
-  async function addName() {
-    const n = newName.trim(); if (!n) return;
-    try { await api(bsub ? "mcq_topics" : "mcq_subjects", token, { method: "POST", body: JSON.stringify(bsub ? { subject: bsub, name: n } : { name: n, grp }), headers: { Prefer: "return=minimal" } }); setNewName(""); await loadBank(); }
-    catch { say("যোগ করা যায়নি (আগে থেকে থাকতে পারে)।", true); }
-  }
-  async function delName() {
-    if (!bsub || !window.confirm("তালিকা থেকে সরাবেন? প্রশ্ন মুছবে না।")) return;
-    try { await api(btop ? `mcq_topics?subject=eq.${encodeURIComponent(bsub)}&name=eq.${encodeURIComponent(btop)}` : `mcq_subjects?name=eq.${encodeURIComponent(bsub)}`, token, { method: "DELETE" }); if (btop) setBtop(""); else setBsub(""); await loadBank(); }
-    catch { say("সরানো যায়নি।", true); }
-  }
-  function editB(x: Bank | null) {
-    setBid(x ? x.id : null);
-    setBf(x ? { question: x.question, option_a: x.option_a, option_b: x.option_b, option_c: x.option_c, option_d: x.option_d, correct: x.correct, explanation: x.explanation || "", subject: x.subject || "", topic: x.topic || "", difficulty: x.difficulty, marks: String(x.marks) } : { correct: "A", difficulty: "medium", marks: "1" });
-    setBOpen(true); window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-  async function saveB() {
-    const g = (k: string) => (bf[k] || "").trim();
-    if (g("question").length < 3 || !g("option_a") || !g("option_b") || !g("option_c") || !g("option_d")) return say("প্রশ্ন ও চারটি অপশন লিখুন।", true);
-    const mk = Number(g("marks") || 1); if (!(mk > 0)) return say("নম্বর সঠিক নয়।", true);
-    const body = { question: g("question"), option_a: g("option_a"), option_b: g("option_b"), option_c: g("option_c"), option_d: g("option_d"), correct: g("correct") || "A", explanation: g("explanation") || null, subject: g("subject") || null, topic: g("topic") || null, difficulty: g("difficulty") || "medium", marks: mk };
-    setBusy(true);
-    try {
-      if (bid) await api(`question_bank?id=eq.${bid}`, token, { method: "PATCH", body: JSON.stringify(body), headers: { Prefer: "return=minimal" } });
-      else await api("question_bank", token, { method: "POST", body: JSON.stringify(body), headers: { Prefer: "return=minimal" } });
-      say("সংরক্ষণ হয়েছে।"); setBOpen(false); setBid(null); await loadBank();
-    } catch { say("সংরক্ষণ করা যায়নি।", true); }
-    setBusy(false);
-  }
-  async function delB(x: Bank) {
-    if (!window.confirm("ব্যাংক থেকে এই প্রশ্নটি মুছবেন? (যেসব পরীক্ষায় আগে যোগ হয়েছে সেখানে থেকে যাবে)")) return;
-    try { await api(`question_bank?id=eq.${x.id}`, token, { method: "DELETE" }); setPick((p) => p.filter((i) => i !== x.id)); await loadBank(); } catch { say("মুছা যায়নি।", true); }
-  }
-  const bankList = bank;
-  const bankSubs = counts.map((c) => c.subject);
-  const bankTops = Array.from(new Set([...tops.filter((t) => t.subject === bsub).map((t) => t.name), ...bank.filter((x) => x.subject === bsub).map((x) => x.topic).filter(Boolean) as string[]])).sort();
-  const bankTotal = counts.reduce((n, c) => n + Number(c.total), 0);
   async function addToExam(mode: "picked" | "random") {
     if (!curExam) return say("আগে কোন পরীক্ষায় যোগ করবেন তা বেছে নিন।", true);
     if (mode === "picked" && !pick.length) return say("কোনো প্রশ্ন টিক দেওয়া হয়নি।", true);
@@ -502,20 +468,12 @@ export default function McqAdmin() {
 
 
         {tab === "bank" && (<>
-          <div className="row" style={{ marginBottom: 14 }}><button className="pb" onClick={() => editB(null)}>+ ব্যাংকে প্রশ্ন যোগ</button></div>
-          {bOpen && <div className="card"><h2>{bid ? "ব্যাংকের প্রশ্ন সম্পাদনা" : "ব্যাংকে নতুন প্রশ্ন"}</h2><div className="fg">
-            {(["question", "option_a", "option_b", "option_c", "option_d"] as const).map((k) => <label key={k} className={k === "question" ? "f full" : "f"}><span>{k === "question" ? "প্রশ্ন *" : `অপশন ${k.slice(-1).toUpperCase()} *`}</span>{k === "question" ? <textarea className="inp" value={bf[k] ?? ""} onChange={(e) => setBf({ ...bf, [k]: e.target.value })} /> : <input className="inp" value={bf[k] ?? ""} onChange={(e) => setBf({ ...bf, [k]: e.target.value })} />}</label>)}
-            <label className="f"><span>সঠিক উত্তর *</span><select className="inp" value={bf.correct} onChange={(e) => setBf({ ...bf, correct: e.target.value })}>{["A", "B", "C", "D"].map((k) => <option key={k}>{k}</option>)}</select></label>
-            <label className="f"><span>কঠিনতা</span><select className="inp" value={bf.difficulty} onChange={(e) => setBf({ ...bf, difficulty: e.target.value })}><option value="easy">সহজ</option><option value="medium">মাঝারি</option><option value="hard">কঠিন</option></select></label>
-            {(["subject", "topic", "marks"] as const).map((k) => <label key={k} className="f"><span>{k === "subject" ? "বিষয়" : k === "topic" ? "টপিক" : "নম্বর"}</span><input className="inp" value={bf[k] ?? ""} onChange={(e) => setBf({ ...bf, [k]: e.target.value })} /></label>)}
-            <label className="f full"><span>ব্যাখ্যা</span><textarea className="inp" value={bf.explanation ?? ""} onChange={(e) => setBf({ ...bf, explanation: e.target.value })} /></label></div>
-            <div className="row"><button className="pb" disabled={busy} onClick={saveB}>{busy ? "..." : "সংরক্ষণ করুন"}</button><button className="gb" onClick={() => setBOpen(false)}>বাতিল</button></div></div>}
-
+          <QBank token={token} pick={pick} setPick={setPick} loadXLSX={loadXLSX} refresh={qbv} onFilter={(a, b) => { setBsub(a); setBtop(b); }} />
           <div className="card"><h2>বিষয়ভিত্তিক ও মডেল টেস্টের নেগেটিভ মার্ক</h2>
             <p className="mut" style={{ margin: "0 0 10px" }}>প্রতি ভুল উত্তরে কত নম্বর কাটা যাবে (যেমন 0.25 বা 0.5)। 0 দিলে নেগেটিভ মার্ক থাকবে না।</p>
             <div className="row"><input className="inp" style={{ width: 120 }} inputMode="decimal" value={neg} onChange={(e) => setNeg(e.target.value)} aria-label="নেগেটিভ মার্ক" /><button className="pb" onClick={saveNeg}>সংরক্ষণ</button></div></div>
 
-          <BankImport token={token} api={api} parseCSV={parseCSV} loadXLSX={loadXLSX} onDone={loadBank} />
+          <BankImport token={token} api={api} parseCSV={parseCSV} loadXLSX={loadXLSX} onDone={() => { setQbv((v) => v + 1); loadBank(); }} />
 
           <div className="card"><h2>পরীক্ষায় যোগ করুন</h2>
             <label className="f" style={{ marginBottom: 10 }}>কোন পরীক্ষায়?
@@ -527,22 +485,6 @@ export default function McqAdmin() {
             </div>
           </div>
 
-          <div className="card"><h2>প্রশ্নব্যাংক (মোট {bn(bankTotal)})</h2>
-            <p className="mut">{counts.map((c) => `${c.subject}: ${bn(c.total)}`).join(" · ")}</p>
-            <div className="row" style={{ marginBottom: 8 }}><input className="inp" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={bsub ? "নতুন টপিক" : "নতুন বিষয়"} />{!bsub && <select className="inp" value={grp} onChange={(e) => setGrp(e.target.value)} aria-label="বিভাগ">{["বাংলা", "ইংরেজি", "সাধারণ জ্ঞান", "নার্সিং টেকনিক্যাল", "গত বছরের প্রশ্ন"].map((g) => <option key={g}>{g}</option>)}</select>}<button className="gb" onClick={addName}>যোগ</button>{bsub && <button className="gb r" onClick={delName}>{btop ? "টপিক সরান" : "বিষয় সরান"}</button>}<button className="gb" onClick={() => { setDupOnly(!dupOnly); setPage(0); }}>{dupOnly ? "সব প্রশ্ন" : "Duplicate দেখুন"}</button></div>
-            <div className="fg" style={{ marginTop: 0 }}>
-              <label className="f">বিষয়<select className="inp" value={bsub} onChange={(e) => { setBsub(e.target.value); setBtop(""); setPage(0); }}><option value="">সব বিষয়</option>{bankSubs.map((x) => <option key={x}>{x}</option>)}</select></label>
-              <label className="f">টপিক<select className="inp" value={btop} onChange={(e) => { setBtop(e.target.value); setPage(0); }}><option value="">সব টপিক</option>{bankTops.map((x) => <option key={x}>{x}</option>)}</select></label>
-              <input className="inp full" placeholder="প্রশ্নের লেখা দিয়ে খুঁজুন" value={bq} onChange={(e) => { setBq(e.target.value); setPage(0); }} />
-            </div>
-            <div className="row" style={{ marginBottom: 6 }}><button className="gb" onClick={() => setPick(bankList.slice(0, 500).map((x) => x.id))}>দেখানো সব টিক (সর্বোচ্চ ৫০০)</button><button className="gb" onClick={() => setPick([])}>টিক মুছুন</button></div>
-            {bankList.map((x) => <div key={x.id} className="it" style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-              <input type="checkbox" style={{ width: 22, height: 22, marginTop: 3 }} checked={pick.includes(x.id)} onChange={() => setPick((p) => (p.includes(x.id) ? p.filter((i) => i !== x.id) : [...p, x.id]))} aria-label="নির্বাচন" />
-              <div style={{ flex: 1 }}><div style={{ fontWeight: 600 }}>{x.question}</div>
-                <div className="mut" style={{ margin: "3px 0 8px" }}>উত্তর: {x.correct} · {bn(x.marks)} নম্বর{x.subject ? ` · ${x.subject}` : ""}{x.topic ? ` › ${x.topic}` : ""}</div>
-                <div className="row"><button className="gb" onClick={() => editB(x)}>সম্পাদনা</button><button className="gb r" onClick={() => delB(x)}>মুছুন</button></div></div></div>)}
-            {!dupOnly && <div className="row"><button className="gb" disabled={!page} onClick={() => setPage(page - 1)}>আগের</button><span>পৃষ্ঠা {bn(page + 1)}</span><button className="gb" disabled={bank.length < 50} onClick={() => setPage(page + 1)}>পরের</button></div>}
-            {bank.length === 0 && <p className="mut">কোনো প্রশ্ন পাওয়া যায়নি।</p>}</div>
         </>)}
 
         {tab === "results" && (<>
