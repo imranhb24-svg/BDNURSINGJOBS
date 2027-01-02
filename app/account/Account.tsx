@@ -9,6 +9,7 @@ const ERR: Record<string, string> = {
   invalid_name: "সঠিক নাম লিখুন।", invalid_mobile: "সঠিক মোবাইল নম্বর দিন।", weak_password: "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।",
   mobile_used: "এই নম্বরে আগে থেকেই অ্যাকাউন্ট আছে।", bad_login: "নম্বর বা পাসওয়ার্ড সঠিক নয়।", too_many: "কিছুক্ষণ পরে আবার চেষ্টা করুন।",
   invalid_trx: "সঠিক TrxID দিন।", duplicate_trx: "এই TrxID আগে জমা হয়েছে।", pending_exists: "আপনার একটি পেমেন্ট যাচাইয়ের অপেক্ষায় আছে।", wrong_password: "বর্তমান পাসওয়ার্ড সঠিক নয়।",
+  invalid_email: "সঠিক ইমেইল দিন।", email_used: "এই ইমেইল অন্য অ্যাকাউন্টে আছে।", bad_code: "কোড সঠিক নয় বা মেয়াদ শেষ।", mail_failed: "ইমেইল পাঠানো যায়নি। পরে চেষ্টা করুন।",
 };
 const STATUS: Record<string, string> = { pending: "অপেক্ষমাণ", approved: "অনুমোদিত", rejected: "বাতিল" };
 const FEATURES = [
@@ -29,6 +30,7 @@ export default function Account() {
   const [reg, setReg] = useState(false);
   const [tab, setTab] = useState("");
   const [msg, setMsg] = useState("");
+  const [forgot, setForgot] = useState(0);
   const [res, setRes] = useState<any>(null);
   const [min, setMin] = useState("");
   const load = () => api("me").then((d) => setMe(d.id ? d : null));
@@ -51,21 +53,45 @@ export default function Account() {
     await load();
     window.dispatchEvent(new Event("bnj-auth"));
   }
+  async function recover() {
+    if (forgot === 2 && f.password !== f.confirm) return setMsg("দুটি পাসওয়ার্ড মিলছে না।");
+    const d = await api(forgot === 1 ? "forgot" : "reset", f);
+    if (!d.ok) return setMsg(ERR[d.error] || "সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    if (forgot === 1) { setForgot(2); setF({ ...f, password: "", confirm: "" }); setMsg("এই ইমেইলে অ্যাকাউন্ট থাকলে কোড পাঠানো হয়েছে। Spam ফোল্ডারও দেখুন।"); }
+    else { setForgot(0); setF({ method: "bkash" }); setMsg("পাসওয়ার্ড বদলেছে। এখন লগইন করুন।"); }
+  }
+  async function saveEmail() {
+    const d = await api("email_set", { email: f.email, password: f.epass });
+    if (!d.ok) return setMsg(ERR[d.error] || "সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    setMsg("ইমেইল সেভ হয়েছে।"); setF({ method: "bkash" }); await load();
+  }
   async function open(x: any) {
     try { setRes({ id: x.id, ...(await rpc<any>("get_mcq_result", { p_attempt: x.id, p_token: x.token })) }); }
     catch { setMsg("ফলাফল পাওয়া যায়নি।"); }
   }
   if (me === undefined) return <p>লোড হচ্ছে...</p>;
+  if (!me && forgot) return (
+    <div className="sbx">
+      <h3>পাসওয়ার্ড রিসেট</h3>
+      {field("email", "আপনার অ্যাকাউন্টের ইমেইল", "email")}
+      {forgot === 2 && <>{field("code", "ইমেইলে পাওয়া ৬ সংখ্যার কোড")}{field("password", "নতুন পাসওয়ার্ড", "password")}{field("confirm", "নতুন পাসওয়ার্ড আবার লিখুন", "password")}</>}
+      <button className="sb-go" onClick={recover}>{forgot === 1 ? "কোড পাঠান" : "পাসওয়ার্ড বদলান"}</button>
+      <button className="sb-share" onClick={() => { setForgot(0); setMsg(""); }}>লগইনে ফিরে যান</button>
+      <small>অ্যাকাউন্টে ইমেইল যোগ করা না থাকলে আমাদের সাথে যোগাযোগ করুন।</small>
+      {msg && <p role="status">{msg}</p>}
+    </div>
+  );
   if (!me) return (
     <div className="sbx">
       <h3>{reg ? "অ্যাকাউন্ট তৈরি করুন" : "লগইন করুন"}</h3>
       {reg && field("name", "আপনার নাম")}
-      {field("mobile", "মোবাইল নম্বর", "tel")}
+      {field("mobile", reg ? "মোবাইল নম্বর" : "মোবাইল নম্বর বা ইমেইল", reg ? "tel" : "text")}
+      {reg && field("email", "ইমেইল (পাসওয়ার্ড ভুললে লাগবে)", "email")}
       {field("password", "পাসওয়ার্ড", "password")}
       {reg && field("confirm", "পাসওয়ার্ড আবার লিখুন", "password")}
       <button className="sb-go" onClick={() => run(reg ? "register" : "login")}>{reg ? "রেজিস্ট্রেশন" : "লগইন"}</button>
       <button className="sb-share" onClick={() => { setReg(!reg); setMsg(""); }}>{reg ? "অ্যাকাউন্ট আছে? লগইন" : "নতুন অ্যাকাউন্ট"}</button>
-      {!reg && <small>পাসওয়ার্ড ভুলে গেলে আমাদের সাথে যোগাযোগ করুন।</small>}
+      {!reg && <button className="sb-share" onClick={() => { setForgot(1); setMsg(""); }}>পাসওয়ার্ড ভুলে গেছেন?</button>}
       {msg && <p role="status">{msg}</p>}
     </div>
   );
@@ -91,6 +117,14 @@ export default function Account() {
           <small>{me.premium ? `মেয়াদ: ${fmtDT(me.until)}` : `৳${bn(me.price)} / ${bn(me.days)} দিন`}</small>
           <button className="pm-btn" onClick={() => toggle("pay")}>{me.premium ? "Renew" : <><Icon n="crown" s={15} /> Premium নিন</>}</button>
         </div>
+      </div>
+      <div className="sbx">
+        <span>{me.email ? <>ইমেইল: <b>{me.email}</b></> : "পাসওয়ার্ড রিসেটের জন্য ইমেইল যোগ করুন"}</span>
+        {tab === "email" ? <>
+          {field("email", "ইমেইল", "email")}
+          {field("epass", "আপনার বর্তমান পাসওয়ার্ড", "password")}
+          <button className="sb-go" onClick={saveEmail}>ইমেইল সেভ করুন</button>
+        </> : <button className="sb-share" onClick={() => toggle("email")}>{me.email ? "ইমেইল বদলান" : "ইমেইল যোগ করুন"}</button>}
       </div>
       {tab === "pay" && (
         <div className="sbx">
